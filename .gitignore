@@ -1,5 +1,21 @@
+
+# ==========================================
+# Dependencies
+# ==========================================
+node_modules/
+
+# ==========================================
+# Build output
+# ==========================================
+dist/
+dist-ssr/
+coverage/
+*.tsbuildinfo
+
+# ==========================================
 # Logs
-logs
+# ==========================================
+logs/
 *.log
 npm-debug.log*
 yarn-debug.log*
@@ -7,23 +23,48 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
-*.local
+# ==========================================
+# Environment variables and secrets
+# ==========================================
+.env
+.env.*
+!.env.example
 
-# Editor directories and files
+# ==========================================
+# Local Supabase runtime
+# ==========================================
+supabase/.branches/
+supabase/.profiles/
+supabase/.temp/
+
+# ==========================================
+# Temporary authentication test scripts
+# ==========================================
+/test-signup.ps1
+/test-metadata.ps1
+
+# ==========================================
+# Editor settings
+# ==========================================
 .vscode/*
 !.vscode/extensions.json
-.idea
+.idea/
+
+# ==========================================
+# OS and temporary files
+# ==========================================
 .DS_Store
+Thumbs.db
+Desktop.ini
+*.tmp
+*.bak
+*.swp
+
+# ==========================================
+# Miscellaneous
+# ==========================================
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
-
-# Environment variables
-.env
-.env.*
-!.env.example

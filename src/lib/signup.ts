@@ -1,0 +1,56 @@
+export const DEVELOPMENT_TERMS_VERSION = 'dev-0.1'
+export const LOCAL_SIGNUP_NOTICE = 'Signup is unavailable: development Terms can only be used with local Supabase at http://127.0.0.1:54321.'
+
+// Fail closed: never send development legal acceptance to a hosted project.
+export function allowsDevelopmentSignup(url: string | undefined): boolean {
+  return url === 'http://127.0.0.1:54321' || url === 'http://127.0.0.1:54321/'
+}
+
+export interface SignupValues {
+  email: string
+  password: string
+  birthDate: string
+  ageConfirmed: boolean
+  termsAccepted: boolean
+}
+export type SignupErrors = Partial<Record<keyof SignupValues, string>>
+
+export function validateSignup(values: SignupValues, today = new Date()): SignupErrors {
+  const errors: SignupErrors = {}
+  if (!values.email.trim()) errors.email = 'Enter your email address.'
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) errors.email = 'Enter a valid email address.'
+  if (!values.password) errors.password = 'Enter a password.'
+  else if (values.password.length < 12 || !/[a-z]/.test(values.password) || !/[A-Z]/.test(values.password) || !/[0-9]/.test(values.password)) {
+    errors.password = 'Use at least 12 characters, including a lowercase letter, an uppercase letter, and a number.'
+  }
+  const [year, month, day] = values.birthDate.split('-').map(Number)
+  const date = new Date(0)
+  date.setUTCHours(0, 0, 0, 0)
+  date.setUTCFullYear(year, month - 1, day)
+  if (!values.birthDate) errors.birthDate = 'Enter your date of birth.'
+  else if (!/^\d{4}-\d{2}-\d{2}$/.test(values.birthDate) || year < 1 || date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
+    errors.birthDate = 'Enter a valid calendar date.'
+  } else {
+    const currentYear = today.getFullYear()
+    const currentMonth = today.getMonth() + 1
+    const currentDay = today.getDate()
+    const birthdayPending = month > currentMonth || (month === currentMonth && day > currentDay)
+    if (year > currentYear || (year === currentYear && birthdayPending)) errors.birthDate = 'Your date of birth cannot be in the future.'
+    else if (currentYear - year - Number(birthdayPending) < 18) errors.birthDate = 'You must be at least 18 years old to create an account.'
+  }
+  if (!values.ageConfirmed) errors.ageConfirmed = 'Confirm that you are at least 18 years old.'
+  if (!values.termsAccepted) errors.termsAccepted = 'Accept the Terms of Service to continue.'
+  return errors
+}
+
+export function signupErrorMessage(error: { message?: string; code?: string }): string {
+  const message = error.message?.toLowerCase() ?? ''
+  if (/terms|legal/.test(message)) return 'The server could not accept these Terms. The active local Terms version must be dev-0.1. Please contact the app developer.'
+  if (/age confirmation/.test(message)) return 'Please confirm that you are at least 18 years old.'
+  if (/birth|18 years|adult/.test(message)) return 'The server could not verify your age. Check your date of birth; you must be at least 18.'
+  if (error.code === 'weak_password') return 'Choose a stronger password that meets the requirements below.'
+  if (error.code === 'email_address_invalid') return 'The server could not accept this email address. Check it and try again.'
+  if (error.code === 'user_already_exists') return 'An account already exists with this email. Please log in.'
+  if (/rate|too many/.test(message)) return 'Too many attempts. Please wait a few minutes before trying again.'
+  return 'We couldn’t create your account. Please try again. If this continues, contact the app developer.'
+}

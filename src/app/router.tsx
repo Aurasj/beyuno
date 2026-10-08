@@ -1,0 +1,60 @@
+import { createBrowserRouter } from 'react-router-dom'
+
+import { LandingPage } from '../pages/LandingPage'
+import { LoginPage } from '../pages/LoginPage'
+import { SignupPage } from '../pages/SignupPage'
+import { VerifyEmailPage } from '../pages/VerifyEmailPage'
+import { AuthCallbackPage } from '../pages/AuthCallbackPage'
+import { LegalPlaceholderPage } from '../pages/LegalPlaceholderPage'
+import { OnboardingPage } from '../pages/OnboardingPage'
+import { TodayPage } from '../pages/TodayPage'
+import { ChatPage } from '../pages/ChatPage'
+import { ConnectionsPage } from '../pages/ConnectionsPage'
+import { ProfilePage } from '../pages/ProfilePage'
+import { SettingsPage } from '../pages/SettingsPage'
+import { ProtectedRoute } from '../auth/ProtectedRoute'
+
+export const router = createBrowserRouter([
+  {
+    path: '/auth/callback',
+    element: <AuthCallbackPage />,
+  },
+  {
+    path: '/',
+    element: <LandingPage />,
+  },
+  {
+    path: '/login',
+    element: <LoginPage />,
+  },
+  {
+    path: '/signup',
+    element: <SignupPage />,
+  },
+  {
+    path: '/verify-email',
+    element: <VerifyEmailPage />,
+  },
+  {
+    path: '/terms',
+    element: <LegalPlaceholderPage document="terms" />,
+  },
+  {
+    path: '/privacy',
+    element: <LegalPlaceholderPage document="privacy" />,
+  },
+  {
+    element: <ProtectedRoute destination="/onboarding" />,
+    children: [{ path: '/onboarding', element: <OnboardingPage /> }],
+  },
+  {
+    element: <ProtectedRoute destination="/app/today" />,
+    children: [
+      { path: '/app/today', element: <TodayPage /> },
+      { path: '/app/match/:matchId', element: <ChatPage /> },
+      { path: '/app/connections', element: <ConnectionsPage /> },
+      { path: '/app/profile', element: <ProfilePage /> },
+      { path: '/app/settings', element: <SettingsPage /> },
+    ],
+  },
+])
