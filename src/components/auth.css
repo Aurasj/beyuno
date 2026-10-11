@@ -45,3 +45,25 @@
 .auth-back { display: inline-block; margin-top: 24px; font-size: 14px; }
 @media (max-width: 480px) { .auth-page { padding: 24px 16px; } .auth-card { padding: 26px 22px; border-radius: 20px; } }
 @media (prefers-reduced-motion: reduce) { .auth-page * { transition: none; } }
+.auth-logout-footer {
+  margin-top: 24px;
+  padding-top: 12px;
+  border-top: 1px solid #39342e;
+}
+.auth-logout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #c4b9ae;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.auth-logout:hover:not(:disabled) { color: #f6f2ed; background: #302b26; }
+.auth-logout:disabled { opacity: .55; cursor: wait; }

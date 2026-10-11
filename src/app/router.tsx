@@ -2,6 +2,8 @@ import { createBrowserRouter } from 'react-router-dom'
 
 import { LandingPage } from '../pages/LandingPage'
 import { LoginPage } from '../pages/LoginPage'
+import { ForgotPasswordPage } from '../pages/ForgotPasswordPage'
+import { ResetPasswordPage } from '../pages/ResetPasswordPage'
 import { SignupPage } from '../pages/SignupPage'
 import { VerifyEmailPage } from '../pages/VerifyEmailPage'
 import { AuthCallbackPage } from '../pages/AuthCallbackPage'
@@ -12,9 +14,14 @@ import { ChatPage } from '../pages/ChatPage'
 import { ConnectionsPage } from '../pages/ConnectionsPage'
 import { ProfilePage } from '../pages/ProfilePage'
 import { SettingsPage } from '../pages/SettingsPage'
+import { PreferencesPage } from '../pages/PreferencesPage'
 import { ProtectedRoute } from '../auth/ProtectedRoute'
+import { NotFoundPage } from '../pages/NotFoundPage'
+import { RouteErrorPage } from '../pages/RouteErrorPage'
 
 export const router = createBrowserRouter([
+  { path: '/forgot-password', element: <ForgotPasswordPage /> },
+  { path: '/reset-password', element: <ResetPasswordPage /> },
   {
     path: '/auth/callback',
     element: <AuthCallbackPage />,
@@ -55,6 +62,8 @@ export const router = createBrowserRouter([
       { path: '/app/connections', element: <ConnectionsPage /> },
       { path: '/app/profile', element: <ProfilePage /> },
       { path: '/app/settings', element: <SettingsPage /> },
+      { path: '/app/preferences', element: <PreferencesPage /> },
     ],
   },
-])
+  { path: '*', element: <NotFoundPage /> },
+].map(route => ({ ...route, errorElement: <RouteErrorPage /> })))

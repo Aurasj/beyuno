@@ -1,0 +1,17 @@
+.my-profile { min-width: 0; overflow-wrap: anywhere; }
+.profile-summary { display: flex; gap: 16px; align-items: center; margin-top: 28px; }
+.profile-summary > div { min-width: 0; }
+.profile-avatar { width: 56px; height: 56px; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; background: #30251f; border: 1px solid #796453; color: #e8c4a4; font: 24px Georgia, serif; }
+.profile-name { font-size: 20px; }
+.profile-section { margin-top: 22px; padding: 18px; background: #151513; border: 1px solid #39342e; border-radius: 14px; }
+.profile-section h2 { font-size: 16px; color: #edcaaa; margin-bottom: 16px; }
+.profile-section dl { display: grid; gap: 16px; }
+.profile-section dt { font-size: 12px; color: #aaa298; margin-bottom: 4px; }
+.profile-section dd, .profile-bio { font-size: 14px; line-height: 1.7; white-space: pre-wrap; }
+.my-profile textarea { height: auto; min-height: 140px; padding: 12px; resize: vertical; }
+.my-profile :is(select, textarea):focus-visible { outline: 2px solid #ecc8a6; outline-offset: 4px; }
+.profile-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.profile-actions > button { flex: 1 1 120px; }
+.profile-secondary { min-height: 48px; border: 1px solid #796453; border-radius: 10px; color: #edcaaa; cursor: pointer; }
+.profile-secondary:hover:not(:disabled) { background: #30251f; }
+.profile-secondary:disabled { opacity: .55; cursor: wait; }

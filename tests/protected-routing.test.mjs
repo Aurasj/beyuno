@@ -21,7 +21,7 @@ runInNewContext(ts.transpileModule(source, { compilerOptions: {
 })
 
 test('all app routes and onboarding are nested under the appropriate guard', () => {
-  for (const path of ['/onboarding', '/app/today', '/app/match/test-id', '/app/connections', '/app/profile', '/app/settings']) {
+  for (const path of ['/onboarding', '/app/today', '/app/match/test-id', '/app/connections', '/app/profile', '/app/settings', '/app/preferences']) {
     const matches = matchRoutes(exports.router, path)
     assert.equal(matches.length, 2, path)
     assert.equal(matches[0].route.element.type, 'ProtectedRoute', path)
@@ -29,9 +29,21 @@ test('all app routes and onboarding are nested under the appropriate guard', () 
   }
 })
 test('public auth, callback, landing and legal routes remain outside guards', () => {
-  for (const path of ['/', '/login', '/signup', '/verify-email', '/auth/callback', '/terms', '/privacy']) {
+  for (const path of ['/', '/login', '/signup', '/verify-email', '/auth/callback', '/forgot-password', '/reset-password', '/terms', '/privacy']) {
     const matches = matchRoutes(exports.router, path)
     assert.equal(matches.length, 1, path)
     assert.notEqual(matches[0].route.element.type, 'ProtectedRoute', path)
+  }
+})
+test('unknown URLs including register use the branded 404 without a guard redirect', () => {
+  for (const path of ['/missing', '/app/missing', '/register', '/signup/extra']) {
+    const matches = matchRoutes(exports.router, path)
+    assert.equal(matches.length, 1)
+    assert.equal(matches[0].route.element.type, 'NotFoundPage')
+  }
+})
+test('every route has a safe error boundary, including protected child routes', () => {
+  for (const path of ['/', '/signup', '/auth/callback', '/onboarding', '/app/today', '/missing']) {
+    assert.equal(matchRoutes(exports.router, path)[0].route.errorElement.type, 'RouteErrorPage')
   }
 })

@@ -42,7 +42,7 @@ export function createDestinationResolver(client: SupabaseClient) {
 // Call only after SDK initialization. Discard the callback's entire query and
 // fragment without reading credentials or reflecting untrusted error text.
 export function cleanCallbackUrl(browser: Pick<Window, 'location' | 'history'>) {
-  if (browser.location.pathname === '/auth/callback') {
+  if (['/auth/callback', '/reset-password'].includes(browser.location.pathname)) {
     browser.history.replaceState(browser.history.state, '', browser.location.pathname)
   }
 }

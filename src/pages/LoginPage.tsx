@@ -80,7 +80,7 @@ export function LoginPage() {
             </div>
             {errors.password && <p className="auth-error" id="password-error" role="alert">{errors.password}</p>}
           </div>
-          {/* TODO: Add Forgot password? only after a functional recovery route exists. */}
+          <Link className="text-sm" to="/forgot-password">Forgot password?</Link>
           {serverError && <p className="auth-error" role="alert">{serverError}</p>}
           <button className="auth-submit" type="submit" disabled={submitting}>{submitting ? 'Logging in…' : 'Log in'}</button>
         </fieldset>

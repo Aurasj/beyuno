@@ -44,7 +44,7 @@ function harness({ signupResult, signIn, signOut = async () => true, logout = fa
     '../auth/login': helpers,
     '../components/AuthLayout': { AuthLayout: 'main' },
     '../components/AuthResolution': { AuthResolution: 'resolution' },
-    'lucide-react': { Eye: 'svg', EyeOff: 'svg' },
+    'lucide-react': { Eye: 'svg', EyeOff: 'svg', LogOut: 'svg' },
     '../lib/supabase': { supabase: { auth: { signInWithPassword: async payload => {
       calls.push(payload)
       if (signIn) return signIn(payload)
@@ -71,6 +71,14 @@ test('Login sends trimmed email and unchanged password, then delegates to shared
   assert.equal(page.render().type, 'resolution')
   assert.equal(page.states[1], '')
   assert.equal(page.navigations.length, 0)
+})
+test('Logout has secondary styling, a decorative icon, and accessible button text', () => {
+  const tree = harness({ logout: true }).render()
+  const button = find(tree, node => node.type === 'button')
+  assert.equal(button.props.className, 'auth-logout')
+  assert.equal(button.props.type, 'button')
+  assert.match(JSON.stringify(button), /Log out/)
+  assert.equal(find(button, node => node.type === 'svg').props['aria-hidden'], 'true')
 })
 test('Login validates empty fields and invalid email without applying signup strength rules', async () => {
   const page = harness()

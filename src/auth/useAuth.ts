@@ -6,6 +6,8 @@ interface AuthContextValue extends AuthState {
   user: User | null
   isAuthenticated: boolean
   signOut: () => Promise<boolean>
+  resetPassword: (password: string) => Promise<{ error: string | null }>
+  finishRecovery: () => Promise<boolean>
 }
 
 export const AuthContext = createContext<AuthContextValue | undefined>(undefined)

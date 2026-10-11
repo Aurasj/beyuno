@@ -15,7 +15,7 @@ const valid = { email: ' person@example.com ', password: 'LongPassword123', birt
 
 // Isolate the page from React rendering and the network. Exercise its actual
 // submit handler, retaining hook values across renders for loading/error checks.
-function pageHarness({ url = 'http://127.0.0.1:54321', values = valid, signup = async () => ({ error: null }) } = {}) {
+function pageHarness({ url = 'http://127.0.0.1:54321', values = valid, signup = async () => ({ error: null }), auth = { session: null, isLoading: false, error: null } } = {}) {
   const states = []
   const refs = []
   const calls = []
@@ -33,6 +33,8 @@ function pageHarness({ url = 'http://127.0.0.1:54321', values = valid, signup = 
     },
     'react-router-dom': { Link: 'a', useNavigate: () => (...args) => navigations.push(args) },
     '../components/AuthLayout': { AuthLayout: 'main' },
+    '../components/AuthResolution': { AuthResolution: 'resolution' },
+    '../auth/useAuth': { useAuth: () => auth },
     '../lib/signup': helpers.exports,
     '../lib/supabase': { supabase: { auth: { signUp: async payload => { calls.push(payload); return signup(payload) } } } },
     'lucide-react': { ArrowRight: 'svg', Eye: 'svg', EyeOff: 'svg' },
@@ -65,6 +67,18 @@ test('sends exact metadata and navigates only to email verification', async () =
     options: { emailRedirectTo: 'http://localhost:5173/auth/callback', data: { birth_date: '2000-02-29', age_confirmed: true, terms_accepted: true, terms_version: 'dev-0.1' } },
   })
   assert.equal(page.navigations[0][0], '/verify-email')
+})
+test('Signup hides the form while loading, authenticated, recovering, or unable to resolve auth', () => {
+  for (const auth of [{ isLoading: true }, { session: { user: { id: 'one' } } }, { error: 'Session unavailable.' }, { recovery: 'active' }, { recovery: 'blocked' }]) {
+    const page = pageHarness({ auth })
+    assert.equal(page.render().type, 'resolution')
+    assert.equal(page.find(page.render(), node => node.type === 'form'), undefined)
+    assert.equal(page.calls.length, 0)
+  }
+})
+test('anonymous Signup retains registration form', () => {
+  const page = pageHarness()
+  assert.ok(page.find(page.render(), node => node.type === 'form'))
 })
 test('blocks remote submissions even when the handler is invoked directly', async () => {
   const page = pageHarness({ url: 'https://example.supabase.co' })

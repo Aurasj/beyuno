@@ -1,0 +1,21 @@
+.onboarding-progress { display: flex; justify-content: space-between; color: #bcb5ac; font-size: 12px; margin-bottom: 10px; }
+.onboarding progress { display: block; width: 100%; height: 3px; margin-bottom: 30px; border: 0; border-radius: 8px; overflow: hidden; background: #39342e; accent-color: #e8c4a4; }
+.onboarding progress::-webkit-progress-bar { background: #39342e; }
+.onboarding progress::-webkit-progress-value { background: #e8c4a4; }
+.onboarding progress::-moz-progress-bar { background: #e8c4a4; }
+.onboarding h1:focus { outline: none; }
+.onboarding-options { display: grid; gap: 10px; }
+.onboarding-option { display: flex; gap: 12px; align-items: center; min-height: 48px; border: 1px solid #514940; border-radius: 10px; padding: 12px 14px; cursor: pointer; color: #d3cbc1; font-size: 14px; transition: border-color .15s, background .15s; }
+.onboarding-option:has(input:checked) { border-color: #e8c4a4; background: #e8c4a40c; color: #f6f2ed; }
+.onboarding-option input { accent-color: #e8c4a4; width: 18px; height: 18px; }
+.onboarding textarea.auth-input { height: auto; min-height: 152px; resize: vertical; padding: 13px; line-height: 1.7; }
+.onboarding-counter { text-align: right; font-variant-numeric: tabular-nums; }
+.onboarding-nav { display: flex; gap: 12px; margin-top: 28px; }
+.onboarding-secondary { min-height: 48px; padding: 10px 14px; border: 1px solid #514940; border-radius: 10px; color: #edcaaa; font-size: 14px; cursor: pointer; }
+.onboarding-secondary:disabled { opacity: .5; cursor: not-allowed; }
+.onboarding-edit { color: #edcaaa; text-decoration: underline; text-underline-offset: 4px; padding: 8px; font-size: 12px; cursor: pointer; }
+.onboarding-review { display: grid; margin-top: 24px; }
+.onboarding-review-row { border-bottom: 1px solid #39342e; padding: 14px 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 10px; }
+.onboarding-review dt { font-size: 12px; color: #aaa298; margin-bottom: 6px; }
+.onboarding-review dd { font-size: 15px; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .onboarding-option { transition: none; } }

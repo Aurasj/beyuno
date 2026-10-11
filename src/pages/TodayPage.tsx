@@ -1,3 +1,5 @@
+import { PreferencesPage } from './PreferencesPage'
+
 export function TodayPage() {
-    return <div>Today</div>
+    return <PreferencesPage summary />
 }

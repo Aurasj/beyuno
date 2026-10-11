@@ -67,6 +67,24 @@ test('callback waits for initialization before URL cleanup or profile resolution
   assert.equal(result.props.to, '/onboarding')
   assert.equal(result.props.replace, true)
 })
+test('public Signup and 404 resolution sends each profile to its destination without callback cleanup', async () => {
+  for (const destination of ['/onboarding', '/app/today']) {
+    const page = harness(async () => ({ destination }), {})
+    Object.assign(page.auth, { session, isLoading: false })
+    assert.equal(page.render().type, 'main')
+    await tick()
+    assert.equal(page.render().props.to, destination)
+    assert.equal(page.render().props.replace, true)
+    assert.equal(page.calls.cleanup, 0)
+  }
+})
+test('public resolution retains profile error retry without a guessed destination', async () => {
+  const page = harness(async () => ({ error: 'Profile unavailable.' }), {})
+  Object.assign(page.auth, { session, isLoading: false })
+  page.render(); await tick()
+  assert.equal(page.render().type, 'main')
+  assert.match(JSON.stringify(page.render()), /Try again/)
+})
 test('missing credentials and invalid links show recovery without redirecting', () => {
   for (const callbackError of [null, 'This confirmation link is invalid or has expired.']) {
     const page = harness()
@@ -165,4 +183,38 @@ test('return paths are internal, allowlisted, and cannot bypass onboarding', () 
   assert.equal(returnPaths.destinationWithReturnPath('/app/today', '/onboarding'), '/app/today')
   assert.equal(returnPaths.destinationWithReturnPath('/app/today', '/app/settings'), '/app/settings')
   assert.equal(returnPaths.safeReturnPath('/app/match/a-123'), '/app/match/a-123')
+})
+
+test('recovery callback goes to reset instead of resolving an onboarding destination', () => {
+  const page = harness()
+  Object.assign(page.auth, { session, isLoading: false, recovery: 'active' })
+  const tree = page.render()
+  assert.equal(tree.props.to, '/reset-password')
+  assert.equal(tree.props.replace, true)
+  assert.equal(page.calls.resolve, 0)
+  assert.equal(page.calls.cleanup, 1)
+})
+test('active and interrupted recovery cannot expose private content', () => {
+  for (const recovery of ['active', 'blocked']) {
+    const page = harness(undefined, { requiredDestination: '/app/today', children: 'PRIVATE' })
+    Object.assign(page.auth, { session, isLoading: false, recovery })
+    assert.equal(page.render().props.to, '/reset-password')
+    assert.equal(page.calls.resolve, 0)
+  }
+})
+
+test('completion crossing to the app rechecks the database instead of reusing the onboarding decision', async () => {
+  let destination = '/onboarding'
+  const props = { requiredDestination: '/onboarding', children: 'ONBOARDING' }
+  const page = harness(async () => ({ destination }), props)
+  Object.assign(page.auth, { session, isLoading: false })
+  page.render(); await tick()
+  assert.equal(page.render().props.children, 'ONBOARDING')
+  destination = '/app/today'
+  props.requiredDestination = '/app/today'
+  props.children = 'APP'
+  assert.equal(page.render().type, 'main')
+  await tick()
+  assert.equal(page.render().props.children, 'APP')
+  assert.equal(page.calls.resolve, 2)
 })

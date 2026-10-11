@@ -7,7 +7,12 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "matching:demo": "node scripts/matching-demo.mjs",
+    "matching:test": "node --test tests/matching.test.mjs tests/matching-scenarios.test.mjs tests/matching-recent.test.mjs tests/matching-scalable.test.mjs tests/matching-blossom.test.mjs tests/matching-audit.test.mjs",
+    "matching:scenarios": "node scripts/matching-scenarios.mjs",
+    "matching:scalable": "node scripts/matching-scalable.mjs",
+    "matching:audit": "node --test tests/matching-audit.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.117.3",

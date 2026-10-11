@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+
 export function SettingsPage() {
-    return <div>Settings</div>
+    return <><h1>Settings</h1><p className="auth-subtitle">Make this space your own.</p><div className="auth-notice"><Link to="/app/preferences">Dating Preferences</Link><p className="auth-hint">Update preferred genders, age range, and relationship intention.</p></div><Link className="auth-back" to="/app/today">Back to Today</Link></>
 }

@@ -15,14 +15,20 @@ export interface SignupValues {
 }
 export type SignupErrors = Partial<Record<keyof SignupValues, string>>
 
+export function passwordValidationError(password: string): string {
+  if (!password) return 'Enter a password.'
+  if (password.length < 12 || !/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/[0-9]/.test(password)) {
+    return 'Use at least 12 characters, including a lowercase letter, an uppercase letter, and a number.'
+  }
+  return ''
+}
+
 export function validateSignup(values: SignupValues, today = new Date()): SignupErrors {
   const errors: SignupErrors = {}
   if (!values.email.trim()) errors.email = 'Enter your email address.'
   else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) errors.email = 'Enter a valid email address.'
-  if (!values.password) errors.password = 'Enter a password.'
-  else if (values.password.length < 12 || !/[a-z]/.test(values.password) || !/[A-Z]/.test(values.password) || !/[0-9]/.test(values.password)) {
-    errors.password = 'Use at least 12 characters, including a lowercase letter, an uppercase letter, and a number.'
-  }
+  const passwordError = passwordValidationError(values.password)
+  if (passwordError) errors.password = passwordError
   const [year, month, day] = values.birthDate.split('-').map(Number)
   const date = new Date(0)
   date.setUTCHours(0, 0, 0, 0)

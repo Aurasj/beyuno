@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { LogOut } from 'lucide-react'
 import { useAuth } from '../auth/useAuth'
 
 export function LogoutButton() {
@@ -29,8 +30,11 @@ export function LogoutButton() {
   }
 
   return (
-    <div className="mt-6">
-      <button className="auth-submit" type="button" disabled={busy} onClick={logout}>{busy ? 'Logging out…' : 'Log out'}</button>
+    <div className="auth-logout-footer">
+      <button className="auth-logout" type="button" disabled={busy} onClick={logout}>
+        <LogOut size={16} aria-hidden="true" />
+        {busy ? 'Logging out…' : 'Log out'}
+      </button>
       <span className="sr-only" role="status">{busy ? 'Logging out. Please wait.' : ''}</span>
       {error && <p className="auth-error" role="alert">{error}</p>}
     </div>

@@ -3,11 +3,14 @@ import type { FormEvent } from 'react'
 import { ArrowRight, Eye, EyeOff } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { AuthLayout } from '../components/AuthLayout'
+import { AuthResolution } from '../components/AuthResolution'
+import { useAuth } from '../auth/useAuth'
 import { supabase } from '../lib/supabase'
 import { allowsDevelopmentSignup, DEVELOPMENT_TERMS_VERSION, LOCAL_SIGNUP_NOTICE, signupErrorMessage, validateSignup } from '../lib/signup'
 import type { SignupErrors, SignupValues } from '../lib/signup'
 
 export function SignupPage() {
+  const auth = useAuth()
   const navigate = useNavigate()
   const pending = useRef(false)
   const [values, setValues] = useState<SignupValues>({ email: '', password: '', birthDate: '', ageConfirmed: false, termsAccepted: false })
@@ -16,6 +19,7 @@ export function SignupPage() {
   const [submitting, setSubmitting] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const localSignup = allowsDevelopmentSignup(import.meta.env.VITE_SUPABASE_URL)
+  const resolving = auth.isLoading || !!auth.error || !!auth.session || auth.recovery === 'active' || auth.recovery === 'blocked'
 
   function update<K extends keyof SignupValues>(field: K, value: SignupValues[K]) {
     setValues(previous => ({ ...previous, [field]: value }))
@@ -25,7 +29,7 @@ export function SignupPage() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (pending.current) return
+    if (pending.current || resolving) return
     const validation = validateSignup(values)
     setErrors(validation)
     setServerError('')
@@ -66,6 +70,8 @@ export function SignupPage() {
   function fieldError(field: keyof SignupValues) {
     return errors[field] ? <p className="auth-error" id={`${field}-error`} role="alert">{errors[field]}</p> : null
   }
+
+  if (resolving) return <AuthResolution />
 
   return (
     <AuthLayout>

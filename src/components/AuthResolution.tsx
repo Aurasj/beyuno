@@ -18,9 +18,10 @@ export function AuthResolution({ callback = false, requiredDestination, returnTo
   children?: ReactNode
   returnTo?: unknown
 }) {
-  const { session, isLoading, error, callbackError } = useAuth()
+  const { session, isLoading, error, callbackError, recovery } = useAuth()
+  const recovering = recovery === 'active' || recovery === 'blocked'
   const [attempt, setAttempt] = useState(0)
-  const [result, setResult] = useState<{ session: Session; attempt: number; value: DestinationResult } | null>(null)
+  const [result, setResult] = useState<{ session: Session; attempt: number; scope: AuthDestination | undefined; value: DestinationResult } | null>(null)
   const authError = error || (callback ? callbackError : null)
 
   useEffect(() => {
@@ -28,15 +29,17 @@ export function AuthResolution({ callback = false, requiredDestination, returnTo
     // The SDK has finished consuming the URL before it is cleaned on either
     // success or error. Replacement prevents retaining sensitive query values.
     if (callback) cleanCallbackUrl(window)
-    if (!session || authError) return
+    if (!session || authError || recovering) return
     let active = true
     void resolveDestination(session).then(value => {
-      if (active) setResult({ session, attempt, value })
+      if (active) setResult({ session, attempt, scope: requiredDestination, value })
     })
     return () => { active = false }
-  }, [session, isLoading, authError, callback, attempt])
+  }, [session, isLoading, authError, callback, attempt, recovering, requiredDestination])
 
-  const currentResult = result?.session === session && result?.attempt === attempt ? result.value : null
+  // Recheck when crossing onboarding/app layouts, even if React reuses this guard.
+  const currentResult = result?.session === session && result?.attempt === attempt && result?.scope === requiredDestination ? result.value : null
+  if (!isLoading && recovering) return <Navigate to="/reset-password" replace />
   // Every protected route rechecks onboarding after Login, including browser Back.
   if (requiredDestination && !isLoading && !error && !session) {
     return <Navigate to="/login" state={{ returnTo: safeReturnPath(returnTo) }} replace />
