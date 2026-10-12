@@ -5,7 +5,55 @@ Prepared 2026-10-12. This document creates no database objects or services. All
 new entity/function names below are proposals. Confirmed product rules remain
 binding; choices labelled D1–D12 require approval in section 15.
 
+> **Phase 2.1 update, 2026-10-12:** The original Phase 2.0 text below is a
+> historical design proposal. Product decisions subsequently approved: D1 strict
+> 24 elapsed hours from actual publication; D2 whole-round atomic publication;
+> D3 recovery through 22:00 Bucharest; D4 explicit enrollment with independent
+> disclosed default-ON second chances; D5 compatibility edits withdraw pending
+> eligibility, noncompatibility edits do not; D6 successful eligible-unmatched
+> rounds alone increase waiting; D7 accepted genuine text, existing milestones,
+> no AI quality scoring, revocable photo consent; D8 new-first then leftover
+> rematches, 30 elapsed days from expiry and at most one second chance; D9 closed
+> temporary chats disappear, unilateral Connection termination without reopening;
+> D10 limited secure retention in principle; D11 controlled beta/fail whole round
+> above verified capacity, no truncation; D12 email alerts with section 12 thresholds.
+> Exact retention/erasure, release-confirmation mechanics, verified capacity,
+> provider and remaining content/abuse details are still unresolved. The proposed
+> five-second release protocol is **not** approved or implemented.
+>
+> Local Phase 2.1 is now implemented: seven private foundation tables, self-service
+> participation/block RPCs, safety and sanitized event helpers, deterministic time
+> helpers and revision markers. Actual schema, grants, tested behavior and deferred
+> dependencies are in [matching-database-foundations.md](matching-database-foundations.md).
+> Table/function names below remain proposals where they differ from that document.
+> No snapshots, worker, matches, chat or release coordinator exist. Section 16
+> describes the original documentation-only delivery, not this later local work.
+
+> **Phase 2.2 update:** Local immutable input history, per-round consent and
+> shadow-only eligibility snapshots are implemented; see
+> [matching-eligibility-snapshots.md](matching-eligibility-snapshots.md) for actual
+> schema, lock order and limitations. Fairness remains synthetic/null in real
+> snapshots until a confirmed-publication ledger exists. No worker, publisher,
+> temporary conversation lifecycle or final-release coordinator is implemented.
+
 ## 1. Repository baseline and deployment boundary
+
+> **Phase 2.4 update:** A local synthetic-only shadow worker now exports versioned
+> inputs, executes the unchanged solver outside transactions, fences private proposals
+> and revalidates whole generations. See [matching-worker-publication.md](matching-worker-publication.md).
+> The latest approved task restores provisional cutoff eligibility for intervals
+> ending by 20:00, superseding Phase 2.3's strict-cutoff interpretation. Production
+> D2 release and real fairness reconciliation remain blocked by the documented
+> timestamp/commit/visibility proof gap; there is no live publisher or scheduler.
+
+> **Phase 2.3 update:** Local private lifecycle tables, authenticated private votes,
+> guarded expiration, Connections and safety closure now exist; see
+> [matching-lifecycle-invariants.md](matching-lifecycle-invariants.md) for the exact
+> implementation and tests. Production D2 release remains blocked; only explicitly
+> synthetic fixtures can supply release evidence. The latest approved Phase 2.3
+> rule supersedes the original provisional 19:55 model below: a temporary interval
+> active at cutoff excludes its participant from that round, even if it expires
+> at 20:00. Historical descriptions below are not proof of implemented publication.
 
 Inspected the three local migrations, seed/config, authentication/destination
 resolution, signup, onboarding/profile/preferences services, matching source,
