@@ -1,0 +1,12 @@
+{
+  "phase": "2.4.4",
+  "status": "interrupted_failed_attempt",
+  "failure": "lab_sql_55P03: waiting member session retained the inherited 4-second lock timeout, shorter than the intentional activation barrier. Rejected promise was not collected before the wait and Node exited before finally.",
+  "passed_assertion_count": null,
+  "failed_attempts": 1,
+  "lab_stop_at_exit": "not_confirmed",
+  "development_mutations": false,
+  "production_release_enabled": false,
+  "d2_proven": false,
+  "fix": "Set an explicit bounded 15-second reader lock wait for this experiment, collect the raw session result without an unhandled rejection, assert exit status, and rerun the entire versioned runner. Final independent audit must match the accepted baseline."
+}

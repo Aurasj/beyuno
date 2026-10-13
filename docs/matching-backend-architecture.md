@@ -5,6 +5,25 @@ Prepared 2026-10-12. This document creates no database objects or services. All
 new entity/function names below are proposals. Confirmed product rules remain
 binding; choices labelled D1–D12 require approval in section 15.
 
+> **Phase 2.4.6 update, 2026-10-14:** The owner superseded the elapsed-24-hour
+> requirement for new rounds: one common E is 20:00 Europe/Bucharest on the next
+> local calendar day, independent of actual A. Legacy records keep their immutable
+> elapsed deadlines; new fixed-policy synthetic records use a versioned policy.
+> Atomicity, cutoff, safety and nonoverlap remain mandatory. Production is disabled;
+> stale admission COMMIT visibility remains unproven. See
+> [matching-rolling-expiry-eligibility.md](matching-rolling-expiry-eligibility.md).
+> Earlier duration proposals/evidence are historical, not rewritten approval.
+
+> **Phase 2.4.5 update, 2026-10-14:** The owner approved an MVP scheduled-window
+> timing contract that explicitly tolerates exceptional initial availability loss
+> after a common future A, while keeping E=A+86400 UTC seconds, atomic whole-round
+> admission and immediate safety revocation. Strict physical-visibility D2 remains
+> unproven. Only newly created, owner-registered local synthetic fixtures have a
+> publication path; no real-user publisher, productive fairness or scheduler exists.
+> See [matching-safe-mvp-publication.md](matching-safe-mvp-publication.md) for actual
+> schema, boundaries, tests and production blockers. Earlier timing proposals and
+> research findings below remain historical; they are not deployment approval.
+
 > **Phase 2.1 update, 2026-10-12:** The original Phase 2.0 text below is a
 > historical design proposal. Product decisions subsequently approved: D1 strict
 > 24 elapsed hours from actual publication; D2 whole-round atomic publication;
@@ -829,3 +848,15 @@ against linked official documentation; deployment limits must be rechecked later
 
 Recommended next action is product/technical review of D1–D12, then separately
 authorize **Phase 2.1 local foundations**. This design does not authorize that work.
+
+## Implementation update — 2026-10-13, Phase 2.4.2
+
+Bounded private synthetic precomputation and authoritative cutoff adoption are now
+implemented; see [matching-shadow-precomputation.md](matching-shadow-precomputation.md).
+New frozen snapshots explicitly distinguish prior expiry by the 20:00 target from
+later expiry. Historical snapshots retain their original flags. The worker no
+longer revives historical `active_temporary` exclusions. Durable dirty state,
+complete input/code identity, fenced claims and full revalidation permit calculation
+reuse, never cached publication permission. D2 release and productive fairness
+remain unproven/disabled. The preceding design and approval discussion is retained
+as historical context, not a claim that a production publisher has been implemented.

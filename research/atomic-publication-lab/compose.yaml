@@ -1,0 +1,32 @@
+name: d2-atomic-lab-243
+services:
+  database:
+    image: public.ecr.aws/supabase/postgres:17.11.0.003
+    pull_policy: never
+    container_name: d2_atomic_lab_243_db
+    entrypoint: ["/bin/bash", "/lab/entrypoint.sh"]
+    user: root
+    restart: "no"
+    healthcheck: {disable: true}
+    cpus: 1.0
+    mem_limit: 512m
+    pids_limit: 96
+    shm_size: 64m
+    labels:
+      research.owner: dating-app-d2-243
+    volumes:
+      - lab_data:/var/lib/postgresql/data
+      - ./entrypoint.sh:/lab/entrypoint.sh:ro
+    networks: [lab_network]
+    logging:
+      driver: json-file
+      options: {max-size: "2m", max-file: "2"}
+volumes:
+  lab_data:
+    name: d2_atomic_lab_243_data
+    labels: {research.owner: dating-app-d2-243}
+networks:
+  lab_network:
+    name: d2_atomic_lab_243_network
+    internal: true
+    labels: {research.owner: dating-app-d2-243}

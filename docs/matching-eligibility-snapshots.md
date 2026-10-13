@@ -304,3 +304,14 @@ consent and safety vetoes. Expect no SQL errors. All fixtures, the simulated clo
 rounds and snapshots roll back. If execution stops on error, run `ROLLBACK;` in that
 session; report the assertion rather than disabling protections. This does not
 change any existing account or operate a real daily round.
+
+## Implementation update — 2026-10-13, Phase 2.4.2
+
+Future participant INSERTs now use `provisional-target-v1` eligibility semantics
+and record `prior_temporary_expires_at`. A prior interval expiring by target 20:00
+may be provisionally eligible; an interval expiring at 20:03 excludes the person
+for that round even if preparation slips to 20:04. Historical immutable flags are
+not rewritten. The authoritative snapshot still reconstructs gated admissions
+strictly before 19:55. Private daytime projections and fenced cutoff adoption are
+documented in [matching-shadow-precomputation.md](matching-shadow-precomputation.md).
+They do not complete production fairness, release or automatic finalization.

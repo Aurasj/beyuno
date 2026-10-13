@@ -168,16 +168,17 @@ begin
  perform pg_temp.reject(format('insert into private.connections(origin_match_id,conversation_id,user_low,user_high,created_at) values(%L,%L,%L,%L,clock_timestamp())',m,c,least(a,b),greatest(a,b)),'23514');
  perform pg_temp.reject(format('update private.published_assignments set published_at=clock_timestamp() where match_id=%L',m),'42501');
  perform pg_temp.reject(format('update private.matching_release_receipts set published_at=clock_timestamp() where id=%L',rid),'42501');
- -- Strict cutoff: yesterday's 20:00 match is still active at 19:55 today.
+ -- Phase 2.4.2: yesterday's 20:00 expiry is provisionally eligible at 19:55.
  -- Snapshot insertion is privileged and tests only the lifecycle enrichment hook.
  nr:=gen_random_uuid();
  insert into private.matching_rounds(id,round_date,policy_version) values(nr,'2042-01-02','phase-2.3-synthetic-cutoff');
  select cutoff_at into cut from private.matching_rounds where id=nr;
  insert into private.matching_round_participants(round_id,user_id,input_version,input_generation,cutoff_eligible)
  select nr,a,version,1,true from private.matching_input_heads where user_id=a;
- perform pg_temp.assert_ok((select not cutoff_eligible and exclusion_reason='active_temporary' and b=any(excluded_pair_ids)
+ perform pg_temp.assert_ok((select cutoff_eligible and exclusion_reason is null and b=any(excluded_pair_ids)
+  and eligibility_semantics='provisional-target-v1' and prior_temporary_expires_at=p+interval '24 hours'
   and waiting_days is null and recent_assignments is null from private.matching_round_participants where round_id=nr and user_id=a),
-  'active at cutoff excluded and previous pair recorded; fairness remains unavailable');
+  '20:00 expiry provisionally eligible and previous pair excluded; fairness remains unavailable');
  perform pg_temp.assert_ok(cut=p+interval '23 hours 55 minutes','Bucharest cutoff distinct from publication');
 end $$;
 select pg_temp.assert_ok(not exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace

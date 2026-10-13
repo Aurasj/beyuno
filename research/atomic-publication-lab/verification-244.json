@@ -1,0 +1,24 @@
+{
+  "phase": "2.4.4",
+  "successful_lab_evidence": "results-244-2026-10-13T20-01-58.902Z-00000000-0000-4000-8000-000000000001.json",
+  "lab": {"passed":19,"failed":0,"blocked":4,"untested":4},
+  "guard_and_clock_tests": {"total":7,"passed":7,"failed":0,"skipped":0,"cancelled":0,"included_in_repository_total":true},
+  "non_destructive_repository_tests": {"total":240,"passed":226,"failed":0,"skipped":14,"cancelled":0,"duration_ms":31245.2603},
+  "development_database_mutation_suites": {"executed":false,"skipped_suites":10},
+  "existing_release_placeholders_skipped": 4,
+  "typescript": "passed",
+  "lint": {"status":"passed","existing_warning":"tests/rpc-security-test.mjs:43 unused privateClient","new_warnings":0},
+  "build": {"status":"passed","duration_seconds":24.49,"existing_warnings":["591.16 kB JavaScript chunk","plugin timing advisory"]},
+  "matching_solver_changed": false,
+  "solver_guard_increased": false,
+  "existing_environment_unchanged": true,
+  "phase_243_accepted_evidence_unchanged": true,
+  "active_readiness_node_runners": 0,
+  "lab_status": "stopped_volume_retained",
+  "production_release_enabled": false,
+  "d2_proven": false,
+  "earlier_failed_attempts": [
+    "interrupted-244-attempt-1.json",
+    "results-244-2026-10-13T19-55-37.757Z-00000000-0000-4000-8000-000000000004.json"
+  ]
+}

@@ -2,7 +2,7 @@
 import { randomUUID } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
 import { assertLocalDocker,psql,sqlLiteral as q } from './matching-worker-local-db.mjs'
-export async function createFixture(count=4,{isolated=false}={}) {
+export async function createFixture(count=4,{isolated=false,provisional=false}={}) {
   if(!Number.isInteger(count)||count<1||count>27)throw new Error('fixture_size')
   const users=Array.from({length:count},()=>randomUUID()),round=randomUUID()
   await psql(`do $body$ declare original text; d date; started timestamptz:=clock_timestamp(); u uuid;
@@ -26,10 +26,10 @@ export async function createFixture(count=4,{isolated=false}={}) {
      execute 'reset role';
     end loop;
     insert into private.matching_rounds(id,round_date,policy_version) values(${q(round)},d,'phase-2.2-shadow');
-    perform set_config('test.worker_history_clock',((d+time '19:55') at time zone 'Europe/Bucharest')::text,true);
-    perform private.matching_prepare_shadow(d,1);
+    ${provisional?'':`perform set_config('test.worker_history_clock',((d+time '19:55') at time zone 'Europe/Bucharest')::text,true);
+    perform private.matching_prepare_shadow(d,1);`}
     insert into private.matching_shadow_scopes(round_id,fixture_users,fixture_started_at,simulated_at,baseline)
-     values(${q(round)},array[${users.map(u=>q(u)+'::uuid').join(',')}],started,(d+time '20:00') at time zone 'Europe/Bucharest','new_synthetic_zero');
+     values(${q(round)},array[${users.map(u=>q(u)+'::uuid').join(',')}],started,(d+time '${provisional?'19:50':'20:00'}') at time zone 'Europe/Bucharest','new_synthetic_zero');
     execute original;
    end $body$;`,{role:null})
   return {round,users}
@@ -42,6 +42,18 @@ export async function cleanupFixture(round) {
     if fixture_user_ids is null then raise exception 'Unknown fixture'; end if;
     if exists(select 1 from auth.users a join private.matching_shadow_scopes s on s.round_id=${q(round)}
      where a.id=any(fixture_user_ids) and (a.created_at is null or a.created_at<s.fixture_started_at)) then raise exception 'Fixture provenance mismatch'; end if;
+    if exists(select 1 from private.conversations where (user_low=any(fixture_user_ids) or user_high=any(fixture_user_ids))
+      and not(user_low=any(fixture_user_ids) and user_high=any(fixture_user_ids))) then raise exception 'Mixed relationship scope cannot be cleaned';end if;
+    -- Remove publication identity and lifecycle rows in this SAME transaction.
+    -- Never expose a managed conversation through the old fixture fallback while
+    -- a separate cleanup transaction is pending. Older schema versions skip this.
+    if to_regclass('private.synthetic_publications') is not null then
+     if exists(select 1 from private.synthetic_publication_scopes where round_id=${q(round)}) then
+      perform private.synthetic_publication_provenance(${q(round)});
+     end if;
+     delete from private.synthetic_publications where round_id=${q(round)};
+     delete from private.synthetic_publication_scopes where round_id=${q(round)};
+    end if;
     select array_agg(distinct round_id) into related from private.daily_matches where user_low=any(fixture_user_ids) or user_high=any(fixture_user_ids);
     delete from private.lifecycle_receipts where actor_id=any(fixture_user_ids);
     delete from private.connections where user_low=any(fixture_user_ids) or user_high=any(fixture_user_ids);
@@ -51,9 +63,10 @@ export async function cleanupFixture(round) {
     delete from private.match_participants where match_id in(select id from private.daily_matches where user_low=any(fixture_user_ids) or user_high=any(fixture_user_ids));
     delete from private.daily_matches where user_low=any(fixture_user_ids) or user_high=any(fixture_user_ids);
     delete from private.conversations where user_low=any(fixture_user_ids) or user_high=any(fixture_user_ids);
-    delete from private.matching_release_receipts where round_id=any(related);
+    delete from private.matching_release_receipts where round_id=any(related) or round_id=${q(round)};
     delete from private.matching_shadow_proposals where round_id=${q(round)};
     delete from private.matching_shadow_inputs where round_id=${q(round)};
+    delete from private.matching_precomputations where round_id=${q(round)};
     delete from private.matching_shadow_scopes where round_id=${q(round)};
     delete from private.matching_events where round_id=${q(round)};
     delete from private.matching_operations where round_id=${q(round)};

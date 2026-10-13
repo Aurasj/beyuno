@@ -7,6 +7,7 @@ export function decodeManifest(claim) {
   if(typeof claim.payload_text!=='string'||Buffer.byteLength(claim.payload_text)>1_000_000||hash(claim.payload_text)!==claim.digest) throw new Error('manifest_integrity')
   const d=JSON.parse(claim.payload_text)
   if(d.schema!=='shadow-v1'||d.policy!=='phase-2.4-shadow'||!Array.isArray(d.candidates)||!Array.isArray(d.edges)||d.eligible_count!==d.candidates.length||d.roster_count<d.eligible_count) throw new Error('manifest_shape')
+  if(d.deadline_policy!==undefined&&d.deadline_policy!=='daily-fixed-expiration-v2')throw new Error('deadline_policy')
   if(!Number.isInteger(d.capacity)||d.capacity<1||d.capacity>26||d.candidates.length>d.capacity||d.candidates.length>128) throw new Error('capacity')
   const ids=d.candidates.map(c=>c.id)
   if(ids.some(id=>!/^[-0-9a-f]{36}$/.test(id))||new Set(ids).size!==ids.length||JSON.stringify([...ids].sort(compare))!==JSON.stringify(ids)) throw new Error('candidate_integrity')

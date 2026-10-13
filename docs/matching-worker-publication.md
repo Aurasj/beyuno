@@ -453,3 +453,14 @@ owner-only test maintenance, never a worker permission or deployed purge API.
 
 Stop at Phase 2.4. Publication proof, real reconciliation and independently approved
 live deployment remain blocked; Phase 2.5/2.6 and Cloud work have not begun.
+
+## Implementation update — 2026-10-13, Phase 2.4.2
+
+See [matching-shadow-precomputation.md](matching-shadow-precomputation.md) for the
+bounded private pre-cutoff export, durable dirty marker, code/input identities,
+checkpoint claims and authoritative cutoff adoption/fallback. New snapshots now
+represent provisional 20:00 expiry explicitly; the adapter exception described
+earlier is removed and legacy exclusions fail closed. The existing proposal store,
+generation/fence rules, complete interval checks and release-blocked revalidation
+remain mandatory for adopted calculations. No real publisher, productive fairness
+or unattended worker is enabled.

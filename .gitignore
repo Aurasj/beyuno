@@ -68,3 +68,13 @@ Desktop.ini
 *.njsproj
 *.sln
 *.sw?
+
+# Local Studio queries and machine-specific matching evidence
+/supabase/snippets/
+/docs/matching-*-baseline.json
+/docs/matching-*-preservation.json
+/docs/matching-precomputation-research-results.json
+/docs/matching-shadow-precomputation-evidence.json
+/research/atomic-publication-lab/*.json
+!/research/atomic-publication-lab/verification-244.json
+!/research/atomic-publication-lab/interrupted-244-attempt-1.json

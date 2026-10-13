@@ -417,3 +417,14 @@ ROLLBACK;
 
 Stop at Phase 2.3. D2 production release proof, productive fairness reconciliation,
 retention/erasure approval and any Phase 2.4 implementation remain separate work.
+
+## Implementation update — 2026-10-13, Phase 2.4.2
+
+The historical strict-cutoff rule described above was superseded by the owner's
+Phase 2.4/2.4.2 provisional-target contract. New frozen snapshots now explicitly
+permit an otherwise eligible prior 20:00 expiry and exclude a prior 20:03 expiry.
+The adapter respects those flags without reviving old exclusions. Finalization
+is still required at the actual due deadline, and full UTC interval overlap,
+Keep/Connection exclusion, immediate safety revocation and private voting remain
+unchanged. See [matching-shadow-precomputation.md](matching-shadow-precomputation.md).
+Production release remains blocked; cached proposals are never lifecycle records.
