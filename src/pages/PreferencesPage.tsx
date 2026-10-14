@@ -67,7 +67,7 @@ function PreferencesContent({ userId, summary }: { userId: string; summary: bool
   if (summary) return <>{heading}<p className="auth-subtitle">One person. One day. No swiping.</p>
     <div className="auth-notice"><h2>{configured ? 'Your preferences are saved' : 'Who would you like to meet?'}</h2><p className="auth-copy">{configured ? 'You can update them any time. Matching isn’t available yet; there is no match to show today.' : 'Set your dating preferences before your first match. Your profile is complete, and you can keep exploring your account.'}</p></div>
     <Link className="auth-back" to="/app/preferences">{configured ? 'Edit dating preferences' : 'Set dating preferences'}</Link>
-    <nav className="preferences-links" aria-label="Your account"><Link to="/app/profile">My Profile</Link><Link to="/app/settings">Settings</Link></nav>
+    <nav className="preferences-links" aria-label="Your account"><Link to="/app/chat">Conversation</Link><Link to="/app/profile">My Profile</Link><Link to="/app/settings">Settings</Link></nav>
   </>
   return <div className="preferences">{heading}<p className="auth-subtitle">What feels right for you? These preferences are separate from your profile. There are no location limits.</p>
     <form ref={form} className="auth-form" noValidate onSubmit={submit} aria-busy={busy}>

@@ -1,12 +1,14 @@
--- Run only against the existing LOCAL database. Every test mutation rolls back.
+-- Local-only, new synthetic accounts. Every fixture record rolls back.
 begin;
-select set_config('test.owner', (select id::text from auth.users order by id limit 1), true);
-select set_config('test.other', (select id::text from auth.users order by id offset 1 limit 1), true);
-do $$ begin
-  if nullif(current_setting('test.other'), '') is null then raise exception 'Two existing local accounts required'; end if;
-end $$;
--- Temporarily isolate fixtures; rollback restores any existing saved preferences.
-delete from public.dating_preferences where user_id in (current_setting('test.owner')::uuid, current_setting('test.other')::uuid);
+create temporary table preference_fixture_ids(label text primary key,id uuid not null default gen_random_uuid());
+insert into preference_fixture_ids(label) values('owner'),('other');
+insert into auth.users(id,email,created_at,email_confirmed_at,is_anonymous,raw_user_meta_data)
+select id,id::text||'@preferences-fixture.invalid',clock_timestamp(),clock_timestamp(),false,
+ jsonb_build_object('birth_date','1990-01-01','age_confirmed',true,'terms_accepted',true,'terms_version',
+  (select version from public.legal_documents where document_type='terms' and is_active))
+from preference_fixture_ids;
+select set_config('test.owner', (select id::text from preference_fixture_ids where label='owner'), true);
+select set_config('test.other', (select id::text from preference_fixture_ids where label='other'), true);
 create function pg_temp.assert_true(value boolean) returns void language plpgsql as $$
 begin if value is distinct from true then raise exception 'Preference security assertion failed'; end if; end $$;
 create function pg_temp.expect_error(statement text, expected text) returns void language plpgsql as $$

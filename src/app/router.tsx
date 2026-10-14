@@ -20,6 +20,7 @@ import { NotFoundPage } from '../pages/NotFoundPage'
 import { RouteErrorPage } from '../pages/RouteErrorPage'
 
 export const router = createBrowserRouter([
+  ...(import.meta.env.DEV ? [{ path: '/__dev/chat', lazy: () => import('../chat/demo/ChatDemoPage') }] : []),
   { path: '/forgot-password', element: <ForgotPasswordPage /> },
   { path: '/reset-password', element: <ResetPasswordPage /> },
   {
@@ -58,11 +59,18 @@ export const router = createBrowserRouter([
     element: <ProtectedRoute destination="/app/today" />,
     children: [
       { path: '/app/today', element: <TodayPage /> },
-      { path: '/app/match/:matchId', element: <ChatPage /> },
       { path: '/app/connections', element: <ConnectionsPage /> },
       { path: '/app/profile', element: <ProfilePage /> },
       { path: '/app/settings', element: <SettingsPage /> },
       { path: '/app/preferences', element: <PreferencesPage /> },
+    ],
+  },
+  {
+    element: <ProtectedRoute destination="/app/today" layout="chat" />,
+    children: [
+      { path: '/app/chat', element: <ChatPage /> },
+      { path: '/app/chat/:conversationId', element: <ChatPage /> },
+      { path: '/app/match/:matchId', element: <ChatPage /> },
     ],
   },
   { path: '*', element: <NotFoundPage /> },

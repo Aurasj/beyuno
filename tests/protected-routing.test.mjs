@@ -9,7 +9,7 @@ import ts from 'typescript'
 const require = createRequire(import.meta.url)
 const source = await readFile(new URL('../src/app/router.tsx', import.meta.url), 'utf8')
 const exports = {}
-runInNewContext(ts.transpileModule(source, { compilerOptions: {
+runInNewContext(ts.transpileModule(source.replaceAll('import.meta.env.DEV', 'false'), { compilerOptions: {
   module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX,
 } }).outputText, {
   exports,
@@ -21,7 +21,7 @@ runInNewContext(ts.transpileModule(source, { compilerOptions: {
 })
 
 test('all app routes and onboarding are nested under the appropriate guard', () => {
-  for (const path of ['/onboarding', '/app/today', '/app/match/test-id', '/app/connections', '/app/profile', '/app/settings', '/app/preferences']) {
+  for (const path of ['/onboarding', '/app/today', '/app/chat', '/app/chat/test-id', '/app/match/test-id', '/app/connections', '/app/profile', '/app/settings', '/app/preferences']) {
     const matches = matchRoutes(exports.router, path)
     assert.equal(matches.length, 2, path)
     assert.equal(matches[0].route.element.type, 'ProtectedRoute', path)

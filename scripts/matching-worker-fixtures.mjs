@@ -44,6 +44,10 @@ export async function cleanupFixture(round) {
      where a.id=any(fixture_user_ids) and (a.created_at is null or a.created_at<s.fixture_started_at)) then raise exception 'Fixture provenance mismatch'; end if;
     if exists(select 1 from private.conversations where (user_low=any(fixture_user_ids) or user_high=any(fixture_user_ids))
       and not(user_low=any(fixture_user_ids) and user_high=any(fixture_user_ids))) then raise exception 'Mixed relationship scope cannot be cleaned';end if;
+    -- Messaging teardown must retain the registry until provenance is checked.
+    if to_regclass('private.messages') is not null then
+     perform private.messaging_cleanup_fixture(${q(round)});
+    end if;
     -- Remove publication identity and lifecycle rows in this SAME transaction.
     -- Never expose a managed conversation through the old fixture fallback while
     -- a separate cleanup transaction is pending. Older schema versions skip this.

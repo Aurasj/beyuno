@@ -5,11 +5,11 @@ import { AuthLayout } from '../components/AuthLayout'
 import { LogoutButton } from '../components/LogoutButton'
 
 // Navigation protection only: Supabase RLS enforces data access.
-export function ProtectedRoute({ destination }: { destination: AuthDestination }) {
+export function ProtectedRoute({ destination, layout = 'default' }: { destination: AuthDestination; layout?: 'default' | 'chat' }) {
   const location = useLocation()
   return (
     <AuthResolution requiredDestination={destination} returnTo={location.pathname}>
-      <AuthLayout>
+      <AuthLayout variant={layout}>
         <Outlet />
         <LogoutButton />
       </AuthLayout>
