@@ -53,10 +53,14 @@ function harness(initial = full, options = {}) {
       },
     },
     'react-router-dom': { Link: 'a' },
+    '../profile/photo-service': { createPhotoService: () => ({}) },
+    '../profile/PhotoManager': { PhotoManager: 'photo-manager' },
     '../auth/useAuth': { useAuth: () => auth },
     '../lib/supabase': { supabase: {} },
     '../onboarding/profile': profile,
     '../profile/profile-service': { createAccountProfileService: (_client, userId) => { assert.equal(userId, 'current-user'); return service } },
+    '../profile/interests-service': { createInterestsService: () => ({}) },
+    '../profile/InterestsEditor': { InterestsEditor: 'InterestsEditor' },
     '../profile/profile.css': {},
   }
   const exports = {}

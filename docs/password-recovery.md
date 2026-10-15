@@ -49,10 +49,10 @@ Modified:
 
 Use an existing confirmed local test account. Do not use a production account.
 
-1. If local Supabase is not already running, run `supabase start` from the repository. Do not reset or push the database. Confirm its API is `http://127.0.0.1:54321` and Mailpit is `http://127.0.0.1:54324`.
+1. If local Supabase is not already running, run `supabase start` from the repository. Do not reset or push the database. Confirm its API is `http://127.0.0.1:55321` and Mailpit is `http://127.0.0.1:55324`.
 2. Run `npm run dev -- --host localhost --port 5173 --strictPort`. Use `http://localhost:5173`, not `127.0.0.1:5173`: the existing redirect allowlist explicitly contains `http://localhost:5173/reset-password`.
 3. Open `http://localhost:5173/login`, choose **Forgot password?**, and test an empty and malformed email. Neither should send a request. Submit the existing account's email and confirm the generic success message.
-4. Open Mailpit at `http://127.0.0.1:54324`, select the latest password-recovery email for that account, and follow its reset link. Expect `/reset-password` with a new-password field, not onboarding or Today. After loading, the address bar must contain no authentication query parameters or fragment. Never copy tokens into logs, screenshots, or reports.
+4. Open Mailpit at `http://127.0.0.1:55324`, select the latest password-recovery email for that account, and follow its reset link. Expect `/reset-password` with a new-password field, not onboarding or Today. After loading, the address bar must contain no authentication query parameters or fragment. Never copy tokens into logs, screenshots, or reports.
 5. Try a short password and passwords missing uppercase, lowercase, or a digit. Check the eye toggle and keyboard navigation. Enter a new compliant password and submit once. Expect **Password updated**, completed sign-out, and **Back to Login**. The old password must fail and the new password must work.
 6. After successful Login, directly open `/reset-password` without an email link. The reset form must be unavailable even though the ordinary session is valid.
 7. Request a fresh recovery email. Open it, then navigate within the app to a protected route before submitting: it must return to reset without exposing private content. Refresh the reset page: it must require a new link. Request another email to continue.

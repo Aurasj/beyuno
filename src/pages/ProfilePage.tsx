@@ -6,6 +6,10 @@ import { supabase } from '../lib/supabase'
 import { GENDERS, characterCount, stepPatch, toDraft, validateStep } from '../onboarding/profile'
 import type { ProfileDraft, ProfileErrors, SavedProfile } from '../onboarding/profile'
 import { createAccountProfileService } from '../profile/profile-service'
+import { createInterestsService } from '../profile/interests-service'
+import { InterestsEditor } from '../profile/InterestsEditor'
+import { createPhotoService } from '../profile/photo-service'
+import { PhotoManager } from '../profile/PhotoManager'
 import '../profile/profile.css'
 
 export function ProfilePage() {
@@ -17,6 +21,8 @@ export function ProfilePage() {
 
 function AccountProfile({ userId }: { userId: string }) {
   const service = useMemo(() => createAccountProfileService(supabase, userId), [userId])
+  const interests = useMemo(() => createInterestsService(supabase, userId), [userId])
+  const photos = useMemo(() => createPhotoService(supabase, userId), [userId])
   const [profile, setProfile] = useState<SavedProfile | null>(null)
   const [draft, setDraft] = useState<ProfileDraft | null>(null)
   const [editing, setEditing] = useState(false)
@@ -114,6 +120,8 @@ function AccountProfile({ userId }: { userId: string }) {
       <button className="auth-submit mt-6" type="button" onClick={() => { setEditing(true); setStatus('') }}>Edit Profile</button>
     </>}
     <p className="auth-hint" role="status">{busy ? 'Saving your changes…' : status}</p>
+    <InterestsEditor service={interests} />
+    <PhotoManager service={photos} />
     {back}
   </div>
 }

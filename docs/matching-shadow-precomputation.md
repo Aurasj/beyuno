@@ -377,7 +377,7 @@ deployment, scheduler, or background service occurs.
 ## Exactly one manual owner acceptance test
 
 With local Supabase/Docker already running, open PowerShell in
-`C:\Users\theli\Desktop\dating-app` and run this single command:
+the repository root and run this single command:
 
 ```powershell
 node scripts/matching-precomputation-acceptance.mjs --synthetic-shadow

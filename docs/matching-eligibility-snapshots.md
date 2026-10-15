@@ -294,7 +294,7 @@ No Phase 2.3 work is authorized by this implementation.
 
 ## One manual acceptance test
 
-In **local Studio** (`http://127.0.0.1:54323`), open SQL Editor as postgres and run
+In **local Studio** (`http://127.0.0.1:55323`), open SQL Editor as postgres and run
 the entire contents of `tests/matching-snapshots-db.sql`, including BEGIN and final
 ROLLBACK. This is one reversible cutoff-reconstruction acceptance scenario: it
 creates isolated users, approves pre-cutoff flexibility, edits preferences exactly

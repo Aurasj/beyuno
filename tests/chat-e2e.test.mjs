@@ -46,7 +46,13 @@ test('actual local Supabase two-browser synthetic integration',{skip:!enabled,ti
   }
  }
  const send=async(page,body)=>{await page.getByLabel('Your message',{exact:true}).fill(body);await page.getByRole('button',{name:'Send message',exact:true}).click();await page.getByRole('list',{name:'Messages',exact:true}).getByText(body,{exact:true}).waitFor();await page.getByRole('button',{name:'Send message',exact:true}).waitFor()}
- const refresh=async page=>{await page.getByRole('button',{name:'Refresh',exact:true}).click();await page.getByRole('button',{name:'Refresh',exact:true}).isEnabled().then(async enabled=>{if(!enabled)await page.waitForFunction(()=>!document.querySelector('button.chat-refresh')?.disabled)})}
+ const refresh=async page=>{
+  const closed=page.getByText('This conversation is unavailable',{exact:true})
+  if(await closed.isVisible())return // A focus-triggered authorization check may already have revoked access.
+  try{await page.getByRole('button',{name:'Refresh',exact:true}).click({timeout:5000})}
+  catch{assert.equal(await closed.isVisible(),true,'refresh failed without a confirmed terminal view')}
+  await page.waitForFunction(()=>!document.querySelector('button.chat-refresh')?.disabled)
+ }
  const bodies=page=>page.locator('.chat-bubble').allTextContents()
  const rpc=async(client,name,args)=>{const r=await client.rpc(name,args);assert.equal(r.error?.code,undefined,'authenticated RPC failed');return r.data}
  try {
@@ -116,7 +122,10 @@ test('actual local Supabase two-browser synthetic integration',{skip:!enabled,ti
    })
    await check('authentication failure on verification clears stale UI content (injected 401)',async()=>{
     await a.route('**/auth/v1/user',route=>route.fulfill({status:401,contentType:'application/json',body:JSON.stringify({code:'bad_jwt',message:'Invalid JWT'})}))
-    await a.getByRole('button',{name:'Refresh',exact:true}).click();await a.getByText('Let’s get you signed in',{exact:true}).waitFor();assert.equal(await a.locator('.chat-bubble').count(),0)
+    const signedOut=a.getByText('Let’s get you signed in',{exact:true})
+    try{await a.getByRole('button',{name:'Refresh',exact:true}).click({timeout:5000})}
+    catch{assert.equal(await signedOut.isVisible(),true,'401 must clear content even if focus precedes the click')}
+    await signedOut.waitFor();assert.equal(await a.locator('.chat-bubble').count(),0)
     await a.unroute('**/auth/v1/user');await a.reload();await a.getByText('Conversation open',{exact:true}).waitFor()
    })
    await check('mobile layout and anonymous response fields with no message-body storage cache',async()=>{

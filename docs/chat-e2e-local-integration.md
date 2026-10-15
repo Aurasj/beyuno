@@ -15,7 +15,7 @@ All prior pending Phase 3.0.1/3.0.2 files remain present. No existing migration 
 
 ## Authentication and fixture protocol
 
-The CLI requires exactly `--local-synthetic-chat acceptance`, an interactive terminal, this repository as the working directory, the verified local Docker context/project, the expected migration baseline, no outstanding fixture scope, exactly six protected accounts, and the existing frontend configuration pointing to `http://127.0.0.1:54321`. It checks the local Kong port/project and rejects remote URLs, arbitrary identity/clock parameters and non-publishable frontend keys. Docker PostgreSQL access is used only by trusted terminal tooling. No elevated credential is passed to React.
+The CLI requires exactly `--local-synthetic-chat acceptance`, an interactive terminal, this repository as the working directory, the verified local Docker context/project, the expected migration baseline, no outstanding fixture scope, exactly six protected accounts, and the existing frontend configuration pointing to `http://127.0.0.1:55321`. It checks the local Kong port/project and rejects remote URLs, arbitrary identity/clock parameters and non-publishable frontend keys. Docker PostgreSQL access is used only by trusted terminal tooling. No elevated credential is passed to React.
 
 The normal acceptance creates **exactly two new accounts and one conversation** through existing registered synthetic fixtures. Automated nonmember testing uses a third fresh fixture account; it never borrows a protected account. The existing fixture path invokes account creation's profile/legal/safety triggers, completes synthetic profiles/preferences and enrolls only those fresh identities. This is privileged test setup, **not a test of GoTrue signup/email delivery or an alternative registration path for normal users**.
 
@@ -78,7 +78,8 @@ Final audit: **all six protected full Auth rows and every captured protected fin
 With local Docker/Supabase running, close existing developer app tabs to avoid unrelated Auth refresh activity, then run this single command in a normal PowerShell terminal:
 
 ```powershell
-& { Set-Location -LiteralPath 'C:\Users\theli\Desktop\dating-app'; node scripts/chat-local-acceptance.mjs --local-synthetic-chat acceptance }
+# Run from the repository root.
+& { node scripts/chat-local-acceptance.mjs --local-synthetic-chat acceptance }
 ```
 
 1. Keep this terminal open. Open its printed owner-restricted credential file in Notepad. Nothing needs to be copied into a command or URL query.

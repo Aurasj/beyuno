@@ -28,7 +28,7 @@ database to make historical experiments pass. No experiment runs automatically.
 
 ## One owner acceptance command
 
-From PowerShell in `C:\Users\theli\Desktop\dating-app`:
+From PowerShell in the repository root:
 
 ```powershell
 node research/atomic-publication-lab/run.mjs --isolated-d2-lab run
@@ -102,7 +102,8 @@ Production release remains disabled; `d2_proven:false` is the research finding.
 Use this **one acceptance command** in PowerShell:
 
 ```powershell
-& { Set-Location -LiteralPath 'C:\Users\theli\Desktop\dating-app'; node research/atomic-publication-lab/readiness-244.mjs --isolated-d2-readiness run }
+# Run from the repository root.
+& { node research/atomic-publication-lab/readiness-244.mjs --isolated-d2-readiness run }
 ```
 
 It reuses only the existing separately owned lab, validates the same exact

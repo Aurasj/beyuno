@@ -1,6 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { ChatError, isUuid, readConversation, readPage, readReceipt } from './chat-contract'
+import { ChatError, isUuid, readConversation, readPage, readReceipt, readRevealProgress, readPeerDisclosure } from './chat-contract'
 import type { ChatTransport } from './chat-contract'
+import { createPeerPhotoTransport } from './peer-photo-service'
+import { createRelationshipService } from './relationship-service'
 
 export function createChatTransport(client: SupabaseClient, userId: string, conversationId: string): ChatTransport {
  const cid = conversationId.toLowerCase()
@@ -26,8 +28,12 @@ export function createChatTransport(client: SupabaseClient, userId: string, conv
   return data
  }
  return {
+  photos: createPeerPhotoTransport(client, userId, cid),
+  relationship: createRelationshipService(client, userId).conversation(cid),
   async summary(signal) { return readConversation(await rpc('get_conversation_summary', { p_conversation: cid }, signal), cid) },
   async list(cursor, limit, signal) { return readPage(await rpc('list_messages', { p_conversation: cid, p_cursor: cursor, p_limit: limit, p_direction: 'older' }, signal), limit) },
   async send(body, nonce, signal) { return readReceipt(await rpc('send_message', { p_conversation: cid, p_body: body, p_request_id: nonce }, signal)) },
+  async progress(signal) { return readRevealProgress(await rpc('get_conversation_reveal_progress', { p_conversation: cid }, signal)) },
+  async disclosure(signal) { return readPeerDisclosure(await rpc('get_conversation_disclosure', { p_conversation: cid }, signal)) },
  }
 }

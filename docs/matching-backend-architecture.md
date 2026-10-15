@@ -120,7 +120,7 @@ Future migration tests must verify effective privileges, not merely SQL comments
 `seed.sql` inserts active `terms/dev-0.1` and `privacy/dev-0.1`, explicitly local
 development placeholders. Signup sends `birth_date`, `age_confirmed`,
 `terms_accepted`, `terms_version='dev-0.1'` and refuses endpoints other than
-`http://127.0.0.1:54321`. Privacy is a notice link. Do not remove that restriction
+`http://127.0.0.1:55321`. Privacy is a notice link. Do not remove that restriction
 or seed development acceptances into Cloud. Production legal text/versioning,
 registration enablement and deployment reconciliation are separate approvals.
 Future matching eligibility uses authoritative profile/Auth records, never mutable

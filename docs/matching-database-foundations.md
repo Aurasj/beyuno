@@ -118,7 +118,7 @@ retention work remain deferred. No Phase 2.2 work is included.
 
 Added `supabase/migrations/20261012180000_matching_foundations.sql`. Applied its
 DDL and migration-ledger entry in one PostgreSQL transaction to Docker container
-`supabase_db_dating-app`, the local PostgreSQL 17 instance exposed on port 54322.
+`supabase_db_dating-app`, the local PostgreSQL 17 instance exposed on port 55322.
 The three previous ledger versions were checked first:
 `20261008182248`, `20261008202715`, `20261011160000`.
 Both migration-only and migration-plus-tests rollback rehearsals passed before
@@ -351,7 +351,7 @@ This intentionally creates a new development account; only the participation
 exercise below rolls back. Do not call either privileged safety helper. The test
 must succeed because signup already provisioned its safety row.
 
-Open **local** Studio at `http://127.0.0.1:54323`, copy that account's UUID from
+Open **local** Studio at `http://127.0.0.1:55323`, copy that account's UUID from
 Authentication → Users, and use SQL Editor as postgres. Replace the single UUID
 placeholder below and run the entire script including ROLLBACK. Identity claims
 simulate the database context of a verified JWT; SET LOCAL ROLE ensures lifecycle

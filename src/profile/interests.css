@@ -1,0 +1,16 @@
+.interest-group { margin: 16px 0; border: 0; min-width: 0; }
+.interest-group legend { color: #cbb9a7; font-size: 12px; margin-bottom: 8px; }
+.interest-options,.chat-peer-interests { display: flex; flex-wrap: wrap; gap: 7px; }
+.interest-options label { display: inline-flex; align-items: center; gap: 7px; padding: 8px 11px; border: 1px solid #66523f; border-radius: 20px; color: #e6d6c4; font-size: 12px; min-height: 40px; cursor: pointer; }
+.interest-options label:has(:checked) { background: #4b382b; border-color: #d9b796; }
+.interest-options label:has(:disabled):not(:has(:checked)) { opacity: .5; cursor: default; }
+.interest-options input { accent-color: #e8c4a4; }
+.interest-options label:focus-within { outline: 2px solid #ecc8a6; outline-offset: 2px; }
+.chat-peer-interests { list-style: none; padding: 0; margin: 5px 0; }
+.chat-peer-interests li { border: 1px solid #6b5645; border-radius: 12px; color: #dfc5ab; padding: 2px 8px; font-size: 11px; line-height: 1.6; }
+.disclosure-enrollment .auth-copy { margin: 12px 0; }
+.disclosure-milestones { padding-left: 20px; margin: 20px 0; color: #e6d6c4; font-size: 13px; line-height: 1.8; }
+.disclosure-milestones li { margin: 12px 0; }
+.disclosure-choice { display: flex; align-items: flex-start; gap: 10px; color: #e6d6c4; line-height: 1.7; font-size: 13px; margin: 20px 0; }
+.disclosure-choice input { margin-top: 5px; accent-color: #e8c4a4; flex-shrink: 0; }
+.disclosure-choice:focus-within { outline: 2px solid #ecc8a6; outline-offset: 4px; }

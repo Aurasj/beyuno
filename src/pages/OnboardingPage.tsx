@@ -88,7 +88,7 @@ function OnboardingWizard({ userId }: { userId: string }) {
     try {
       if (step === 4) {
         await service.complete(draft)
-        if (mounted.current) navigate('/app/today', { replace: true })
+        if (mounted.current) navigate('/app/disclosure', { replace: true })
       } else {
         const profile = await service.save(draft, step)
         if (!mounted.current) return

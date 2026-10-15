@@ -1,3 +1,7 @@
+import { readInterestIds } from '../profile/interests'
+import type { InterestId } from '../profile/interests'
+import type { PeerPhotoTransport } from './peer-photo-service'
+import type { RelationshipTransport } from './relationship-service'
 export const MESSAGE_LIMIT = 4000
 export const PAGE_SIZE = 30
 export const WINDOW_LIMIT = 300
@@ -6,10 +10,27 @@ export interface Message { id: string; body: string; created_at: string; sender:
 export interface MessagePage { messages: Message[]; next_cursor: string | null }
 export interface Conversation { conversation_id: string; kind: 'temporary' | 'connection'; expires_at: string | null }
 export interface Receipt { id: string; created_at: string; sender: 'self' }
+export interface RevealProgress {
+ policy_version: 'persisted-valid-message-v1'; authorized: true;
+ qualifying_messages: { total: number; self: number; other: number };
+ unlocked_level: number;
+ next_level: { level: number; total_remaining: number; self_remaining: number; other_remaining: number } | null;
+ milestones: { level: number; total_required: number; each_required: number; unlocked: boolean }[];
+}
+export type ProgressStatus = 'idle' | 'loading' | 'ready' | 'unavailable'
+export interface PeerDisclosure {
+ policy_version: 'automatic-profile-disclosure-v1'; authorized: true; disclosure_enabled: true;
+ unlocked_level: number; fields: { interests?: InterestId[]; first_name?: string; age?: number; bio?: string }; photo_access: false;
+}
+export type DisclosureStatus = ProgressStatus | 'undisclosed'
 export interface ChatTransport {
+ photos?: PeerPhotoTransport
+ relationship?: RelationshipTransport
  summary: (signal: AbortSignal) => Promise<Conversation>
  list: (cursor: string | null, limit: number, signal: AbortSignal) => Promise<MessagePage>
  send: (body: string, nonce: string, signal: AbortSignal) => Promise<Receipt>
+ progress: (signal: AbortSignal) => Promise<RevealProgress>
+ disclosure: (signal: AbortSignal) => Promise<PeerDisclosure>
 }
 export class ChatError extends Error {
  readonly kind: 'network' | 'unavailable' | 'session' | 'invalid' | 'scheduled' | 'expired'
@@ -20,6 +41,57 @@ const isInstant = (value: unknown): value is string => typeof value === 'string'
 function object(value: unknown): Record<string, unknown> {
  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new ChatError('network')
  return value as Record<string, unknown>
+}
+// Project only the approved RPC fields. Never retain a raw peer profile payload.
+export function readPeerDisclosure(value: unknown): PeerDisclosure {
+ const row = object(value)
+ if (row.authorized !== true || row.disclosure_enabled !== true) throw new ChatError('unavailable')
+ if (row.policy_version !== 'automatic-profile-disclosure-v1' || !Number.isInteger(row.unlocked_level) ||
+  Number(row.unlocked_level) < 0 || Number(row.unlocked_level) > 4 || row.photo_access !== false) throw new ChatError('network')
+ const source = object(row.fields), level = Number(row.unlocked_level), fields: PeerDisclosure['fields'] = {}
+ if (source.interests !== undefined) {
+  if (level < 1) throw new ChatError('network')
+  try { fields.interests = readInterestIds(source.interests) } catch { throw new ChatError('network') }
+ }
+ if (source.first_name !== undefined) {
+  if (level < 2 || typeof source.first_name !== 'string' || !source.first_name.trim() || Array.from(source.first_name).length > 50) throw new ChatError('network')
+  fields.first_name = source.first_name
+ }
+ if (source.age !== undefined) {
+  if (level < 2 || !Number.isSafeInteger(source.age) || Number(source.age) < 18) throw new ChatError('network')
+  fields.age = Number(source.age)
+ }
+ if (source.bio !== undefined) {
+  if (level < 3 || typeof source.bio !== 'string' || !source.bio.trim() || Array.from(source.bio).length > 500) throw new ChatError('network')
+  fields.bio = source.bio
+ }
+ return { policy_version: 'automatic-profile-disclosure-v1', authorized: true, disclosure_enabled: true, unlocked_level: level, fields, photo_access: false }
+}
+// Validate the versioned server contract and project only anonymous progress.
+// Consistency checks reject malformed data; only the server grants unlocks.
+export function readRevealProgress(value: unknown): RevealProgress {
+ const row = object(value)
+ const integer = (n: unknown): n is number => Number.isSafeInteger(n) && Number(n) >= 0
+ if (row.authorized !== true) throw new ChatError('unavailable')
+ const counts = object(row.qualifying_messages)
+ if (row.policy_version !== 'persisted-valid-message-v1' || !integer(counts.total) || !integer(counts.self) || !integer(counts.other) ||
+  counts.total !== counts.self + counts.other || !integer(row.unlocked_level) || row.unlocked_level > 4 || !Array.isArray(row.milestones) || row.milestones.length !== 4) throw new ChatError('network')
+ const total = counts.total, self = counts.self, other = counts.other
+ const milestones = row.milestones.map((value, index) => {
+  const m = object(value), level = index + 1
+  if (m.level !== level || m.total_required !== level * 5 || m.each_required !== level * 2 ||
+   m.unlocked !== (total >= level * 5 && self >= level * 2 && other >= level * 2)) throw new ChatError('network')
+  return { level, total_required: level * 5, each_required: level * 2, unlocked: m.unlocked as boolean }
+ })
+ if (row.unlocked_level !== milestones.filter(m => m.unlocked).length) throw new ChatError('network')
+ let next: RevealProgress['next_level'] = null
+ if (row.unlocked_level === 4) { if (row.next_level !== null) throw new ChatError('network') }
+ else {
+  const n = object(row.next_level), level = row.unlocked_level + 1
+  if (n.level !== level || n.total_remaining !== Math.max(0, level * 5 - total) || n.self_remaining !== Math.max(0, level * 2 - self) || n.other_remaining !== Math.max(0, level * 2 - other)) throw new ChatError('network')
+  next = { level, total_remaining: n.total_remaining as number, self_remaining: n.self_remaining as number, other_remaining: n.other_remaining as number }
+ }
+ return { policy_version: 'persisted-valid-message-v1', authorized: true, qualifying_messages: { total, self, other }, unlocked_level: row.unlocked_level, milestones, next_level: next }
 }
 export function readConversation(value: unknown, expectedId: string): Conversation {
  const row = object(value)

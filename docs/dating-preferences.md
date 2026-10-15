@@ -46,4 +46,4 @@ Manual browser checks with local Supabase already running:
 7. Go offline, edit and save. Edits must remain with safe retry feedback. Reconnect and save again. Double-clicking Save must not issue duplicate saves.
 8. Check at a narrow mobile width and use Tab/Space/arrow keys to operate choices. Verify visible focus and the existing Logout action.
 9. Signed out, open `/app/preferences`: expect Login, then return to Preferences after login with a completed account. An incomplete account must still go to onboarding. Complete onboarding and verify its redirect remains `/app/today`.
-10. In local Studio (`http://127.0.0.1:54323`), inspect only the test account's row and confirm its original `onboarding_completed_at` and profile values are unchanged. Never use Studio's elevated privileges as evidence that client RLS works; use the transactional role tests above.
+10. In local Studio (`http://127.0.0.1:55323`), inspect only the test account's row and confirm its original `onboarding_completed_at` and profile values are unchanged. Never use Studio's elevated privileges as evidence that client RLS works; use the transactional role tests above.

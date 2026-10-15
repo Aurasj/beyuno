@@ -476,7 +476,8 @@ destructive-failure **analogues**, not proof of application-schema restart/failo
 From PowerShell, use this bounded command:
 
 ```powershell
-& { Set-Location -LiteralPath 'C:\Users\theli\Desktop\dating-app'; node scripts/matching-synthetic-publication.mjs --synthetic-publication acceptance }
+# Run from the repository root.
+& { node scripts/matching-synthetic-publication.mjs --synthetic-publication acceptance }
 ```
 
 It creates its own exact new fixture identities, adopts the complete validated

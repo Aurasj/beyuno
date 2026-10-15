@@ -1,0 +1,39 @@
+// One reviewed local additive migration. Never resets, repairs or targets a URL.
+import assert from 'node:assert/strict'
+import {readFile,readdir,writeFile} from 'node:fs/promises'
+import {createHash} from 'node:crypto'
+import {assertLocalDocker} from './matching-worker-local-db.mjs'
+import {owner,q,protectedData} from './matching-synthetic-publication-fixtures.mjs'
+const args=process.argv.slice(2)
+if(args.length!==2||args[0]!=='--local-disclosure-migration'||!['rehearse','apply'].includes(args[1]))throw Error('explicit_local_migration_required')
+assertLocalDocker()
+const version='20261015020000',name='conversation_profile_disclosure'
+const dir=new URL('../supabase/migrations/',import.meta.url)
+const source=await readFile(new URL(`${version}_${name}.sql`,dir),'utf8')
+async function sourceHashes(){
+ const files=(await readdir(dir)).filter(f=>f.endsWith('.sql')&&f.slice(0,14)<version).sort()
+ assert.equal(files.length,26)
+ return createHash('sha256').update(Buffer.concat(await Promise.all(files.map(f=>readFile(new URL(f,dir)))))).digest('hex')
+}
+const ledger=()=>owner(`select md5(string_agg(version||name||statements::text,'' order by version)) from supabase_migrations.schema_migrations where version<${q(version)};`)
+const definitions=()=>owner(`select md5(string_agg(pg_get_functiondef(p.oid),'' order by p.oid)) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in('public','private') and p.prokind='f' and p.proname<>'get_conversation_disclosure' and p.proname not like 'profile_disclosure_%' and p.proname<>'revoke_profile_disclosure_enrollment';`)
+const privacy=()=>owner(`select md5(jsonb_build_object('grants',(select jsonb_agg(to_jsonb(x) order by to_jsonb(x)::text) from information_schema.role_table_grants x where table_schema='public' and table_name='profiles'),'policies',(select jsonb_agg(to_jsonb(x) order by policyname) from pg_policies x where schemaname='public' and tablename='profiles'))::text);`)
+const before={protected:await protectedData(),ledger:await ledger(),definitions:await definitions(),privacy:await privacy(),historical_sources:await sourceHashes()}
+assert.equal(before.protected.users.count,6)
+assert.equal(await owner('select count(*) from private.matching_shadow_scopes;'),'0')
+assert.equal(await owner('select count(*) from supabase_migrations.schema_migrations;'),'26')
+if(args[1]==='apply')await writeFile(new URL('../docs/matching-disclosure-baseline.json',import.meta.url),JSON.stringify(before,null,2)+'\n',{flag:'wx'})
+await owner(source+`insert into supabase_migrations.schema_migrations(version,name,statements) values(${q(version)},${q(name)},array[${q(source)}]);`+(args[1]==='rehearse'?'rollback;':''))
+// Boolean comparisons keep real rows and SQL out of failing assertion output.
+assert.ok(JSON.stringify(await protectedData())===JSON.stringify(before.protected),'protected_data_changed_stop')
+assert.ok(await ledger()===before.ledger,'historical_ledger_changed_stop')
+assert.ok(await definitions()===before.definitions,'unrelated_functions_changed_stop')
+assert.ok(await privacy()===before.privacy,'profile_privacy_changed_stop')
+assert.ok(await sourceHashes()===before.historical_sources,'historical_source_changed_stop')
+const result={operation:args[1],protected_accounts:6,protected_data_unchanged:true,historical_26_migrations_unchanged:true,unrelated_functions_unchanged:true,profile_privacy_unchanged:true,enrolled_accounts:0,migrations:args[1]==='apply'?27:26}
+assert.equal(await owner('select count(*) from supabase_migrations.schema_migrations;'),String(result.migrations))
+if(args[1]==='apply'){
+ assert.equal(await owner('select count(*) from private.profile_disclosure_enrollments;'),'0')
+ await writeFile(new URL('../docs/matching-disclosure-preservation.json',import.meta.url),JSON.stringify(result,null,2)+'\n',{flag:'wx'})
+}
+console.log(JSON.stringify(result))

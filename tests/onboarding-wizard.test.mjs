@@ -112,7 +112,7 @@ test('five-step navigation, custom gender, review edits and completion use the e
   assert.match(JSON.stringify(page.render()), /Anca/)
   await page.submit()
   assert.deepEqual(page.calls.map(call => call.type), ['save', 'save', 'save', 'save', 'save', 'complete'])
-  assert.equal(page.navigations[0][0], '/app/today')
+  assert.equal(page.navigations[0][0], '/app/disclosure')
   assert.equal(page.navigations[0][1].replace, true)
 })
 test('Back preserves unsaved answers and changing gender hides then clears the custom value on save', async () => {
@@ -187,7 +187,7 @@ test('completion errors retain the review and permit explicit retry', async () =
   assert.equal(page.states[0].bio, full.bio)
   options.completeError = false
   await page.submit()
-  assert.equal(page.navigations[0][0], '/app/today')
+  assert.equal(page.navigations[0][0], '/app/disclosure')
 })
 test('already-completed profiles leave onboarding without writes', async () => {
   const page = harness({ ...full, onboarding_completed_at: '2026-10-11T12:00:00Z' })

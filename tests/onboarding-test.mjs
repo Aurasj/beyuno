@@ -1,7 +1,7 @@
 
 import { createClient } from '@supabase/supabase-js'
 
-const URL = 'http://127.0.0.1:54321'
+const URL = 'http://127.0.0.1:55321'
 const KEY = process.env.SUPABASE_LOCAL_ANON_KEY
 const PASSWORD = process.env.TEST_USER_PASSWORD
 

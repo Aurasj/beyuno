@@ -5,6 +5,7 @@ import {owner,auth,clockSql,freeze,addOlder} from './matching-precomputation-fix
 import {solverDigest,precompute} from './matching-shadow-precomputation.mjs'
 import {sqlLiteral as q,psql} from './matching-worker-local-db.mjs'
 import {fingerprints} from './research/matching-publication-experiments.mjs'
+import {markEqualityFailure,markAcceptanceFailure} from './acceptance-diagnostics.mjs'
 export {owner,auth,clockSql,freeze,q,psql}
 export async function publicationFixture({count=4,isolated=false,cached=true,elapsed=false,date,olderMinutes,dailyFixed=false,olderDaily=false,freezeSnapshot=true}={}) {
  if(!Number.isInteger(count)||count<1||count>26)throw Error('publication_fixture_size')
@@ -69,7 +70,10 @@ export async function protectedData() {
  return data
 }
 export async function assertClean(before) {
- assert.deepEqual(await protectedData(),before)
- assert.equal(await owner(`select (select count(*) from private.synthetic_publications)+(select count(*) from private.synthetic_publication_scopes)
+ let after
+ try{after=await protectedData()}catch(error){throw markAcceptanceFailure(error,'preservation','fingerprint_read_failed')}
+ try{assert.deepEqual(after,before)}catch(error){throw markEqualityFailure(error,before,after,'global_protected')}
+ try{assert.equal(await owner(`select (select count(*) from private.synthetic_publications)+(select count(*) from private.synthetic_publication_scopes)
  +(select count(*) from private.matching_shadow_scopes)+(select count(*) from private.daily_matches)+(select count(*) from private.matching_release_receipts);`),'0')
+ }catch(error){throw markAcceptanceFailure(error,'cleanup','fixture_postcondition_failed')}
 }

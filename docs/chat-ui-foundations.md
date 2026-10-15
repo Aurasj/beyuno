@@ -111,7 +111,7 @@ The in-app browser runtime failed setup with a compatibility error. Browser veri
 
 ## Exactly one owner browser acceptance scenario
 
-1. In PowerShell, open `C:\Users\theli\Desktop\dating-app` and run **`npm run dev -- --host 127.0.0.1 --port 5173 --strictPort`**. If that exact server is already running, use it rather than starting a duplicate.
+1. In PowerShell, open the repository root and run **`npm run dev -- --host 127.0.0.1 --port 5173 --strictPort`**. If that exact server is already running, use it rather than starting a duplicate.
 2. Open **http://127.0.0.1:5173/__dev/chat?demo=1**. Verify the **DEVELOPMENT DEMO · MOCK DATA** banner. This is in-memory mocked messaging; no login, fixture credentials or real Supabase chat is involved.
 3. See anonymous self/other bubbles and the actual demo deadline/countdown. Select **Load earlier messages**, noting that older rows prepend without jumping your current view. Write a multiline message using Shift+Enter, then Enter to send. Wait for the Send button to return before continuing.
 4. Expand **Demo controls**, select **Interrupt next send**, and send another message. Retry the same message; it should appear once. **Fail next refresh**, then Refresh twice to check safe failure/recovery.

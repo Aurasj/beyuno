@@ -236,7 +236,8 @@ productive fairness, chat/media, retention job, commit or deployment changes.
 ## Exactly one owner acceptance command
 
 ```powershell
-& { Set-Location -LiteralPath 'C:\Users\theli\Desktop\dating-app'; node scripts/matching-daily-expiration.mjs --synthetic-daily-expiration acceptance }
+# Run from the repository root.
+& { node scripts/matching-daily-expiration.mjs --synthetic-daily-expiration acceptance }
 ```
 
 Creates fresh registered fixtures only; demonstrates prior 20:03 activation/fixed

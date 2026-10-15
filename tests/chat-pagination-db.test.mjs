@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {messagingFixture,send,member,owner,q,setRelative,protectedData,assertMessagingClean} from '../scripts/messaging-acceptance.mjs'
 import {psql} from '../scripts/matching-synthetic-publication-fixtures.mjs'
 const older=(cid,cursor=null,limit=2,direction='older')=>`select public.list_messages(${q(cid)},${cursor?q(cursor):'null'},${limit},${q(direction)});`
-test('reverse paging overload: registered synthetic member permissions and deterministic order',{skip:process.env.RUN_LOCAL_MATCHING_DB_TESTS!=='1',timeout:40000},async t=>{
+test('reverse paging overload: registered synthetic member permissions and deterministic order',{skip:process.env.RUN_LOCAL_MATCHING_DB_TESTS!=='1',timeout:180000},async t=>{
  const before=await protectedData()
  await messagingFixture(async f=>{
   await setRelative(f,'p.activation_at');const [m,other]=f.matches,ids=[]

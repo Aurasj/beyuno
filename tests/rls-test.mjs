@@ -1,7 +1,7 @@
 
 import { createClient } from '@supabase/supabase-js'
 
-const URL = 'http://127.0.0.1:54321'
+const URL = 'http://127.0.0.1:55321'
 
 // Pune aici cheia anon/publishable LOCALĂ din supabase status.
 // NU pune service_role sau secret key.

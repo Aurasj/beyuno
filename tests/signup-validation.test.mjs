@@ -32,9 +32,9 @@ test('handles leap birthdays conservatively on February 28 and March 1', () => {
   assert.deepEqual(validateSignup(leapBirth, new Date(2026, 2, 1, 12)), {})
 })
 test('only allows the exact local Supabase origin', () => {
-  assert.equal(allowsDevelopmentSignup('http://127.0.0.1:54321'), true)
-  assert.equal(allowsDevelopmentSignup('http://127.0.0.1:54321/'), true)
-  for (const url of [undefined, '', 'https://example.supabase.co', 'http://localhost:54321', 'https://127.0.0.1:54321', 'http://127.0.0.1:54322', 'http://127.0.0.1:54321/rest/v1/', 'http://127.0.0.1:54321@evil.example', 'http://127.0.0.1:54321.evil.example', 'http://127.0.0.1:54321/?redirect=remote']) assert.equal(allowsDevelopmentSignup(url), false, url)
+  assert.equal(allowsDevelopmentSignup('http://127.0.0.1:55321'), true)
+  assert.equal(allowsDevelopmentSignup('http://127.0.0.1:55321/'), true)
+  for (const url of ['http://127.0.0.1:54321', 'http://127.0.0.1:54321/', undefined, '', 'https://example.supabase.co', 'http://localhost:55321', 'https://127.0.0.1:55321', 'http://127.0.0.1:55322', 'http://127.0.0.1:55321/rest/v1/', 'http://127.0.0.1:55321@evil.example', 'http://127.0.0.1:55321.evil.example', 'http://127.0.0.1:55321/?redirect=remote']) assert.equal(allowsDevelopmentSignup(url), false, url)
 })
 test('explains age, Terms, rate-limit and unknown server failures safely', () => {
   assert.match(signupErrorMessage({ message: 'You must be at least 18 years old' }), /age/)

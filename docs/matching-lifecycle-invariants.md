@@ -324,7 +324,7 @@ than INSERT/ON CONFLICT to enforce separate initial/subsequent revision checks.
 
 ## One manual acceptance test: mutual Keep → Connection → End (rollback)
 
-Open **http://127.0.0.1:54323**, select SQL Editor → New query, retain the local
+Open **http://127.0.0.1:55323**, select SQL Editor → New query, retain the local
 `postgres` role, and execute this **entire script once**. It creates only two random
 synthetic adult accounts through existing signup triggers. Member calls explicitly
 switch to `authenticated`; the owner cannot accidentally stand in for that role.

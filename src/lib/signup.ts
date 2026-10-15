@@ -1,9 +1,9 @@
 export const DEVELOPMENT_TERMS_VERSION = 'dev-0.1'
-export const LOCAL_SIGNUP_NOTICE = 'Signup is unavailable: development Terms can only be used with local Supabase at http://127.0.0.1:54321.'
+export const LOCAL_SIGNUP_NOTICE = 'Signup is unavailable: development Terms can only be used with local Supabase at http://127.0.0.1:55321.'
 
 // Fail closed: never send development legal acceptance to a hosted project.
 export function allowsDevelopmentSignup(url: string | undefined): boolean {
-  return url === 'http://127.0.0.1:54321' || url === 'http://127.0.0.1:54321/'
+  return url === 'http://127.0.0.1:55321' || url === 'http://127.0.0.1:55321/'
 }
 
 export interface SignupValues {

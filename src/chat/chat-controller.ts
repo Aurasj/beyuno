@@ -1,28 +1,99 @@
 import { ChatError, mergeLatest, messageValidation, PAGE_SIZE, WINDOW_LIMIT } from './chat-contract'
-import type { ChatStatus, ChatTransport, Conversation, Message } from './chat-contract'
+import type { ChatStatus, ChatTransport, Conversation, Message, RevealProgress, ProgressStatus, PeerDisclosure, DisclosureStatus } from './chat-contract'
 export interface ChatState {
  status: ChatStatus; conversation: Conversation | null; messages: Message[]; older: string | null;
  busy: 'load' | 'older' | 'send' | null; draft: string; notice: string | null;
  retry: { body: string; nonce: string } | null; retryBlocked: boolean; deadlinePending: boolean;
  revision: number; change: 'replace' | 'prepend' | 'append' | 'sent'
+ progress: RevealProgress | null; progressStatus: ProgressStatus;
+ disclosure: PeerDisclosure | null; disclosureStatus: DisclosureStatus;
 }
 export function createChatController(transport: ChatTransport | null, nonce = () => crypto.randomUUID(), timeoutMs = 15000) {
  let state: ChatState = { status: transport ? 'loading' : 'none', conversation: null, messages: [], older: null, busy: null,
-  draft: '', notice: null, retry: null, retryBlocked: false, deadlinePending: false, revision: 0, change: 'replace' }
+  draft: '', notice: null, retry: null, retryBlocked: false, deadlinePending: false, revision: 0, change: 'replace', progress: null, progressStatus: 'idle', disclosure: null, disclosureStatus: 'idle' }
  const initial = state
  const listeners = new Set<() => void>()
  let alive = true, epoch = 0, abort: AbortController | null = null
+ let progressEpoch = 0, progressAbort: AbortController | null = null
+ let disclosureEpoch = 0, disclosureAbort: AbortController | null = null
  const emit = (patch: Partial<ChatState>) => { if (!alive) return; state = { ...state, ...patch }; listeners.forEach(fn => fn()) }
+ function clearProgress(progressStatus: ProgressStatus = 'idle') {
+  progressEpoch++; progressAbort?.abort(); progressAbort = null; emit({ progress: null, progressStatus })
+  clearDisclosure(progressStatus)
+ }
+ function clearDisclosure(disclosureStatus: DisclosureStatus = 'idle') {
+  disclosureEpoch++; disclosureAbort?.abort(); disclosureAbort = null; emit({ disclosure: null, disclosureStatus })
+ }
+ async function refreshDisclosure() {
+  if (!alive || !transport || state.status !== 'active' || state.deadlinePending || !state.conversation) return
+  clearDisclosure('loading')
+  const current = disclosureEpoch, cid = state.conversation.conversation_id, request = new AbortController()
+  disclosureAbort = request
+  let rejectAbort: () => void = () => {}
+  const aborted = new Promise<never>((_resolve, reject) => { rejectAbort = () => reject(new DOMException('Aborted', 'AbortError')); request.signal.addEventListener('abort', rejectAbort, { once: true }) })
+  const timer = setTimeout(() => request.abort(), Math.min(15000, Math.max(1, timeoutMs)))
+  const relevant = () => alive && current === disclosureEpoch && state.status === 'active' && state.conversation?.conversation_id === cid && !state.deadlinePending
+  try {
+   const disclosure = await Promise.race([transport.disclosure(request.signal), aborted])
+   if (!request.signal.aborted && relevant()) emit({ disclosure, disclosureStatus: 'ready' })
+  } catch (error) {
+   if (!relevant()) return
+   emit({ disclosure: null, disclosureStatus: error instanceof ChatError && error.kind === 'unavailable' ? 'undisclosed' : 'unavailable' })
+   if (error instanceof ChatError && ['session', 'expired', 'scheduled'].includes(error.kind)) fail(error)
+   else if (error instanceof ChatError && error.kind === 'unavailable') {
+    // Enrollment and relationship denials intentionally share 42501. Never
+    // infer which member opted out. Recheck access ONCE, without a refresh loop.
+    try {
+     const summary = await Promise.race([transport.summary(request.signal), aborted])
+     if (relevant() && !request.signal.aborted && summary.conversation_id !== cid) fail(new ChatError('unavailable'))
+    } catch (accessError) {
+     if (relevant() && accessError instanceof ChatError && ['session', 'unavailable', 'expired', 'scheduled'].includes(accessError.kind)) fail(accessError)
+    }
+   }
+  } finally {
+   clearTimeout(timer); request.signal.removeEventListener('abort', rejectAbort)
+   if (current === disclosureEpoch) disclosureAbort = null
+  }
+ }
+ async function refreshProgress() {
+  // Both read the backend independently; progress never grants personal fields.
+  await Promise.all([fetchProgress(), refreshDisclosure()])
+ }
+ async function fetchProgress() {
+  if (!alive || !transport || state.status !== 'active' || state.deadlinePending || !state.conversation) return
+  clearProgress('loading')
+  const current = progressEpoch, cid = state.conversation.conversation_id, request = new AbortController()
+  progressAbort = request
+  let rejectAbort: () => void = () => {}
+  const aborted = new Promise<never>((_resolve, reject) => { rejectAbort = () => reject(new DOMException('Aborted', 'AbortError')); request.signal.addEventListener('abort', rejectAbort, { once: true }) })
+  const timer = setTimeout(() => request.abort(), Math.min(15000, Math.max(1, timeoutMs)))
+  const relevant = () => alive && current === progressEpoch && state.status === 'active' && state.conversation?.conversation_id === cid && !state.deadlinePending
+  try {
+   const progress = await Promise.race([transport.progress(request.signal), aborted])
+   if (!request.signal.aborted && relevant()) emit({ progress, progressStatus: 'ready' })
+  } catch (error) {
+   if (!relevant()) return
+   if (error instanceof ChatError && ['unavailable', 'session', 'expired', 'scheduled'].includes(error.kind)) fail(error)
+   else emit({ progress: null, progressStatus: 'unavailable' })
+  } finally {
+   clearTimeout(timer); request.signal.removeEventListener('abort', rejectAbort)
+   if (current === progressEpoch) progressAbort = null
+  }
+ }
  function fail(error: unknown) {
   const kind = error instanceof ChatError ? error.kind : 'network'
   if (['unavailable','session','scheduled','expired'].includes(kind)) {
-   emit({ status: kind as ChatStatus, messages: [], conversation: null, older: null, draft: '', retry: null, retryBlocked: false, notice: null, deadlinePending: false })
+   epoch++; abort?.abort()
+   clearProgress()
+   emit({ status: kind as ChatStatus, messages: [], conversation: null, older: null, draft: '', retry: null, retryBlocked: false, notice: null, deadlinePending: false, busy: null })
   } else if (kind === 'invalid') {
+   clearProgress('unavailable')
    emit({ status: state.status === 'loading' ? 'error' : state.status, notice: state.retry ? 'This send could not be confirmed. Reopen the conversation before sending a new message.' : 'We couldn’t load this message page. Refresh the conversation and try again.', retryBlocked: !!state.retry })
-  } else emit({ status: state.status === 'loading' ? 'error' : state.status, notice: state.retry ? 'Sending could not be confirmed. Retry this same message.' : 'We couldn’t refresh the conversation. Check your connection and try again.' })
+  } else { clearProgress('unavailable'); emit({ status: state.status === 'loading' ? 'error' : state.status, notice: state.retry ? 'Sending could not be confirmed. Retry this same message.' : 'We couldn’t refresh the conversation. Check your connection and try again.' }) }
  }
  async function run(busy: NonNullable<ChatState['busy']>, work: (signal: AbortSignal) => Promise<void>) {
   if (!alive || !transport || state.busy) return
+  if (busy !== 'older') clearProgress('loading')
   const current = ++epoch; const request = new AbortController(); abort = request; const signal = request.signal
   emit({ busy, notice: null })
   let rejectAbort: () => void = () => {}
@@ -44,6 +115,7 @@ export function createChatController(transport: ChatTransport | null, nonce = ()
    emit({ status: 'active', conversation, messages, older: preserve && messages.length > page.messages.length ? state.older : page.next_cursor,
     revision: state.revision + 1, change: state.messages.at(-1)?.id !== messages.at(-1)?.id ? 'append' : 'replace',
     deadlinePending: deadline && conversation.kind === 'temporary' })
+   void refreshProgress()
   })
  }
  async function loadOlder() {
@@ -68,6 +140,7 @@ export function createChatController(transport: ChatTransport | null, nonce = ()
    await transport!.send(intent.body, intent.nonce, signal)
    if (signal.aborted || !alive) return
    emit({ draft: '', retry: null, notice: 'Message sent.' })
+   void refreshProgress()
    // Render canonical server rows only, never a speculative delivered bubble.
    const conversation = await transport!.summary(signal)
    if (signal.aborted || !alive) return
@@ -79,9 +152,10 @@ export function createChatController(transport: ChatTransport | null, nonce = ()
  }
  return {
   subscribe(fn: () => void) { listeners.add(fn); return () => { listeners.delete(fn) } }, getSnapshot: () => state,
-  refresh, loadOlder, send,
+  refresh, loadOlder, send, refreshProgress, refreshDisclosure,
+  close(kind: 'session' | 'unavailable' = 'unavailable') { fail(new ChatError(kind)) },
   connect() { if (!alive) { alive = true; emit({ ...initial }); } },
   setDraft(draft: string) { if (!state.busy && !state.retry && state.status === 'active' && !state.deadlinePending) emit({ draft, notice: null }) },
-  dispose() { alive = false; epoch++; abort?.abort(); listeners.clear(); state = { ...state, draft: '', retry: null, messages: [], conversation: null } },
+  dispose() { alive = false; epoch++; progressEpoch++; disclosureEpoch++; abort?.abort(); progressAbort?.abort(); disclosureAbort?.abort(); listeners.clear(); state = { ...state, draft: '', retry: null, messages: [], conversation: null, progress: null, progressStatus: 'idle', disclosure: null, disclosureStatus: 'idle' } },
  }
 }

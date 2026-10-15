@@ -125,7 +125,8 @@ Future frontend or Realtime integration must preserve per-operation authorizatio
 ## Exactly one owner acceptance command
 
 ```powershell
-& { Set-Location -LiteralPath 'C:\Users\theli\Desktop\dating-app'; node scripts/messaging-acceptance.mjs --synthetic-messaging acceptance }
+# Run from the repository root.
+& { node scripts/messaging-acceptance.mjs --synthetic-messaging acceptance }
 ```
 
 This requires local Docker/Supabase to be running. Do not run it concurrently with other database fixtures or preservation audits. It refuses remote Docker overrides and arbitrary identity/round/URL arguments before creating fixtures. It creates four new registered synthetic accounts (two pairs, enabling a genuine nonmember check), sends from both participants, checks ordering/pagination and idempotency/conflicts, tests Block on one pair and exact next-day-20:00 expiration on the other, then transactionally removes only its own fixture data. Timing is explicitly labeled **controlled private synthetic clock**, not wall-clock duration or production release proof. Success reports `manual_messaging_passed:true`, `synthetic_cleanup:true`, unchanged six-account fingerprints and `production_release_enabled:false`. It logs no message bodies or pair identities. A failure returns nonzero and a sanitized message; do not reset or delete unrelated data to retry. Forced process termination or database unavailability can interrupt JavaScript's `finally`; surviving registered fixture rows then need trusted, exact-scope recovery, never a reset, wildcard deletion or existing-account cleanup.

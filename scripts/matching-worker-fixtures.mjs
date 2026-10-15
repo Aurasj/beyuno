@@ -5,7 +5,7 @@ import { assertLocalDocker,psql,sqlLiteral as q } from './matching-worker-local-
 export async function createFixture(count=4,{isolated=false,provisional=false}={}) {
   if(!Number.isInteger(count)||count<1||count>27)throw new Error('fixture_size')
   const users=Array.from({length:count},()=>randomUUID()),round=randomUUID()
-  await psql(`do $body$ declare original text; d date; started timestamptz:=clock_timestamp(); u uuid;
+  await psql(`do $body$ declare original text; d date; started timestamptz:=clock_timestamp(); u uuid; notice jsonb;
    begin
     perform pg_advisory_xact_lock(2101,1);
     select pg_get_functiondef('private.matching_history_now()'::regprocedure) into original;
@@ -22,6 +22,12 @@ export async function createFixture(count=4,{isolated=false,provisional=false}={
       values(u,array[${q(isolated?'man':'non_binary')}],18,100,'figuring_out');
      perform set_config('request.jwt.claims',jsonb_build_object('sub',u,'role','authenticated')::text,true);
      execute 'set local role authenticated';
+     -- New fixture accounts explicitly acknowledge the SAME served notice as
+     -- members, before their matching snapshot. Never applies to legacy users.
+     if to_regprocedure('public.get_profile_disclosure_notice()') is not null then
+      notice:=public.get_profile_disclosure_notice();
+      perform public.enroll_profile_disclosure(notice->>'notice_version',(notice->>'token')::uuid,0,gen_random_uuid(),true);
+     end if;
      perform public.start_matching(0,gen_random_uuid(),'second-chances-v1');
      execute 'reset role';
     end loop;
@@ -44,6 +50,10 @@ export async function cleanupFixture(round) {
      where a.id=any(fixture_user_ids) and (a.created_at is null or a.created_at<s.fixture_started_at)) then raise exception 'Fixture provenance mismatch'; end if;
     if exists(select 1 from private.conversations where (user_low=any(fixture_user_ids) or user_high=any(fixture_user_ids))
       and not(user_low=any(fixture_user_ids) and user_high=any(fixture_user_ids))) then raise exception 'Mixed relationship scope cannot be cleaned';end if;
+    -- Disclosure teardown must retain the strict publication/fixture registry.
+    if to_regclass('private.profile_disclosure_enrollments') is not null then
+     perform private.profile_disclosure_cleanup_fixture(${q(round)});
+    end if;
     -- Messaging teardown must retain the registry until provenance is checked.
     if to_regclass('private.messages') is not null then
      perform private.messaging_cleanup_fixture(${q(round)});

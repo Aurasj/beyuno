@@ -175,10 +175,12 @@ begin
  select cutoff_at into cut from private.matching_rounds where id=nr;
  insert into private.matching_round_participants(round_id,user_id,input_version,input_generation,cutoff_eligible)
  select nr,a,version,1,true from private.matching_input_heads where user_id=a;
- perform pg_temp.assert_ok((select cutoff_eligible and exclusion_reason is null and b=any(excluded_pair_ids)
+ -- Phase 3.1.3D now requires informed enrollment at cutoff. This old fixture
+ -- deliberately has none; preserve scheduling evidence WITHOUT reviving it.
+ perform pg_temp.assert_ok((select not cutoff_eligible and exclusion_reason='disclosure_unenrolled' and disclosure_revision=0 and b=any(excluded_pair_ids)
   and eligibility_semantics='provisional-target-v1' and prior_temporary_expires_at=p+interval '24 hours'
   and waiting_days is null and recent_assignments is null from private.matching_round_participants where round_id=nr and user_id=a),
-  '20:00 expiry provisionally eligible and previous pair excluded; fairness remains unavailable');
+  '20:00 expiry scheduling evidence preserved; unenrolled user excluded; fairness unavailable');
  perform pg_temp.assert_ok(cut=p+interval '23 hours 55 minutes','Bucharest cutoff distinct from publication');
 end $$;
 select pg_temp.assert_ok(not exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace

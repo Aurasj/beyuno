@@ -395,7 +395,7 @@ experiment success; its before/after fingerprints are identical. The flag now
 reports the independent preservation check, not whether protocol assertions pass.
 Neither failed attempt is included as a successful final lab run.
 
-Final evidence: [results-244-2026-10-13T20-01-58.902Z-00000000-0000-4000-8000-000000000001.json](../research/atomic-publication-lab/results-244-2026-10-13T20-01-58.902Z-00000000-0000-4000-8000-000000000001.json).
+Final evidence: `research/atomic-publication-lab/results-244-2026-10-13T20-01-58.902Z-00000000-0000-4000-8000-000000000001.json` (local ignored artifact; not included in Git).
 The completed run reported **19 passed assertions, zero failed, four blocked,
 four untested**. Those 27 investigations are separate from Node test totals.
 The assertions took 196.48 seconds in aggregate; measurements include Docker
@@ -567,7 +567,8 @@ private voting, opt-in participation, cutoff, safety or matching priorities.
 From PowerShell, run this single self-contained command:
 
 ```powershell
-& { Set-Location -LiteralPath 'C:\Users\theli\Desktop\dating-app'; node research/atomic-publication-lab/readiness-244.mjs --isolated-d2-readiness run }
+# Run from the repository root.
+& { node research/atomic-publication-lab/readiness-244.mjs --isolated-d2-readiness run }
 ```
 
 Docker Desktop and the existing local Supabase baseline must already exist; the

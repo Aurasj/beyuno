@@ -1,0 +1,14 @@
+.chat-revelations { flex: 0 1 auto; max-height: 35%; overflow-y: auto; min-height: 0; }
+.chat-revelations:focus-visible { outline: 2px solid #e7b88b; outline-offset: -2px; }
+.relationship-panel { flex-shrink: 0; padding: .85rem 1.25rem; border-bottom: 1px solid #ffffff15; background: #211c1a; color: #e2d7cf; }
+.relationship-panel h2 { font-size: .9rem; font-weight: 600; margin: 0 0 .35rem; }
+.relationship-panel p { font-size: .8rem; line-height: 1.5; margin: .35rem 0; color: #c7bcb4; }
+.relationship-panel button, .connections-list a { min-height: 44px; font: inherit; font-size: .8rem; border: 1px solid #998575; border-radius: .5rem; padding: .45rem .7rem; background: transparent; color: #f0ddc9; margin: .25rem .4rem .25rem 0; cursor: pointer; }
+.relationship-panel button:hover, .connections-list a:hover { background: #3b3029; }
+.relationship-panel button:focus-visible, .connections-list a:focus-visible { outline: 2px solid #e7b88b; outline-offset: 3px; }
+.relationship-panel button:disabled { opacity: .5; cursor: wait; }
+.peer-photo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin-top: .6rem; }
+.peer-photo-grid figure { margin: 0; }
+.peer-photo-grid img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: .5rem; }
+.peer-photo-grid figcaption { font-size: .7rem; }
+@media(max-width: 600px) { .relationship-panel { padding: .7rem .85rem; } .peer-photo-grid { gap: .3rem; } }

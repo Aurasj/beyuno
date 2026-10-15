@@ -14,13 +14,14 @@ import { ChatPage } from '../pages/ChatPage'
 import { ConnectionsPage } from '../pages/ConnectionsPage'
 import { ProfilePage } from '../pages/ProfilePage'
 import { SettingsPage } from '../pages/SettingsPage'
+import { DisclosureEnrollmentPage } from '../pages/DisclosureEnrollmentPage'
 import { PreferencesPage } from '../pages/PreferencesPage'
 import { ProtectedRoute } from '../auth/ProtectedRoute'
 import { NotFoundPage } from '../pages/NotFoundPage'
 import { RouteErrorPage } from '../pages/RouteErrorPage'
 
 export const router = createBrowserRouter([
-  ...(import.meta.env.DEV ? [{ path: '/__dev/chat', lazy: () => import('../chat/demo/ChatDemoPage') }] : []),
+  ...(import.meta.env.DEV ? [{ path: '/__dev/chat', lazy: () => import('../chat/demo/ChatDemoPage') },{ path: '/__dev/interests', lazy: () => import('../profile/demo/InterestsDemoPage') }] : []),
   { path: '/forgot-password', element: <ForgotPasswordPage /> },
   { path: '/reset-password', element: <ResetPasswordPage /> },
   {
@@ -62,6 +63,7 @@ export const router = createBrowserRouter([
       { path: '/app/connections', element: <ConnectionsPage /> },
       { path: '/app/profile', element: <ProfilePage /> },
       { path: '/app/settings', element: <SettingsPage /> },
+      { path: '/app/disclosure', element: <DisclosureEnrollmentPage /> },
       { path: '/app/preferences', element: <PreferencesPage /> },
     ],
   },

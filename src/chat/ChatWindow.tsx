@@ -4,6 +4,10 @@ import { ArrowLeft, ArrowUp, ChevronUp, Heart, LockKeyhole, RefreshCw, MessageCi
 import { createChatController } from './chat-controller'
 import { countdown, MESSAGE_LIMIT, messageValidation, shouldSendOnEnter, WINDOW_LIMIT } from './chat-contract'
 import type { ChatStatus, ChatTransport } from './chat-contract'
+import { RevealProgressPanel } from './RevealProgressPanel'
+import { PeerDisclosurePanel } from './PeerDisclosurePanel'
+import { PeerPhotoPanel } from './PeerPhotoPanel'
+import { RelationshipPanel } from './RelationshipPanel'
 import './chat.css'
 
 const states: Record<Exclude<ChatStatus, 'active'>, [string, string]> = {
@@ -66,8 +70,14 @@ export function ChatWindow({ transport, demo = false }: { transport: ChatTranspo
      <div className="chat-heading"><h1>{permanent ? 'Your connection' : "Today’s connection"}</h1><p><span className={active ? 'chat-active-dot' : 'chat-neutral-dot'} aria-hidden="true" />{active ? permanent ? 'Permanent connection' : 'Conversation open' : state.status === 'loading' ? 'Checking availability' : 'No active conversation'}</p></div>
      <button className="chat-icon-button" type="button" aria-label="Conversation information" aria-expanded={details} onClick={() => setDetails(value => !value)}><MoreHorizontal size={22} aria-hidden="true" /></button>
     </header>
-    {details && <div className="chat-information"><LockKeyhole size={16} aria-hidden="true" /><p>Your partner’s identity stays private. Share only what feels comfortable. Messages refresh when you return to this page or choose Refresh.</p></div>}
+    {details && <div className="chat-information"><LockKeyhole size={16} aria-hidden="true" /><p>Profile details require disclosure enrollment and conversation milestones. Photos need separate approval from both of you. Messages refresh when you return to this page or choose Refresh.</p></div>}
     <div className="chat-timebar"><span>{active ? countdown(expiry ?? null, now) : 'One conversation at a time'}</span>{deadlineLabel && <span>Ends {deadlineLabel} · Bucharest time</span>}</div>
+    <div className="chat-revelations" tabIndex={0} aria-label="Conversation details and choices">
+    {active && !state.deadlinePending && <RevealProgressPanel status={state.progressStatus} progress={state.progress} onRetry={() => void controller.refreshProgress()} />}
+    {active && !state.deadlinePending && <PeerDisclosurePanel status={state.disclosureStatus} disclosure={state.disclosure} photoSharingAvailable={!!transport?.photos} onRetry={() => void controller.refreshDisclosure()} />}
+    {active && !state.busy && !state.deadlinePending && state.progressStatus === 'ready' && state.progress?.unlocked_level === 4 && transport?.photos && <PeerPhotoPanel key={state.conversation?.conversation_id} transport={transport.photos} />}
+    {active && !state.deadlinePending && transport?.relationship && <RelationshipPanel key={`${state.conversation?.conversation_id}:${state.conversation?.kind}`} transport={transport.relationship} onClosed={controller.close} />}
+    </div>
     <div className="chat-messages" ref={list} tabIndex={0} role="region" aria-label="Conversation messages" aria-busy={state.busy === 'load' || state.busy === 'older'} onScroll={() => { const el = list.current; if (el) nearBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80 }}>
      {active ? <>
       {state.older && state.messages.length < WINDOW_LIMIT && <button className="chat-history" type="button" disabled={disabled} onClick={() => { const el = list.current; if (el) scroll.current = { top: el.scrollTop, height: el.scrollHeight }; void controller.loadOlder() }}><ChevronUp size={16} aria-hidden="true" />{state.busy === 'older' ? 'Loading earlier messages…' : 'Load earlier messages'}</button>}
