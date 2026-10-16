@@ -22,6 +22,18 @@ jsonb_build_object('birth_date','1990-01-01','age_confirmed',true,'terms_accepte
 update public.profiles set first_name='Fixture',gender='non_binary',city='Test City',onboarding_completed_at=clock_timestamp() where id in(select id from fixture_ids);
 insert into public.dating_preferences(user_id,preferred_genders,min_age,max_age,relationship_intention)
 select id,array['non_binary'],20,40,'long_term' from fixture_ids;
+-- Enroll only these NEW rollback-scoped fixtures through the real current notice
+-- contract. Terms acceptance is not informed disclosure enrollment.
+do $$ declare u uuid;n jsonb;begin
+ for u in select id from fixture_ids loop
+  perform set_config('request.jwt.claims',jsonb_build_object('sub',u,'role','authenticated')::text,true);
+  execute 'set local role authenticated';
+  n:=public.get_profile_disclosure_notice();
+  perform public.enroll_profile_disclosure(n->>'notice_version',(n->>'token')::uuid,0,gen_random_uuid(),true);
+  execute 'reset role';
+ end loop;
+end $$;
+
 do $$ declare u uuid; begin
  for u in select id from fixture_ids where label<>'never' loop
   perform set_config('request.jwt.claims',jsonb_build_object('sub',u,'role','authenticated')::text,true);

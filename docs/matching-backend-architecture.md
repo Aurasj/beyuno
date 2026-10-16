@@ -5,6 +5,17 @@ Prepared 2026-10-12. This document creates no database objects or services. All
 new entity/function names below are proposals. Confirmed product rules remain
 binding; choices labelled D1–D12 require approval in section 15.
 
+> **Phase 4.0 update, 2026-10-16:** The owner approved a serialized operational
+> admission deadline, replacing the strict 22:00 first-visibility requirement.
+> Fresh admission must occur after the publication locks and strictly before
+> 22:00 Bucharest; an admitted transaction can exceptionally commit afterward.
+> Atomic visibility is proved separately from admission time. Fixed next-day
+> 20:00 expiration remains authoritative. The new release-origin contract and
+> durable multi-day fairness are tested only with fresh registered synthetic
+> accounts. Production is sealed disabled, with no scheduler or activation API.
+> See [matching-operational-publication.md](matching-operational-publication.md)
+> for implementation, evidence, limitations and prerequisites for later work.
+
 > **Phase 2.4.6 update, 2026-10-14:** The owner superseded the elapsed-24-hour
 > requirement for new rounds: one common E is 20:00 Europe/Bucharest on the next
 > local calendar day, independent of actual A. Legacy records keep their immutable
