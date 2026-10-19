@@ -5,6 +5,18 @@ Prepared 2026-10-12. This document creates no database objects or services. All
 new entity/function names below are proposals. Confirmed product rules remain
 binding; choices labelled D1–D12 require approval in section 15.
 
+> **Phase 4.1/4.2 forward update, 2026-10-19:** The owner approved automatic
+> participation after onboarding and explicit gender preferences for newly
+> admitted beta accounts, with Pause/Resume retained. Defaults for NEW preference
+> selections are 18–99 and “Open to all” (the existing `figuring_out` value).
+> No legacy account is automatically admitted, enrolled, or assigned zero history.
+> Disclosure enrollment remains an independent eligibility requirement, and
+> photographs still require bilateral conversation-specific approval. Bounded
+> automation preparation does not activate a scheduler or production publication.
+> See [the Phase 4.1/4.2 report](beyuno-phase-4-1-4-2-report.md) for verification,
+> deployment blockers and the still-sealed production boundary. Earlier explicit
+> Start-only statements below describe the historical foundation contract.
+
 > **Phase 4.0 update, 2026-10-16:** The owner approved a serialized operational
 > admission deadline, replacing the strict 22:00 first-visibility requirement.
 > Fresh admission must occur after the publication locks and strictly before

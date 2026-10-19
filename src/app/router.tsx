@@ -11,6 +11,7 @@ import { LegalPlaceholderPage } from '../pages/LegalPlaceholderPage'
 import { OnboardingPage } from '../pages/OnboardingPage'
 import { TodayPage } from '../pages/TodayPage'
 import { ChatPage } from '../pages/ChatPage'
+import { MatchRedirectPage } from '../pages/MatchRedirectPage'
 import { ConnectionsPage } from '../pages/ConnectionsPage'
 import { ProfilePage } from '../pages/ProfilePage'
 import { SettingsPage } from '../pages/SettingsPage'
@@ -21,6 +22,7 @@ import { NotFoundPage } from '../pages/NotFoundPage'
 import { RouteErrorPage } from '../pages/RouteErrorPage'
 
 export const router = createBrowserRouter([
+  ...(import.meta.env.DEV ? [{path:'/__dev/today',lazy:()=>import('../daily/demo/TodayDemoPage')}] : []),
   ...(import.meta.env.DEV ? [{ path: '/__dev/chat', lazy: () => import('../chat/demo/ChatDemoPage') },{ path: '/__dev/interests', lazy: () => import('../profile/demo/InterestsDemoPage') }] : []),
   { path: '/forgot-password', element: <ForgotPasswordPage /> },
   { path: '/reset-password', element: <ResetPasswordPage /> },
@@ -72,7 +74,7 @@ export const router = createBrowserRouter([
     children: [
       { path: '/app/chat', element: <ChatPage /> },
       { path: '/app/chat/:conversationId', element: <ChatPage /> },
-      { path: '/app/match/:matchId', element: <ChatPage /> },
+      { path: '/app/match/:matchId', element: <MatchRedirectPage /> },
     ],
   },
   { path: '*', element: <NotFoundPage /> },

@@ -20,7 +20,7 @@ export function decodeOperationalManifest(claim){
   if(Object.keys(c).sort().join(',')!==candidateKeys||!genders.has(c.gender)||!['long_term','casual','figuring_out'].includes(c.intention)||
    !Number.isInteger(c.min_age)||!Number.isInteger(c.max_age)||c.min_age<18||c.max_age>120||c.min_age>c.max_age||
    !Number.isSafeInteger(c.waitingDays)||c.waitingDays<0||!Number.isInteger(c.recentMatchCount)||c.recentMatchCount<0||c.recentMatchCount>7||
-   !Number.isInteger(c.age)||c.age<18||c.age>120||!Array.isArray(c.excluded_ids)||c.excluded_ids.length>128||
+   !Number.isInteger(c.age)||c.age<18||c.age>120||!Array.isArray(c.excluded_ids)||
    c.excluded_ids.some(id=>!uuid(id))||new Set(c.excluded_ids).size!==c.excluded_ids.length||
    !Array.isArray(c.preferred_genders)||!c.preferred_genders.length||c.preferred_genders.length>5||
    new Set(c.preferred_genders).size!==c.preferred_genders.length||c.preferred_genders.some(g=>!genders.has(g))||typeof c.flex!=='boolean')throw Error('candidate_integrity')

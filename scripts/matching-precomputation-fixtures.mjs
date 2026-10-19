@@ -14,7 +14,7 @@ export function clockSql(f,time,sql) {
   end $body$;`
 }
 export async function freeze(f) {
-  await owner(clockSql(f,'19:55',`select private.matching_prepare_shadow((select round_date from private.matching_rounds where id=${q(f.round)}),1);
+  await owner(clockSql(f,'19:55',`select private.matching_prepare_registered_shadow(${q(f.round)},1);
    update private.matching_shadow_scopes s set simulated_at=r.planned_publish_at from private.matching_rounds r where r.id=s.round_id and s.round_id=${q(f.round)};`))
 }
 export async function addOlder(f,minutes=0) {

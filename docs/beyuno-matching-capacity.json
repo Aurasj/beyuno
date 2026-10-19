@@ -1,0 +1,41 @@
+{
+  "environment": {
+    "node": "v24.16.0",
+    "platform": "win32",
+    "arch": "x64",
+    "logical_cpus": 4,
+    "total_memory_bytes": 17125830656
+  },
+  "limits": {
+    "participant_guard": 128,
+    "child_wall_ms": 10000,
+    "v8_heap_mib": 128
+  },
+  "memory_note": "rss_bytes is a sample after solving, not peak RSS or an OS memory limit",
+  "results": [
+    {
+      "participants": 10,
+      "edges": 45,
+      "status": "solved",
+      "pair_count": 5,
+      "wall_ms": 1125.2512,
+      "solver_ms": 4.935600000000022,
+      "rss_bytes": 101302272
+    },
+    {
+      "participants": 100,
+      "edges": 4950,
+      "status": "solved",
+      "pair_count": 50,
+      "wall_ms": 2082.1355,
+      "solver_ms": 959.8125,
+      "rss_bytes": 162287616
+    },
+    {
+      "participants": 1000,
+      "status": "guard_rejected",
+      "wall_ms": 1.8994000000002416,
+      "solver_executed": false
+    }
+  ]
+}

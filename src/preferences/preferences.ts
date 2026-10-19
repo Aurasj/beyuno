@@ -6,7 +6,7 @@ export const MAX_AGE = 120
 export const INTENTIONS = [
   { value: 'long_term', label: 'Long-term relationship', description: 'Looking for a lasting connection.' },
   { value: 'casual', label: 'Casual dating', description: 'Meeting people without a long-term expectation.' },
-  { value: 'figuring_out', label: 'Still figuring it out', description: 'Open to exploring what feels right.' },
+  { value: 'figuring_out', label: 'Open to all', description: 'Open to either relationship intention.' },
 ] as const
 export interface Preferences {
   preferred_genders: Gender[]

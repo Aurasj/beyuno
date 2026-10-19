@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {randomUUID} from 'node:crypto'
 import sharp from 'sharp'
-import {beginFixture,authenticatedClient,finishFixture} from '../scripts/chat-local-fixture.mjs'
+import {beginFixture,authenticatedClient,finishFixture,expectedMatchingMigrationCount} from '../scripts/chat-local-fixture.mjs'
 import {owner,q,clockSql,member,psql} from '../scripts/matching-synthetic-publication-fixtures.mjs'
 import {photoDb,localStorageKey,BUCKET} from '../scripts/private-photo/database.mjs'
 import {createPrivateStorage} from '../scripts/private-photo/storage.mjs'
@@ -20,7 +20,7 @@ import {sendSql} from '../scripts/messaging-acceptance.mjs'
 
 test('private photo local database and HTTP integration',{timeout:180000},async t=>{
  if(process.env.PHOTO_STORAGE_TEST!=='1')throw Error('explicit_local_photo_storage_test_required')
- const baseline=await photoPreservation();assert.equal(baseline.protected.users.count,6);assert.equal(baseline.schema.migration_ledger.count,36)
+ const baseline=await photoPreservation();assert.equal(baseline.protected.users.count,6);assert.equal(baseline.schema.migration_ledger.count,await expectedMatchingMigrationCount())
  let run,server,vite,browser;const clients=[],diagnostics=createAcceptanceDiagnostics(),storage=createPrivateStorage(localStorageKey())
  try{
   // Acquire approved port BEFORE creating fixtures; a conflict stops the run.
@@ -247,5 +247,5 @@ test('private photo local database and HTTP integration',{timeout:180000},async 
   assert.equal(cleanupError,undefined,'exact_photo_fixture_cleanup_or_preservation_failed')
  }
  assert.deepEqual(await photoPreservation(),baseline,'strict_photo_preservation_failed')
- console.log('Private photo integration: full protected rows, legal/profile/interests/enrollment/safety/matching data and 36 migrations unchanged; exact synthetic and Storage cleanup verified.')
+ console.log('Private photo integration: full protected rows, legal/profile/interests/enrollment/safety/matching data and reviewed migration ledger unchanged; exact synthetic and Storage cleanup verified.')
 })

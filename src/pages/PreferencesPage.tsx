@@ -34,7 +34,7 @@ function PreferencesContent({ userId, summary }: { userId: string; summary: bool
     void service.load().then(value => {
       if (!active) return
       setConfigured(value !== null)
-      setDraft(value ?? { preferred_genders: [], min_age: MIN_AGE, max_age: MAX_AGE, relationship_intention: '' })
+      setDraft(value ?? { preferred_genders: [], min_age: MIN_AGE, max_age: 99, relationship_intention: 'figuring_out' })
     }).catch(() => { if (active) setLoadError(true) })
     return () => { active = false }
   }, [service, attempt])
@@ -78,7 +78,7 @@ function PreferencesContent({ userId, summary }: { userId: string; summary: bool
             <input type="checkbox" name="preferred_genders" value={item.value} checked={draft.preferred_genders.includes(item.value)} aria-invalid={!!errors.preferred_genders} onChange={event => change('preferred_genders', event.target.checked ? [...draft.preferred_genders, item.value] : draft.preferred_genders.filter(value => value !== item.value))} />
             <span>{item.value === 'self_describe' ? 'Self-described gender' : item.value === 'prefer_not_to_say' ? 'Gender not disclosed' : item.label}</span>
           </label>)}{error('preferred_genders')}
-          <p className="auth-hint">Selections save these categories as chosen. How self-described and undisclosed identities will be matched is still being defined.</p>
+          <p className="auth-hint">Matching requires both people to explicitly select each other’s gender category.</p>
         </fieldset>
         <fieldset className="preferences-group"><legend className="auth-label">Preferred age range</legend><div className="preferences-ages">
           {(['min_age', 'max_age'] as const).map(field => <div key={field}><label className="auth-label" htmlFor={field}>{field === 'min_age' ? 'Minimum age' : 'Maximum age'}</label><input className="auth-input" id={field} name={field} type="number" inputMode="numeric" min={MIN_AGE} max={MAX_AGE} step={1} required value={Number.isNaN(draft[field]) ? '' : draft[field]} onChange={event => change(field, event.target.value === '' ? NaN : Number(event.target.value))} aria-invalid={!!errors[field]} aria-describedby={errors[field] ? `${field}-error` : 'age-hint'} />{error(field)}</div>)}
@@ -87,6 +87,7 @@ function PreferencesContent({ userId, summary }: { userId: string; summary: bool
           {INTENTIONS.map(item => <label className={`preference-option${draft.relationship_intention === item.value ? ' is-selected' : ''}`} key={item.value}><input type="radio" name="relationship_intention" value={item.value} checked={draft.relationship_intention === item.value} required onChange={() => change('relationship_intention', item.value)} /><span>{item.label}<small>{item.description}</small></span></label>)}{error('relationship_intention')}
         </fieldset>
         {saveError && <p className="auth-error" role="alert">We couldn’t save your preferences. Your edits are still here. Check your connection and try saving again. If your session expired, log in again.</p>}
+        <p className="auth-hint">For admitted beta accounts, completed setup starts daily matching automatically. You can Pause from Today. Allow second chances defaults to on and is editable in Settings; second-chance matching is not enabled yet. Profile disclosure requires its own informed choice.</p>
         <button className="auth-submit" type="submit">{busy ? 'Saving…' : 'Save preferences'}</button>
       </fieldset>
       <p className="auth-hint" role="status">{busy ? 'Saving your preferences…' : saved ? 'Your preferences have been saved.' : ''}</p>

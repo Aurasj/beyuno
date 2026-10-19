@@ -104,7 +104,7 @@ export async function runExperiments({benchmarks=false}={}) {
     await owner(atClock(f,'19:54:59',auth(f.users[0],`update public.dating_preferences set preferred_genders=array['man'] where user_id=auth.uid();`)))
     cache.markDirty();const latest=await prepareProjection(await projection(f)),last=await cache.checkpoint(latest)
     assert.equal(last.result.pairs.length,1);assert.equal(last.reference,'independent_oracle_passed')
-    await owner(atClock(f,'19:55',`select private.matching_prepare_shadow((select round_date from private.matching_rounds where id=${q(f.round)}),1);`))
+    await owner(atClock(f,'19:55',`select private.matching_prepare_registered_shadow(${q(f.round)},1);`))
     const worker=randomUUID(),c=JSON.parse(await psql(`select private.worker_claim(${q(f.round)},${q(worker)});`)),final=decodeManifest(c)
     const reusable=cache.authorizeReuse(last,final)
     await psql(`select private.worker_store(${q(f.round)},${q(worker)},${c.generation},${c.fence},gen_random_uuid(),${q(JSON.stringify(reusable))});`)

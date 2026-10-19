@@ -6,7 +6,7 @@ import {homedir} from 'node:os'
 import {join} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {createServer} from 'vite'
-import {beginFixture,authenticatedClient,finishFixture} from '../scripts/chat-local-fixture.mjs'
+import {beginFixture,authenticatedClient,finishFixture,expectedMatchingMigrationCount} from '../scripts/chat-local-fixture.mjs'
 import {owner,q,member} from '../scripts/matching-synthetic-publication-fixtures.mjs'
 import {sendSql} from '../scripts/messaging-acceptance.mjs'
 import {enroll} from '../scripts/profile-disclosure-fixtures.mjs'
@@ -20,7 +20,7 @@ import {createAcceptanceDiagnostics} from '../scripts/acceptance-diagnostics.mjs
 
 test('private gallery local SQL/HTTP/browser integration',{timeout:240000},async t=>{
  if(process.env.PHOTO_GALLERY_TEST!=='1')throw Error('explicit_local_gallery_test_required')
- const before=await photoPreservation();assert.equal(before.protected.users.count,6);assert.equal(before.schema.migration_ledger.count,36)
+ const before=await photoPreservation();assert.equal(before.protected.users.count,6);assert.equal(before.schema.migration_ledger.count,await expectedMatchingMigrationCount())
  const storage=createPrivateStorage(localStorageKey()),manager=createPhotoManagement({db:photoDb,storage})
  let run,server,vite,browser,rateNow=Date.now(),verify=()=>null;const clients=[]
  try{
@@ -228,5 +228,5 @@ test('private gallery local SQL/HTTP/browser integration',{timeout:240000},async
   assert.equal(failed,false,'exact_gallery_cleanup_or_preservation_failed')
  }
  assert.deepEqual(await photoPreservation(),before,'strict_gallery_preservation_failed')
- console.log('Gallery: six full protected accounts and related records unchanged; 36 migrations unchanged; exact synthetic users, galleries and Storage objects cleaned; production publication remains disabled.')
+ console.log('Gallery: six full protected accounts and related records unchanged; reviewed migration ledger unchanged; exact synthetic users, galleries and Storage objects cleaned; production publication remains disabled.')
 })

@@ -1,5 +1,12 @@
 # Phase 4.0 — Operational publication and durable fairness
 
+> Forward update (2026-10-19): [Phase 4.1/4.2](beyuno-phase-4-1-4-2-report.md)
+> adds a clean-beta admission/eligibility adapter, automatic initial participation,
+> Today discovery and bounded scheduler iterations. The timing, receipts, exact
+> solver and synthetic provenance described here remain authoritative. Production
+> remains sealed disabled; this historical Phase 4.0 evidence is not a claim that
+> the new deployment path has been exercised in Supabase Cloud.
+
 Implemented locally on 2026-10-16. **Production matching is disabled.** This
 phase supplies a separate publication contract exercised only by fresh registered
 synthetic accounts. It adds no scheduler, invite system, browser publishing RPC,

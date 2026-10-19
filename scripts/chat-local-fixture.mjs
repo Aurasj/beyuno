@@ -14,6 +14,16 @@ import {markEqualityFailure,markAcceptanceFailure} from './acceptance-diagnostic
 export const LOCAL_API='http://127.0.0.1:55321'
 export const LOCAL_APP='http://127.0.0.1:5174'
 export const LIFETIME_MS=15*60_000
+export async function expectedMatchingMigrationCount(){
+ const known=[['20261019010000','matching_beta_eligibility'],['20261019020000','matching_automation_preparation'],['20261019030000','matching_automation_recovery_hardening'],['20261019040000','matching_readiness_status'],['20261019050000','matching_canonical_round_admission'],['20261019060000','matching_release_replay_gate'],['20261019070000','matching_beta_baseline_activation'],['20261019080000','matching_control_fail_closed'],['20261019090000','matching_registered_shadow_scope']]
+ let count=38
+ for(const [version,name] of known){
+  const n=Number(await owner(`select count(*) from supabase_migrations.schema_migrations where version=${q(version)} and name=${q(name)};`))
+  assert.ok(n===0||n===1);count+=n
+ }
+ assert.equal(Number(await owner('select count(*) from supabase_migrations.schema_migrations;')),count,'unreviewed_migration_ledger')
+ return count
+}
 export function checkLocalConfig(env) {
  if(env.VITE_SUPABASE_URL!==LOCAL_API||!env.VITE_SUPABASE_PUBLISHABLE_KEY)throw Error('local_api_configuration_required')
  const key=env.VITE_SUPABASE_PUBLISHABLE_KEY
@@ -46,7 +56,9 @@ export async function preflight() {
  const approvalFence=Number(await owner("select count(*) from supabase_migrations.schema_migrations where version='20261015090000' and name='photo_approval_observation_fence';"))
  const operationalAuthority=Number(await owner("select count(*) from supabase_migrations.schema_migrations where version='20261016010000' and name='operational_release_authority';"))
  const operationalFairness=Number(await owner("select count(*) from supabase_migrations.schema_migrations where version='20261016011000' and name='operational_fairness_publication';"))
- assert.equal(await owner('select count(*) from supabase_migrations.schema_migrations;'),String(25+revealMigration+disclosureMigration+interestsMigration+enrollmentMigration+conflictMigration+photoMigration+photoFence+galleryMigration+bilateralMigration+connectionMigration+approvalFence+operationalAuthority+operationalFairness))
+ const expected=await expectedMatchingMigrationCount()
+ assert.equal(25+revealMigration+disclosureMigration+interestsMigration+enrollmentMigration+conflictMigration+photoMigration+photoFence+galleryMigration+bilateralMigration+connectionMigration+approvalFence+operationalAuthority+operationalFairness,38)
+ assert.equal(await owner('select count(*) from supabase_migrations.schema_migrations;'),String(expected))
  assert.equal(await owner('select count(*) from private.matching_shadow_scopes;'),'0','existing_fixture_requires_exact_recovery')
  const health=await fetch(`${LOCAL_API}/auth/v1/health`,{headers:{apikey:config.key},signal:AbortSignal.timeout(5000)})
  assert.ok(health.ok,'local_auth_unavailable')

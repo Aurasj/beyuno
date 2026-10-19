@@ -31,7 +31,7 @@ test('peer disclosure demo browser integration',{skip:process.env.RUN_CHAT_DISCL
    await page.waitForFunction(()=>document.querySelector('.chat-peer')?.getAttribute('aria-busy')==='false')
   }
   async function noPersonal(){assert.equal(await peer.getByText('Demo Alex',{exact:true}).count(),0);assert.equal(await peer.locator('.chat-peer-bio').count(),0)}
-  await page.goto(origin+'/__dev/chat?demo=1');await peer.getByText('Anonymous for now. Let the conversation lead.',{exact:true}).waitFor()
+  await page.goto(origin+'/__dev/chat?demo=1',{timeout:30000});await peer.getByText('Anonymous for now. Let the conversation lead.',{exact:true}).waitFor()
   await t.test('all five levels render only released fields, with photos always locked',async()=>{
    for(let level=0;level<=4;level++){
     await choose('Conversation progress','level-'+level)

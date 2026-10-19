@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {randomUUID} from 'node:crypto'
 import sharp from 'sharp'
-import {beginFixture,authenticatedClient,finishFixture} from '../scripts/chat-local-fixture.mjs'
+import {beginFixture,authenticatedClient,finishFixture,expectedMatchingMigrationCount} from '../scripts/chat-local-fixture.mjs'
 import {owner,q,member,setRelative,clockSql,psql} from '../scripts/matching-synthetic-publication-fixtures.mjs'
 import {sendSql} from '../scripts/messaging-acceptance.mjs'
 import {enroll} from '../scripts/profile-disclosure-fixtures.mjs'
@@ -15,7 +15,7 @@ import {connectionsBrowser} from '../scripts/private-photo/connections-browser.m
 
 test('conversation decisions, Connections and bilateral photo integration',{timeout:300000},async t=>{
  if(process.env.CONNECTION_LOCAL_TEST!=='1')throw Error('explicit_local_connection_test_required')
- const before=await photoPreservation();assert.equal(before.protected.users.count,6);assert.equal(before.schema.migration_ledger.count,36)
+ const before=await photoPreservation();assert.equal(before.protected.users.count,6);assert.equal(before.schema.migration_ledger.count,await expectedMatchingMigrationCount())
  const storage=createPrivateStorage(localStorageKey()),manager=createPhotoManagement({db:photoDb,storage})
  let run,server,rateNow=Date.now();const clients=[]
  try{

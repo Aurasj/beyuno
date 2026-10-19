@@ -84,7 +84,7 @@ test('bounded precomputation database, cutoff adoption and genuine independent s
  await t.test('19:54:59 compatibility admission commits while cutoff snapshot waits; cutoff reflects it',()=>fixture(async f=>{
   await precompute(f.round)
   const [a,b]=await race(clockSql(f,'19:54:59',auth(f.users[0],`update public.dating_preferences set preferred_genders=array['man'] where user_id=auth.uid();`)),
-   clockSql(f,'19:55',`select private.matching_prepare_shadow((select round_date from private.matching_rounds where id=${q(f.round)}),1);update private.matching_shadow_scopes s set simulated_at=r.planned_publish_at from private.matching_rounds r where r.id=s.round_id and r.id=${q(f.round)};`),{secondRole:null})
+   clockSql(f,'19:55',`select private.matching_prepare_registered_shadow(${q(f.round)},1);update private.matching_shadow_scopes s set simulated_at=r.planned_publish_at from private.matching_rounds r where r.id=s.round_id and r.id=${q(f.round)};`),{secondRole:null})
   assert.equal(a.code,0);assert.equal(b.code,0)
   const adopted=await adoptCutoff(f.round);assert.equal(adopted.cache_hit,false);assert.equal(adopted.pair_count,1)
  }))
@@ -101,7 +101,7 @@ test('bounded precomputation database, cutoff adoption and genuine independent s
   await owner(clockSql(f,'19:52',`delete from private.matching_participation where user_id=${q(f.users[0])};`))
   assert.equal((await precompute(f.round)).eligible_count,3)
   const [a,b]=await race(clockSql(f,'19:54:59',auth(f.users[0],`select public.start_matching(0,gen_random_uuid(),'second-chances-v1');`)),
-   clockSql(f,'19:55',`select private.matching_prepare_shadow((select round_date from private.matching_rounds where id=${q(f.round)}),1);update private.matching_shadow_scopes s set simulated_at=r.planned_publish_at from private.matching_rounds r where r.id=s.round_id and r.id=${q(f.round)};`),{secondRole:null})
+   clockSql(f,'19:55',`select private.matching_prepare_registered_shadow(${q(f.round)},1);update private.matching_shadow_scopes s set simulated_at=r.planned_publish_at from private.matching_rounds r where r.id=s.round_id and r.id=${q(f.round)};`),{secondRole:null})
   assert.equal(a.code,0);assert.equal(b.code,0)
   const adopted=await adoptCutoff(f.round);assert.equal(adopted.cache_hit,false);assert.equal(adopted.eligible_count,4);assert.equal(adopted.pair_count,2)
  }))

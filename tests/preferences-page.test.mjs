@@ -143,10 +143,9 @@ test('logout hides preferences and late responses do not restore private content
   assert.doesNotMatch(JSON.stringify(page.render()), /Preferred age range/)
   page.unmount()
 })
-test('Settings links to the single preferences form and Today uses its shared loading path', async () => {
+test('Settings links to the single preferences form', async () => {
   for (const [name, mocks, check] of [
-    ['SettingsPage', { 'react-router-dom': { Link: 'a' } }, tree => assert.ok(find(tree, node => node.props?.to === '/app/preferences'))],
-    ['TodayPage', { './PreferencesPage': { PreferencesPage: 'preferences' } }, tree => assert.equal(tree.props.summary, true)],
+    ['SettingsPage', { 'react-router-dom': { Link: 'a' }, '../daily/SecondChanceSetting': { SecondChanceSetting:'second-chance-setting' } }, tree => assert.ok(find(tree, node => node.props?.to === '/app/preferences'))],
   ]) {
     const source = await readFile(new URL(`../src/pages/${name}.tsx`, import.meta.url), 'utf8')
     const exports = {}

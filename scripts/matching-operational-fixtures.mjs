@@ -4,7 +4,7 @@ import {randomBytes} from 'node:crypto'
 import {createClient} from '@supabase/supabase-js'
 import {loadEnv} from 'vite'
 import {publicationFixture,owner,q,auth} from './matching-synthetic-publication-fixtures.mjs'
-import {cleanupFixture} from './matching-worker-fixtures.mjs'
+import {cleanupFixture,cleanupFixtureSql} from './matching-worker-fixtures.mjs'
 import {checkLocalConfig} from './chat-local-fixture.mjs'
 export {owner,q,auth}
 export async function operationalFixture(count=4,{isolated=false}={}){
@@ -65,9 +65,13 @@ export async function cleanupOperationalFixture(f){
  delete from private.photo_approval_receipts where user_id=any(ids);
  delete from private.conversation_photo_approvals where user_id=any(ids);
  delete from private.operational_outcomes where round_id=any(rounds);
+ if to_regclass('private.matching_worker_failures') is not null then
+ delete from private.matching_worker_failures where round_id=any(rounds);end if;
  delete from private.operational_inputs where round_id=any(rounds);
  delete from private.operational_fairness_heads where user_id=any(ids);
  delete from private.operational_baselines where user_id=any(ids);
+ if to_regclass('private.beta_admissions') is not null then
+ delete from private.beta_admissions where user_id=any(ids) and scope_id=${q(f.scope)};end if;
  delete from private.lifecycle_receipts where actor_id=any(ids);
  delete from private.connections where user_low=any(ids) and user_high=any(ids);
  delete from private.match_votes where user_id=any(ids);
@@ -80,9 +84,11 @@ export async function cleanupOperationalFixture(f){
  delete from private.operational_rounds where scope_id=${q(f.scope)};
  delete from private.operational_test_scopes where id=${q(f.scope)};
  delete from private.matching_events where round_id=any(rounds);
- delete from private.matching_round_consents where round_id=any(rounds);
+ -- Reuse the original provenance-checked Auth cascade, which removes immutable
+ -- own consent rows only as part of deleting these exact synthetic accounts.
+ -- Keep both cleanup stages in THIS gated transaction: no partially removed scope.
+ execute ${q(cleanupFixtureSql(f.round).replaceAll('$body$','$base_cleanup$'))};
  delete from private.matching_rounds where id=any(rounds) and id<>${q(f.round)};
  end $body$;`)
- await cleanupFixture(f.round)
 }
 export const operationalMembers=f=>owner(`select coalesce(jsonb_agg(jsonb_build_object('match',id,'conversation',conversation_id,'low',user_low,'high',user_high,'a',published_at,'e',expires_at) order by user_low),'[]') from private.daily_matches where round_id=${q(f.round)};`).then(JSON.parse)

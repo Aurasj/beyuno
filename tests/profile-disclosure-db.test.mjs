@@ -74,8 +74,9 @@ test('automatic disclosure: real database grants, milestones, enrollment and lif
    const r=await member(m.low,'select public.get_conversation_disclosure(null);',true)
    assert.match(r.stderr,/42501/)
   })
-  await t.test('trusted enrollment rejects legacy accounts even when given a valid fixture round',async()=>{
-   await sqlDenied(`select private.profile_disclosure_enroll_fixture(${q(f.round)},(select id from auth.users where not(id=any(array[${f.users.map(u=>q(u)+'::uuid').join(',')}])) limit 1));`)
+  await t.test('trusted enrollment rejects out-of-scope identities even when given a valid fixture round',async()=>{
+   // Never select or exercise a protected developer account, even for denial.
+   await sqlDenied(`select private.profile_disclosure_enroll_fixture(${q(f.round)},${q(randomUUID())});`)
    assert.equal(await owner(`select count(*) from private.profile_disclosure_enrollments where not(user_id=any(array[${f.users.map(u=>q(u)+'::uuid').join(',')}]));`),'0')
   })
   await t.test('own revocation is private, idempotent and bilateral; trusted replay cannot reenroll',async()=>{
