@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { supabase } from '../lib/supabase'
 import { createChatTransport } from '../chat/chat-transport'
@@ -14,5 +14,5 @@ export function ChatPage() {
   ? createChatTransport(supabase, userId, conversationId) : null,
  [userId, sessionKey, auth.isLoading, auth.error, auth.recovery, conversationId])
  if (!auth.user || auth.isLoading || auth.error || auth.recovery !== 'none') return <p role="status">Checking your session…</p>
- return <ChatWindow transport={transport} />
+ return <><ChatWindow transport={transport} />{conversationId&&<Link className="safety-chat-link" to={`/app/safety?conversation=${encodeURIComponent(conversationId)}`}>Report or Block this person</Link>}<Link className="safety-chat-link" to="/app/safety">Safety and support</Link></>
 }

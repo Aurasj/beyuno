@@ -26,7 +26,8 @@ function ActiveConnections({ userId }: { userId: string }) {
   return () => { mounted = false; stop(epoch, request); window.removeEventListener('focus', focus) }
  }, [load])
  return <main className="relationship-panel connections-list"><h1>Your Connections</h1><p>A conversation you both chose to continue.</p>
-  {busy ? <p role="status">Checking your Connections…</p> : error ? <p role="alert">Connections are unavailable. Please retry.</p> : rows.length ? <ul>{rows.map((c, i) => <li key={c.conversation_id}><Link to={`/app/chat/${c.conversation_id}`}>Open conversation {i + 1}</Link></li>)}</ul> : <p>No active Connections on this page yet.</p>}
+  {busy ? <p role="status">Checking your Connections…</p> : error ? <p role="alert">Connections are unavailable. Please retry.</p> : rows.length ? <ul>{rows.map((c, i) => <li key={c.conversation_id}><Link to={`/app/chat/${c.conversation_id}`}>Open conversation {i + 1}</Link> · <Link to={`/app/safety?conversation=${encodeURIComponent(c.conversation_id)}`}>Report or Block</Link></li>)}</ul> : <p>No active Connections on this page yet.</p>}
+  <p><Link to="/app/safety">Safety and support</Link></p>
   <button type="button" disabled={busy} onClick={() => void load()}>Refresh Connections</button>
   {cursor && <button type="button" disabled={busy} onClick={() => void load(cursor)}>Next page</button>}
  </main>

@@ -16,6 +16,7 @@ export const LOCAL_APP='http://127.0.0.1:5174'
 export const LIFETIME_MS=15*60_000
 export async function expectedMatchingMigrationCount(){
  const known=[['20261019010000','matching_beta_eligibility'],['20261019020000','matching_automation_preparation'],['20261019030000','matching_automation_recovery_hardening'],['20261019040000','matching_readiness_status'],['20261019050000','matching_canonical_round_admission'],['20261019060000','matching_release_replay_gate'],['20261019070000','matching_beta_baseline_activation'],['20261019080000','matching_control_fail_closed'],['20261019090000','matching_registered_shadow_scope']]
+ known.push(['20261020010000','safety_reporting_moderation'],['20261020011000','safety_appeal_alias'],['20261020012000','safety_controls_and_history'],['20261020013000','safety_staff_operations'])
  let count=38
  for(const [version,name] of known){
   const n=Number(await owner(`select count(*) from supabase_migrations.schema_migrations where version=${q(version)} and name=${q(name)};`))

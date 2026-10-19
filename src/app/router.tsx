@@ -20,8 +20,11 @@ import { PreferencesPage } from '../pages/PreferencesPage'
 import { ProtectedRoute } from '../auth/ProtectedRoute'
 import { NotFoundPage } from '../pages/NotFoundPage'
 import { RouteErrorPage } from '../pages/RouteErrorPage'
+import { SafetyAccess, SafetyPage } from '../pages/SafetyPage'
 
 export const router = createBrowserRouter([
+  ...(import.meta.env.DEV?[{path:'/__dev/safety',lazy:()=>import('../safety/demo/SafetyDemoPage')}]:[]),
+  {element:<SafetyAccess/>,children:[{path:'/app/safety',element:<SafetyPage/>},{path:'/app/moderation',element:<SafetyPage moderation/>}]},
   ...(import.meta.env.DEV ? [{path:'/__dev/today',lazy:()=>import('../daily/demo/TodayDemoPage')}] : []),
   ...(import.meta.env.DEV ? [{ path: '/__dev/chat', lazy: () => import('../chat/demo/ChatDemoPage') },{ path: '/__dev/interests', lazy: () => import('../profile/demo/InterestsDemoPage') }] : []),
   { path: '/forgot-password', element: <ForgotPasswordPage /> },
