@@ -1,0 +1,8 @@
+{
+  "baseline": "5a07d189096d2b336c2c8af27a5c41fcd49f8bf0",
+  "project": "dating-app",
+  "files": {
+    "config.toml": "e82ba099626d6f0964fdf76622f1b49c8700088ce5e1194002f73c2e59733b9e",
+    "seed.sql": "dcf049e76231fb2b231b2bb741c0a436ba637720edba0951c6f24501733287b6"
+  }
+}

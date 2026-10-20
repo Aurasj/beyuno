@@ -2,14 +2,11 @@
 import assert from 'node:assert/strict'
 import {readFile,readdir,writeFile} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
-import {execFileSync} from 'node:child_process'
 import {assertLocalDocker} from './matching-worker-local-db.mjs'
 import {owner,q,protectedData} from './matching-synthetic-publication-fixtures.mjs'
 const args=process.argv.slice(2)
 if(args.length!==2||args[0]!=='--local-profile-conflict-migration'||!['rehearse','apply'].includes(args[1]))throw Error('explicit_local_migration_required')
-assertLocalDocker()
-assert.equal(execFileSync('docker',['context','show'],{encoding:'utf8'}).trim(),'desktop-linux')
-const db=JSON.parse(execFileSync('docker',['inspect','supabase_db_dating-app'],{encoding:'utf8'}))[0]
+const db=assertLocalDocker().db
 assert.ok(db.Mounts.some(m=>m.Type==='volume'&&m.Name==='supabase_db_dating-app'&&m.Destination==='/var/lib/postgresql/data'))
 const version='20261015041000',name='profile_discovery_conflicts',dir=new URL('../supabase/migrations/',import.meta.url)
 const source=await readFile(new URL(`${version}_${name}.sql`,dir),'utf8')

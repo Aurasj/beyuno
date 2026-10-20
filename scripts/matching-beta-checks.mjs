@@ -3,8 +3,9 @@
 import {spawnSync} from 'node:child_process'
 import {pathToFileURL} from 'node:url'
 import {photoPreservation} from './private-photo/fixtures.mjs'
-import {assertLocalDocker} from './matching-worker-local-db.mjs'
+import {assertSixProtectedAccounts} from './matching-worker-local-db.mjs'
 export const pureTests=[
+ 'linux-smoke-compatibility','linux-startup','linux-portability','chat-local','safety','safety-hooks','safety-routing','matching-shadow','matching-shadow-precomputation','matching-precomputation-research','matching-daily-expiration','matching-synthetic-publication',
  'acceptance-diagnostics','account-profile','auth-callback','auth-session','chat-disclosure','chat-progress','chat','daily-matching',
  'disclosure-enrollment','interests','login-logout','matching','matching-scenarios','matching-recent','matching-scalable','matching-blossom','matching-audit',
  'matching-worker','matching-operational','matching-automation','matching-beta-commands','messaging','navigation-fallbacks','onboarding-profile','onboarding-wizard',
@@ -17,17 +18,22 @@ export const databaseTests=[
  'matching-beta-db','matching-beta-account-db','matching-automation-db','matching-recovery-db','matching-canonical-db','matching-controls-db','matching-scoped-snapshot-db','matching-operational-db','matching-operational-boundaries-db',
 ].map(name=>`tests/${name}.test.mjs`)
 export const mediaTests=['private-photo-storage','private-photo-gallery','connections-local','bilateral-photo-local','private-photo-gallery-order'].map(name=>`tests/${name}.test.mjs`)
-export const browserTests=['daily-browser','chat-disclosure-browser','chat-progress-browser','disclosure-enrollment-browser','interests-browser'].map(name=>`tests/${name}.test.mjs`)
+export const browserTests=['daily-browser','chat-disclosure-browser','chat-progress-browser','disclosure-enrollment-browser','interests-browser','safety-browser'].map(name=>`tests/${name}.test.mjs`)
 export async function runBetaChecks(group){
  const groups={pure:pureTests,database:databaseTests,media:mediaTests,browser:browserTests}
  if(!groups[group])throw Error('explicit_check_group_required')
  const needsDatabase=['database','media'].includes(group)
  let before
- if(needsDatabase){assertLocalDocker();before=await photoPreservation();if(before.protected.users.count!==6)throw Error('protected_count_precondition')}
- const result=spawnSync(process.execPath,['--test','--test-concurrency=1',...groups[group]],{stdio:'inherit',timeout:1200000,windowsHide:true,env:{...process.env,
+ if(needsDatabase){assertSixProtectedAccounts();before=await photoPreservation();if(before.protected.users.count!==6)throw Error('protected_count_precondition')}
+ const switches=group==='pure'?{}:group==='browser'?{
+  // Development previews need an SDK-shaped configuration even with no .env.
+  // These are deliberately invalid credentials. Browser routes deny API traffic.
+  VITE_SUPABASE_URL:'http://127.0.0.1:56321',VITE_SUPABASE_PUBLISHABLE_KEY:'sb_publishable_beyuno_offline_preview',
+  RUN_DAILY_BROWSER:'1',RUN_CHAT_DISCLOSURE_BROWSER:'1',RUN_CHAT_PROGRESS_BROWSER:'1',RUN_DISCLOSURE_ONBOARDING_BROWSER:'1',RUN_INTERESTS_BROWSER:'1',RUN_SAFETY_BROWSER:'1',
+ }:{
   RUN_LOCAL_MATCHING_DB_TESTS:'1',PHOTO_STORAGE_TEST:'1',PHOTO_GALLERY_TEST:'1',CONNECTION_LOCAL_TEST:'1',PHOTO_REVEAL_TEST:'1',PHOTO_BROWSER_TEST:group==='media'?'1':'0',
-  RUN_DAILY_BROWSER:'1',RUN_CHAT_DISCLOSURE_BROWSER:'1',RUN_CHAT_PROGRESS_BROWSER:'1',RUN_DISCLOSURE_ONBOARDING_BROWSER:'1',RUN_INTERESTS_BROWSER:'1',
- }})
+ }
+ const result=spawnSync(process.execPath,['--test','--test-reporter=tap','--test-concurrency=1',...groups[group]],{stdio:'inherit',timeout:1200000,windowsHide:true,env:{...process.env,...switches}})
  if(needsDatabase){
   const after=await photoPreservation()
   if(JSON.stringify(before)!==JSON.stringify(after)){

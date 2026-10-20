@@ -1,9 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {randomUUID} from 'node:crypto'
-import {homedir} from 'node:os'
 import {join} from 'node:path'
-import {pathToFileURL} from 'node:url'
 import {writeFile} from 'node:fs/promises'
 import {beginFixture,authenticatedClient,finishFixture,verifyProtected,LOCAL_APP} from '../scripts/chat-local-fixture.mjs'
 import {localServer} from '../scripts/chat-local-acceptance.mjs'
@@ -12,8 +10,7 @@ import {owner,q,setRelative,auth,clockSql} from '../scripts/matching-synthetic-p
 const enabled=process.env.RUN_LOCAL_CHAT_E2E==='1'
 test('actual local Supabase two-browser synthetic integration',{skip:!enabled,timeout:300000},async t=>{
  // Reuse an existing browser installation; never download a runtime or install dependencies.
- const runtime=process.env.CHAT_E2E_PLAYWRIGHT??join(homedir(),'.cache','codex-runtimes','codex-primary-runtime','dependencies','node','node_modules','playwright-core','index.mjs')
- const {chromium}=await import(pathToFileURL(runtime).href)
+ const {chromium}=await import('playwright')
  const server=await localServer(),browser=await chromium.launch({headless:true})
  const checks=[],network={summary:0,list:0,send:0,auth:0},errors=[]
  async function check(name,fn){await t.test(name,async()=>{await fn();checks.push(name)})}

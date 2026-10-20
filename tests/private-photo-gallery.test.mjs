@@ -2,9 +2,6 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {randomUUID} from 'node:crypto'
 import sharp from 'sharp'
-import {homedir} from 'node:os'
-import {join} from 'node:path'
-import {pathToFileURL} from 'node:url'
 import {createServer} from 'vite'
 import {beginFixture,authenticatedClient,finishFixture,expectedMatchingMigrationCount} from '../scripts/chat-local-fixture.mjs'
 import {owner,q,member} from '../scripts/matching-synthetic-publication-fixtures.mjs'
@@ -26,7 +23,7 @@ test('private gallery local SQL/HTTP/browser integration',{timeout:240000},async
  try{
   server=await startPhotoService({verify:(...args)=>verify(...args),management:manager,now:()=>rateNow,initialize:async()=>{await storage.check();assert.deepEqual(await photoDb('photo_recovery_list'),[])}})
   if(process.env.PHOTO_BROWSER_TEST==='1'){
-   const {chromium}=await import(pathToFileURL(process.env.CHAT_E2E_PLAYWRIGHT??join(homedir(),'.cache','codex-runtimes','codex-primary-runtime','dependencies','node','node_modules','playwright-core','index.mjs')).href)
+   const {chromium}=await import('playwright')
    browser=await chromium.launch({headless:true});vite=await createServer({server:{host:'127.0.0.1',port:5173,strictPort:true},logLevel:'silent'});await vite.listen()
   }
   run=await beginFixture({diagnostics:createAcceptanceDiagnostics()})

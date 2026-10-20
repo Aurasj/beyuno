@@ -1,9 +1,9 @@
+import {restrictedDirectory,writeRestrictedFile} from './local-credentials.mjs'
+export {restrictedDirectory} from './local-credentials.mjs'
 // Explicit terminal workflow; no HTTP impersonation or fixture-management endpoint.
 import assert from 'node:assert/strict'
-import {mkdtemp,writeFile,unlink,rmdir,realpath} from 'node:fs/promises'
-import {tmpdir} from 'node:os'
+import {unlink,rmdir,realpath} from 'node:fs/promises'
 import {join} from 'node:path'
-import {execFileSync} from 'node:child_process'
 import {pathToFileURL,fileURLToPath} from 'node:url'
 import {createInterface} from 'node:readline'
 import {createServer} from 'vite'
@@ -11,19 +11,6 @@ import {beginFixture,finishFixture,verifyProtected,LOCAL_APP,LIFETIME_MS} from '
 
 export function parseCommand(args) {
  if(args.length!==2||args[0]!=='--local-synthetic-chat'||args[1]!=='acceptance')throw Error('explicit_local_acceptance_required')
-}
-export async function restrictedDirectory() {
- const dir=await mkdtemp(join(tmpdir(),'dating-chat-'))
- try {
-  if(process.platform!=='win32')throw Error('windows_owner_acl_required')
-  const sid=execFileSync('whoami',['/user','/fo','csv','/nh'],{encoding:'utf8'}).match(/S-1-5-[\d-]+/)?.[0]
-  assert.ok(sid)
-  // Directory is empty until inheritance is removed and access is restricted.
-  execFileSync('icacls',[dir,'/inheritance:r','/grant:r',`*${sid}:(OI)(CI)F`,'*S-1-5-18:(OI)(CI)F'],{stdio:'pipe'})
-  const script=`$ErrorActionPreference='Stop'; $a=[System.IO.Directory]::GetAccessControl('${dir.replaceAll("'","''")}'); if(-not $a.AreAccessRulesProtected -or $a.Access.Count -ne 2){exit 1}; foreach($r in $a.Access){$s=$r.IdentityReference.Translate([System.Security.Principal.SecurityIdentifier]).Value; if($s -notin @('${sid}','S-1-5-18') -or $r.AccessControlType -ne 'Allow' -or $r.FileSystemRights -ne 'FullControl'){exit 2}}`
-  execFileSync(join(process.env.SystemRoot,'System32','WindowsPowerShell','v1.0','powershell.exe'),['-NoProfile','-NonInteractive','-Command',script],{stdio:'pipe'})
-  return dir
- }catch(e){await rmdir(dir);throw e}
 }
 export async function localServer() {
  if(process.env.NODE_ENV==='production')throw Error('development_only')
@@ -38,10 +25,10 @@ async function main() {
  let server,run,stopTimer,monitor,rl,stopping=false,monitoring=false,stop,reason='done',result,operationError,cleanupError
  try {
   server=await localServer()
-  run=await beginFixture({onRegistered:async r=>writeFile(recovery,JSON.stringify({round:r.f.round,before:r.before}),{flag:'wx'})})
+  run=await beginFixture({onRegistered:async r=>writeRestrictedFile(recovery,JSON.stringify({round:r.f.round,before:r.before}))})
   const url=`${LOCAL_APP}/app/chat/${run.match.conversation}`
-  await writeFile(credentials,run.pair.map((a,i)=>`Browser ${i?'B':'A'} — NEW synthetic account\n${url}\nEmail: ${a.email}\nPassword: ${a.password}\n`).join('\n')+'\nDo not save passwords. Close this file and both private browser sessions before cleanup.\n',{flag:'wx'})
-  console.log(`LOCAL SYNTHETIC CHAT — actual Supabase RPCs, no mock transport.\nOpen this owner-restricted temporary file in Notepad: ${credentials}\nOpen two separate browser profiles (for example Edge InPrivate and Chrome Incognito). Two windows of the SAME private profile are not independent.\nUse each account only in its own browser. Open the chat URL, then log in normally. Do not save passwords.\nA sends; B clicks Refresh. B replies; A clicks Refresh. Verify opposite message alignment.\nPrivate fixture clock: 15 minutes remain until its immutable daily deadline. This is not wall-clock expiry evidence.\nClose the credentials file, log out and close BOTH private browser sessions. Type DONE here to verify and clean up.\nAutomatic cleanup begins after 15 minutes; Ctrl+C also requests cleanup. Do not forcibly terminate this process.\nRecovery descriptor (no password): ${recovery}`)
+  await writeRestrictedFile(credentials,run.pair.map((a,i)=>`Browser ${i?'B':'A'} — NEW synthetic account\n${url}\nEmail: ${a.email}\nPassword: ${a.password}\n`).join('\n')+'\nDo not save passwords. Close this file and both private browser sessions before cleanup.\n')
+  console.log(`LOCAL SYNTHETIC CHAT — actual Supabase RPCs, no mock transport.\nOpen this owner-restricted temporary file in a local text editor: ${credentials}\nOpen two separate browser profiles (for example Edge InPrivate and Chrome Incognito). Two windows of the SAME private profile are not independent.\nUse each account only in its own browser. Open the chat URL, then log in normally. Do not save passwords.\nA sends; B clicks Refresh. B replies; A clicks Refresh. Verify opposite message alignment.\nPrivate fixture clock: 15 minutes remain until its immutable daily deadline. This is not wall-clock expiry evidence.\nClose the credentials file, log out and close BOTH private browser sessions. Type DONE here to verify and clean up.\nAutomatic cleanup begins after 15 minutes; Ctrl+C also requests cleanup. Do not forcibly terminate this process.\nRecovery descriptor (no password): ${recovery}`)
   const finished=new Promise(resolve=>{stop=why=>{if(!stopping){stopping=true;reason=why;resolve()}}})
   rl=createInterface({input:process.stdin,output:process.stdout})
   rl.on('line',line=>{if(line.trim().toLowerCase()==='done')stop('done');else console.log('Type DONE when both browsers are closed.')})

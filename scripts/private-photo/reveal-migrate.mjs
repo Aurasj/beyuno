@@ -2,15 +2,13 @@
 import assert from 'node:assert/strict'
 import {readFile,readdir,writeFile} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
-import {execFileSync} from 'node:child_process'
 import {assertLocalDocker} from '../matching-worker-local-db.mjs'
 import {owner,q} from '../matching-synthetic-publication-fixtures.mjs'
 import {photoPreservation} from './fixtures.mjs'
 const [phase,mode,...extra]=process.argv.slice(2)
 const options={photos:['20261015070000','bilateral_photo_reveal',33],connections:['20261015080000','connection_ui_contract',34],fence:['20261015090000','photo_approval_observation_fence',35]}
 assert.ok(options[phase]&&['rehearse','apply'].includes(mode)&&!extra.length,'explicit_local_migration_required')
-assertLocalDocker();assert.equal(execFileSync('docker',['context','show'],{encoding:'utf8'}).trim(),'desktop-linux')
-const c=JSON.parse(execFileSync('docker',['inspect','supabase_db_dating-app'],{encoding:'utf8'}))[0]
+const c=assertLocalDocker().db
 assert.equal(c.Config.Labels['com.supabase.cli.project'],'dating-app')
 assert.ok(c.Mounts.some(m=>m.Type==='volume'&&m.Name==='supabase_db_dating-app'&&m.Destination==='/var/lib/postgresql/data'))
 const [version,name,count]=options[phase],dir=new URL('../../supabase/migrations/',import.meta.url)

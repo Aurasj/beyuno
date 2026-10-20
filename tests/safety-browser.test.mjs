@@ -1,15 +1,12 @@
 // Mock-only visual/interaction checks. All remote requests are blocked.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {homedir} from 'node:os'
-import {join} from 'node:path'
-import {pathToFileURL} from 'node:url'
 import {createServer} from 'vite'
 // Windows cold browser startup can exceed 20s. Keep a bounded startup allowance
 // separate from the unchanged UI action deadlines; no assertion is retried away.
 test('Phase 5 safety UI desktop/mobile',{skip:process.env.RUN_SAFETY_BROWSER!=='1',timeout:150000},async t=>{
  t.diagnostic('safety-browser: loading local browser runtime')
- const {chromium}=await import(pathToFileURL(process.env.CHAT_E2E_PLAYWRIGHT??join(homedir(),'.cache','codex-runtimes','codex-primary-runtime','dependencies','node','node_modules','playwright-core','index.mjs')).href)
+ const {chromium}=await import('playwright')
  const server=await createServer({server:{host:'127.0.0.1',port:0,strictPort:true},logLevel:'silent'});let browser
  try{
   t.diagnostic('safety-browser: starting ephemeral local preview')

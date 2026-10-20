@@ -1,8 +1,7 @@
+import {assertSixProtectedAccounts} from '../matching-worker-local-db.mjs'
 // Owner-invoked only; no implicit execution, arbitrary account IDs or endpoints.
 import {spawn} from 'node:child_process'
 import {fileURLToPath,pathToFileURL} from 'node:url'
-import {homedir} from 'node:os'
-import {join} from 'node:path'
 export function parsePhotoAcceptance(args){
  if(args.length!==2||args[0]!=='--local-synthetic-private-photo'||args[1]!=='acceptance')throw Error('explicit_private_photo_acceptance_required')
 }
@@ -10,8 +9,9 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  try{
   parsePhotoAcceptance(process.argv.slice(2))
   if(process.env.NODE_ENV==='production')throw Error('development_only')
+  assertSixProtectedAccounts()
   const child=spawn(process.execPath,['--test',fileURLToPath(new URL('../../tests/private-photo-storage.test.mjs',import.meta.url))],{
-   windowsHide:true,stdio:'inherit',env:{...process.env,PHOTO_STORAGE_TEST:'1',PHOTO_BROWSER_TEST:'1',PLAYWRIGHT_BROWSERS_PATH:process.env.PLAYWRIGHT_BROWSERS_PATH??join(homedir(),'AppData','Local','ms-playwright')},
+   windowsHide:true,stdio:'inherit',env:{...process.env,PHOTO_STORAGE_TEST:'1',PHOTO_BROWSER_TEST:'1'},
   })
   child.once('error',()=>{console.error('Private photo acceptance could not start.');process.exitCode=1})
   child.once('close',code=>{process.exitCode=code??1})

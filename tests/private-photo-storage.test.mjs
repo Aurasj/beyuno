@@ -11,9 +11,6 @@ import {photoPreservation,cleanupPhotoFixture} from '../scripts/private-photo/fi
 import {startPhotoService,authVerifier} from '../scripts/private-photo/service.mjs'
 import {processPhoto} from '../scripts/private-photo/processor.mjs'
 import {createAcceptanceDiagnostics} from '../scripts/acceptance-diagnostics.mjs'
-import {homedir} from 'node:os'
-import {join} from 'node:path'
-import {pathToFileURL} from 'node:url'
 import {createServer} from 'vite'
 import {enroll} from '../scripts/profile-disclosure-fixtures.mjs'
 import {sendSql} from '../scripts/messaging-acceptance.mjs'
@@ -28,7 +25,7 @@ test('private photo local database and HTTP integration',{timeout:180000},async 
   let verify=()=>null
   server=await startPhotoService({verify:(...args)=>verify(...args),management:manager,initialize:async()=>{await storage.check();assert.deepEqual(await photoDb('photo_recovery_list'),[])}})
   if(process.env.PHOTO_BROWSER_TEST==='1'){
-   const {chromium}=await import(pathToFileURL(process.env.CHAT_E2E_PLAYWRIGHT??join(homedir(),'.cache','codex-runtimes','codex-primary-runtime','dependencies','node','node_modules','playwright-core','index.mjs')).href)
+   const {chromium}=await import('playwright')
    browser=await chromium.launch({headless:true})
    vite=await createServer({server:{host:'127.0.0.1',port:5173,strictPort:true},logLevel:'silent'})
    await vite.listen() // exact allowed browser origin; no fallback port

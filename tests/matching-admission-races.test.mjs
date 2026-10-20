@@ -1,3 +1,4 @@
+import {localPsqlArgs} from '../scripts/matching-worker-local-db.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
@@ -5,8 +6,7 @@ import { spawn } from 'node:child_process'
 
 const enabled = process.env.RUN_LOCAL_MATCHING_DB_TESTS === '1'
 function psql(sql, onOutput = () => {}) {
-  const child = spawn('docker', ['exec','-i','supabase_db_dating-app','psql','-X','-U','postgres','-d','postgres',
-    '-v','ON_ERROR_STOP=1','-v','VERBOSITY=verbose','-Atq'], { stdio:['pipe','pipe','pipe'] })
+  const child = spawn('docker',localPsqlArgs(), { stdio:['pipe','pipe','pipe'] })
   let stdout='', stderr=''
   const done = new Promise((resolve,reject) => {
     child.on('error',reject)

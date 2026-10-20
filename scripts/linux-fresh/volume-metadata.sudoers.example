@@ -1,0 +1,3 @@
+# Owner-reviewed installation only; this repository file grants no permissions.
+Defaults!/usr/local/libexec/beyuno-linux-volume-metadata env_reset, !setenv, secure_path="/usr/bin:/bin"
+developer ALL=(root) NOPASSWD: NOSETENV: /usr/local/libexec/beyuno-linux-volume-metadata ""

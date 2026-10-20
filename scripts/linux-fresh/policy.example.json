@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "daemonId": "OWNER_REVIEW_REQUIRED",
+  "cliSha256": "OWNER_REVIEW_REQUIRED",
+  "dockerConfigSha256": "3f593529f5651d1ebea8d711639aecaf933863530144b84cdb95305a99eae12c",
+  "containerdConfigSha256": "9952ab25118c0b70cfbfb88b76021e688faba2d8e7a9eaa341e6ce9eb8b712cd",
+  "mounts": {
+    "/home/docker-data": {
+      "id": 0,
+      "parent": 0,
+      "device": "REVIEW",
+      "root": "REVIEW",
+      "target": "REVIEW",
+      "fs": "REVIEW",
+      "source": "REVIEW",
+      "options": "REVIEW",
+      "superOptions": "REVIEW"
+    },
+    "/home/containerd-data": {
+      "id": 0,
+      "parent": 0,
+      "device": "REVIEW",
+      "root": "REVIEW",
+      "target": "REVIEW",
+      "fs": "REVIEW",
+      "source": "REVIEW",
+      "options": "REVIEW",
+      "superOptions": "REVIEW"
+    },
+    "/home/developer/Projects/beyuno": {
+      "id": 0,
+      "parent": 0,
+      "device": "REVIEW",
+      "root": "REVIEW",
+      "target": "REVIEW",
+      "fs": "REVIEW",
+      "source": "REVIEW",
+      "options": "REVIEW",
+      "superOptions": "REVIEW"
+    }
+  }
+}

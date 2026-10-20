@@ -1,7 +1,6 @@
 // Owner-only local integration tooling. Never imported by the frontend.
 import assert from 'node:assert/strict'
 import {randomBytes} from 'node:crypto'
-import {execFileSync} from 'node:child_process'
 import {readFile} from 'node:fs/promises'
 import {loadEnv} from 'vite'
 import {createClient} from '@supabase/supabase-js'
@@ -38,11 +37,7 @@ export async function preflight() {
  assert.equal(JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8')).name,'dating-app')
  assert.equal(JSON.parse(await readFile('package.json','utf8')).name,'dating-app')
  assertLocalDocker()
- const socket=JSON.parse(execFileSync('docker',['context','inspect','--format','{{json .Endpoints.docker.Host}}'],{encoding:'utf8'}).trim())
- assert.match(socket,/^(npipe|unix):\/\//)
- const gateway=JSON.parse(execFileSync('docker',['--host',socket,'inspect','supabase_kong_dating-app'],{encoding:'utf8'}))[0]
- assert.equal(gateway.Config.Labels['com.supabase.cli.project'],'dating-app')
- assert.ok(gateway.NetworkSettings.Ports['8000/tcp'].some(p=>p.HostPort==='55321'),'local_gateway_port_mismatch')
+ assertLocalDocker().inspect('kong')
  const config=checkLocalConfig(loadEnv('development',process.cwd(),'VITE_'))
  const revealMigration=Number(await owner("select count(*) from supabase_migrations.schema_migrations where version='20261015010000' and name='conversation_reveal_progress';"))
  const disclosureMigration=Number(await owner("select count(*) from supabase_migrations.schema_migrations where version='20261015020000' and name='conversation_profile_disclosure';"))

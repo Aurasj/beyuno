@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "project": "beyuno-linux-fresh",
+  "daemonId": "OWNER_REVIEW_REQUIRED",
+  "policyDigest": "OWNER_REVIEW_REQUIRED",
+  "helperSha256": "OWNER_REVIEW_REQUIRED",
+  "vector": {
+    "containerId": "OWNER_REVIEW_REQUIRED",
+    "imageId": "OWNER_REVIEW_REQUIRED",
+    "socket": { "device": "OWNER_REVIEW_REQUIRED", "inode": "OWNER_REVIEW_REQUIRED" }
+  }
+}

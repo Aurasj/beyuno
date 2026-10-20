@@ -1,11 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {homedir} from 'node:os'
-import {join} from 'node:path'
-import {pathToFileURL} from 'node:url'
 import {createServer} from 'vite'
 test('interests editor browser',{skip:process.env.RUN_INTERESTS_BROWSER!=='1',timeout:60000},async t=>{
- const {chromium}=await import(pathToFileURL(process.env.CHAT_E2E_PLAYWRIGHT??join(homedir(),'.cache','codex-runtimes','codex-primary-runtime','dependencies','node','node_modules','playwright-core','index.mjs')).href)
+ const {chromium}=await import('playwright')
  const server=await createServer({server:{host:'127.0.0.1',port:0},logLevel:'silent'});let browser
  try{
   await server.listen();const origin=`http://127.0.0.1:${server.httpServer.address().port}`;browser=await chromium.launch({headless:true})

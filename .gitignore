@@ -36,6 +36,7 @@ lerna-debug.log*
 supabase/.branches/
 supabase/.profiles/
 supabase/.temp/
+/.local/linux-fresh/
 
 # ==========================================
 # Temporary authentication test scripts
@@ -78,3 +79,23 @@ Desktop.ini
 /research/atomic-publication-lab/*.json
 !/research/atomic-publication-lab/verification-244.json
 !/research/atomic-publication-lab/interrupted-244-attempt-1.json
+
+# Linux startup policy, private interlocks and pinned local tooling
+/.local/linux-fresh-state/
+/.local/linux-fresh-policy.json
+/.local/linux-tooling/
+# Defensive exclusions even if an owner overrides TMPDIR into a checkout
+**/dating-chat-*/
+**/credentials.txt
+**/recovery.json
+# Defensive exclusions for copied Linux runtime evidence and compiled helpers
+**/linux-fresh-policy.json
+**/beyuno-linux-fresh-runtime.json
+**/runtime-approval.json
+**/startup.json
+**/preflight-audit.json
+**/smoke.json
+**/operation.lock
+**/recovery.lock
+**/beyuno-linux-volume-metadata
+**/metadata-fake

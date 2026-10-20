@@ -12,7 +12,16 @@
     "matching:test": "node --test tests/matching.test.mjs tests/matching-scenarios.test.mjs tests/matching-recent.test.mjs tests/matching-scalable.test.mjs tests/matching-blossom.test.mjs tests/matching-audit.test.mjs",
     "matching:scenarios": "node scripts/matching-scenarios.mjs",
     "matching:scalable": "node scripts/matching-scalable.mjs",
-    "matching:audit": "node --test tests/matching-audit.test.mjs"
+    "matching:audit": "node --test tests/matching-audit.test.mjs",
+    "test:unit": "node scripts/matching-beta-checks.mjs --reviewed-local-checks pure",
+    "test:browser": "node scripts/matching-beta-checks.mjs --reviewed-local-checks browser",
+    "browser:install": "playwright install chromium",
+    "linux:fresh:prepare": "node scripts/linux-fresh.mjs --fresh-synthetic-linux prepare",
+    "linux:fresh:check": "node scripts/linux-fresh.mjs --fresh-synthetic-linux check",
+    "linux:fresh:inspect": "node scripts/linux-fresh.mjs --fresh-synthetic-linux inspect",
+    "linux:fresh:preflight": "node scripts/linux-fresh/startup.mjs preflight",
+    "linux:fresh:start": "node scripts/linux-fresh/startup.mjs start",
+    "linux:fresh:verify-clean": "node scripts/linux-fresh.mjs --fresh-synthetic-linux verify-clean"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.117.3",
@@ -31,7 +40,11 @@
     "@types/react-dom": "^19.2.7",
     "@vitejs/plugin-react": "^6.1.1",
     "oxlint": "^1.81.0",
+    "playwright": "1.64.1",
     "typescript": "~6.0.2",
     "vite": "^8.3.0"
+  },
+  "engines": {
+    "node": ">=22.12.0"
   }
 }

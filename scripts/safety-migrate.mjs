@@ -1,7 +1,6 @@
 // Explicit local-only additive migration. Aggregate fingerprints stay in memory.
 import assert from 'node:assert/strict'
 import {readFile,readdir} from 'node:fs/promises'
-import {execFileSync} from 'node:child_process'
 import {createHash} from 'node:crypto'
 import {pathToFileURL} from 'node:url'
 import {assertLocalDocker} from './matching-worker-local-db.mjs'
@@ -13,8 +12,7 @@ export async function migrateSafety(mode,file=safetyMigration){
  if(!['rehearse','apply'].includes(mode))throw Error('explicit_local_mode_required')
  const position=migrations.indexOf(file);assert.ok(position>=0,'reviewed_migration_required')
  const previous=47+position,version=file.slice(0,14),name=file.slice(15,-4)
- assertLocalDocker();assert.equal(execFileSync('docker',['context','show'],{encoding:'utf8'}).trim(),'desktop-linux')
- const db=JSON.parse(execFileSync('docker',['inspect','supabase_db_dating-app'],{encoding:'utf8'}))[0]
+ const db=assertLocalDocker().db
  assert.equal(db.Config.Labels['com.supabase.cli.project'],'dating-app')
  assert.ok(db.Mounts.some(m=>m.Name==='supabase_db_dating-app'&&m.Destination==='/var/lib/postgresql/data'))
  assert.equal(await owner('select count(*) from supabase_migrations.schema_migrations;'),String(previous))

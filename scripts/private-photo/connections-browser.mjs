@@ -1,13 +1,10 @@
 import assert from 'node:assert/strict'
-import {homedir} from 'node:os'
-import {join} from 'node:path'
-import {pathToFileURL} from 'node:url'
 import {createServer} from 'vite'
 // Only accepts credentials for the fresh, registered scope held by the caller.
 export async function connectionsBrowser(run,{finalize,verify,advanceRate}){
  let browser,vite,stage='startup'
  try{
-  const {chromium}=await import(pathToFileURL(process.env.CHAT_E2E_PLAYWRIGHT??join(homedir(),'.cache','codex-runtimes','codex-primary-runtime','dependencies','node','node_modules','playwright-core','index.mjs')).href)
+  const {chromium}=await import('playwright')
   browser=await chromium.launch({headless:true});vite=await createServer({server:{host:'127.0.0.1',port:5173,strictPort:true},logLevel:'silent'});await vite.listen()
   const pages=[]
   for(const [i,a] of run.pair.entries()){

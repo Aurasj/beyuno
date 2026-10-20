@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {parseCommand,restrictedDirectory} from '../scripts/chat-local-acceptance.mjs'
-import {writeFile,unlink,rmdir} from 'node:fs/promises'
+import {unlink,rmdir} from 'node:fs/promises'
+import {writeRestrictedFile} from '../scripts/local-credentials.mjs'
 import {join} from 'node:path'
 import {checkLocalConfig,LOCAL_API} from '../scripts/chat-local-fixture.mjs'
 test('local chat harness rejects implicit activation and extra identity/clock arguments',()=>{
@@ -14,7 +15,7 @@ test('chat harness rejects Cloud, alternate hosts and missing local publishable 
  for(const key of ['sb_secret_forbidden','not-a-public-key',`x.${Buffer.from(JSON.stringify({role:'service_role'})).toString('base64url')}.x`])assert.throws(()=>checkLocalConfig({VITE_SUPABASE_URL:LOCAL_API,VITE_SUPABASE_PUBLISHABLE_KEY:key}))
  assert.equal(checkLocalConfig({VITE_SUPABASE_URL:LOCAL_API,VITE_SUPABASE_PUBLISHABLE_KEY:'sb_publishable_test'}).url,LOCAL_API)
 })
-test('temporary credential directory verifies owner/SYSTEM-only protected Windows ACL before writes',async()=>{
+test('temporary credential directory verifies platform owner permissions before writes',async()=>{
  const dir=await restrictedDirectory(),file=join(dir,'test.txt')
- try{await writeFile(file,'No credentials in this ACL test.',{flag:'wx'})}finally{await unlink(file).catch(()=>{});await rmdir(dir)}
+ try{await writeRestrictedFile(file,'No credentials in this permissions test.')}finally{await unlink(file).catch(()=>{});await rmdir(dir)}
 })

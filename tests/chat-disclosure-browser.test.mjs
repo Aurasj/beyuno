@@ -1,14 +1,11 @@
 // Opt-in frontend-only QA. No Auth login, account, SQL, fixture or API requests.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {homedir} from 'node:os'
 import {join} from 'node:path'
-import {pathToFileURL} from 'node:url'
 import {createServer} from 'vite'
 
 test('peer disclosure demo browser integration',{skip:process.env.RUN_CHAT_DISCLOSURE_BROWSER!=='1',timeout:120000},async t=>{
- const runtime=process.env.CHAT_E2E_PLAYWRIGHT??join(homedir(),'.cache','codex-runtimes','codex-primary-runtime','dependencies','node','node_modules','playwright-core','index.mjs')
- const {chromium}=await import(pathToFileURL(runtime).href)
+ const {chromium}=await import('playwright')
  const server=await createServer({server:{host:'127.0.0.1',port:0,strictPort:true},logLevel:'silent'})
  let browser
  try{

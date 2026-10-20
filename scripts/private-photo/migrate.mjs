@@ -2,15 +2,12 @@
 import assert from 'node:assert/strict'
 import {readFile,readdir,writeFile} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
-import {execFileSync} from 'node:child_process'
 import {assertLocalDocker} from '../matching-worker-local-db.mjs'
 import {owner,q,protectedData} from '../matching-synthetic-publication-fixtures.mjs'
 const mode=process.argv.slice(2)
 if(mode.length!==1||!['rehearse','apply','rehearse-fence','apply-fence'].includes(mode[0]))throw Error('explicit_local_photo_migration_required')
 const fence=mode[0].endsWith('-fence'),apply=mode[0].startsWith('apply'),priorCount=fence?31:30
-assertLocalDocker()
-assert.equal(execFileSync('docker',['context','show'],{encoding:'utf8'}).trim(),'desktop-linux')
-const c=JSON.parse(execFileSync('docker',['inspect','supabase_db_dating-app'],{encoding:'utf8'}))[0]
+const c=assertLocalDocker().db
 assert.ok(c.Mounts.some(m=>m.Type==='volume'&&m.Name==='supabase_db_dating-app'&&m.Destination==='/var/lib/postgresql/data'))
 const version=fence?'20261015051000':'20261015050000',name=fence?'private_photo_storage_fencing':'private_profile_photos',dir=new URL('../../supabase/migrations/',import.meta.url)
 const source=await readFile(new URL(`${version}_${name}.sql`,dir),'utf8')

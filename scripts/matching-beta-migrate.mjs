@@ -2,7 +2,6 @@
 import assert from 'node:assert/strict'
 import {readFile,readdir} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
-import {execFileSync} from 'node:child_process'
 import {pathToFileURL} from 'node:url'
 import {assertLocalDocker} from './matching-worker-local-db.mjs'
 import {owner,q} from './matching-synthetic-publication-fixtures.mjs'
@@ -10,8 +9,7 @@ import {photoPreservation} from './private-photo/fixtures.mjs'
 export const betaMigrations=['20261019010000_matching_beta_eligibility.sql','20261019020000_matching_automation_preparation.sql','20261019030000_matching_automation_recovery_hardening.sql','20261019040000_matching_readiness_status.sql','20261019050000_matching_canonical_round_admission.sql','20261019060000_matching_release_replay_gate.sql','20261019070000_matching_beta_baseline_activation.sql','20261019080000_matching_control_fail_closed.sql','20261019090000_matching_registered_shadow_scope.sql']
 export async function migrateBeta({phase,mode}) {
  if(![41,42,'hardening','readiness','canonical','replay','baseline','controls','scoped'].includes(phase)||!['rehearse','apply'].includes(mode))throw Error('explicit_local_mode_required')
- assertLocalDocker();assert.equal(execFileSync('docker',['context','show'],{encoding:'utf8'}).trim(),'desktop-linux')
- const container=JSON.parse(execFileSync('docker',['inspect','supabase_db_dating-app'],{encoding:'utf8'}))[0]
+ const container=assertLocalDocker().db
  assert.equal(container.Config.Labels['com.supabase.cli.project'],'dating-app')
  assert.ok(container.Mounts.some(m=>m.Name==='supabase_db_dating-app'&&m.Destination==='/var/lib/postgresql/data'))
  const index=phase===41?0:phase===42?1:phase==='hardening'?2:phase==='readiness'?3:phase==='canonical'?4:phase==='replay'?5:phase==='baseline'?6:phase==='controls'?7:8

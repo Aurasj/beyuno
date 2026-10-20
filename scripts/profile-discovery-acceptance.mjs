@@ -1,8 +1,6 @@
 // OWNER-INVOKED ONLY. Real local Auth + UI + RPCs, NEW scoped fixtures, no mocks.
 import assert from 'node:assert/strict'
 import {randomUUID} from 'node:crypto'
-import {homedir} from 'node:os'
-import {join} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {createServer} from 'vite'
 import {beginFixture,authenticatedClient,finishFixture,LOCAL_API} from './chat-local-fixture.mjs'
@@ -15,7 +13,7 @@ export function parseDiscoveryCommand(args){
 async function main(){
  parseDiscoveryCommand(process.argv.slice(2))
  // Load existing tooling only, never download Chromium or install packages.
- const {chromium}=await import(pathToFileURL(process.env.CHAT_E2E_PLAYWRIGHT??join(homedir(),'.cache','codex-runtimes','codex-primary-runtime','dependencies','node','node_modules','playwright-core','index.mjs')).href)
+ const {chromium}=await import('playwright')
  const run=await beginFixture({diagnostics}),clients=[];let browser,server,result,shutdownFailure
  try{
   await prepareProfiles(run.f,run.match)

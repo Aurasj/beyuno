@@ -1,5 +1,4 @@
 // Local backend only. Never imported by React. No arbitrary SQL/API input.
-import {execFileSync} from 'node:child_process'
 import {assertLocalDocker,psql,sqlLiteral as q} from '../matching-worker-local-db.mjs'
 export const BUCKET='private-profile-photos'
 export async function photoDb(name,...args){
@@ -11,9 +10,7 @@ export async function photoDb(name,...args){
 }
 export function localStorageKey(){
   assertLocalDocker()
-  const host=JSON.parse(execFileSync('docker',['context','inspect','--format','{{json .Endpoints.docker.Host}}'],{encoding:'utf8'}).trim())
-  const c=JSON.parse(execFileSync('docker',['--host',host,'inspect','supabase_storage_dating-app'],{encoding:'utf8',stdio:['ignore','pipe','ignore']}))[0]
-  if(c.Config.Labels['com.supabase.cli.project']!=='dating-app')throw Error('local_storage_required')
+  const c=assertLocalDocker().inspect('storage')
   const key=c.Config.Env.find(x=>x.startsWith('SERVICE_KEY='))?.slice(12)
   if(!key)throw Error('local_storage_key_required')
   return key // In server memory only; never print, persist or pass to decoder.

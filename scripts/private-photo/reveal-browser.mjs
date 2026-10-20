@@ -1,13 +1,10 @@
 // Fresh synthetic accounts supplied by the scoped caller; no credentials persisted.
 import assert from 'node:assert/strict'
-import {homedir} from 'node:os'
-import {join} from 'node:path'
-import {pathToFileURL} from 'node:url'
 import {createServer} from 'vite'
 export async function revealBrowser(run){
  let browser,vite,stage='startup'
  try{
-  const {chromium}=await import(pathToFileURL(process.env.CHAT_E2E_PLAYWRIGHT??join(homedir(),'.cache','codex-runtimes','codex-primary-runtime','dependencies','node','node_modules','playwright-core','index.mjs')).href)
+  const {chromium}=await import('playwright')
   browser=await chromium.launch({headless:true})
   vite=await createServer({server:{host:'127.0.0.1',port:5173,strictPort:true},logLevel:'silent'});await vite.listen()
   const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'})

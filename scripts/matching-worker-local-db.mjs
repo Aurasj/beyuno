@@ -1,19 +1,20 @@
 import { execFileSync,spawn } from 'node:child_process'
+import {connectLocalDocker} from './local-docker.mjs'
 export const sqlLiteral=value=>"'"+String(value).replaceAll("'","''")+"'"
-let localEndpoint
 export function assertLocalDocker() {
-  if(process.env.DOCKER_HOST||process.env.DOCKER_CONTEXT)throw new Error('remote_docker_override_rejected')
-  const host=JSON.parse(execFileSync('docker',['context','inspect','--format','{{json .Endpoints.docker.Host}}'],{encoding:'utf8'}).trim())
-  if(!/^(npipe|unix):\/\//.test(host))throw new Error('local_docker_socket_required')
-  const project=execFileSync('docker',['--host',host,'inspect','--format','{{ index .Config.Labels "com.supabase.cli.project" }}','supabase_db_dating-app'],{encoding:'utf8'}).trim()
-  if(project!=='dating-app')throw new Error('unexpected_local_project')
-  localEndpoint=host
+  return connectLocalDocker()
+}
+export const localPsqlArgs=()=>assertLocalDocker().psqlArgs()
+export const localPsqlSync=input=>execFileSync('docker',localPsqlArgs(),{input,encoding:'utf8',timeout:30000,stdio:['pipe','pipe','pipe']})
+export function assertSixProtectedAccounts() {
+ const result=localPsqlSync('begin read only;select (select count(*) from auth.users)=6 and (select count(*)=1 and bool_and(not production_enabled) from private.operational_boundary);commit;').trim()
+ if(result!=='t')throw Error('six_protected_accounts_and_publication_seal_required')
 }
 // Fixed local socket/container/database; deliberately no database URL argument.
 export function psql(sql,{role='matching_shadow_worker',onOutput=()=>{},raw=false}={}) {
-  if(!localEndpoint)assertLocalDocker()
+  const args=localPsqlArgs()
   return new Promise((resolve,reject)=>{
-    const child=spawn('docker',['--host',localEndpoint,'exec','-i','supabase_db_dating-app','psql','-X','-U','postgres','-d','postgres','-v','ON_ERROR_STOP=1','-v','VERBOSITY=verbose','-Atq'],{stdio:['pipe','pipe','pipe']})
+    const child=spawn('docker',args,{stdio:['pipe','pipe','pipe']})
     let stdout='',stderr=''; const timer=setTimeout(()=>child.kill(),20000)
     child.stdout.on('data',d=>{stdout+=d;onOutput(stdout)})
     child.stderr.on('data',d=>{stderr+=d})

@@ -1,6 +1,5 @@
 // Explicit local-only additive apply. No reset, remote target, credentials or account edits.
 import assert from 'node:assert/strict'
-import {execFileSync} from 'node:child_process'
 import {readFile,readdir,writeFile} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
 import {pathToFileURL} from 'node:url'
@@ -15,8 +14,8 @@ export function parseOperationalMigration(args){
 export async function operationalMigration(mode){
  if(!['rehearse','apply'].includes(mode))throw Error('explicit_local_migration_required')
  assertLocalDocker()
- assert.equal(execFileSync('docker',['context','show'],{encoding:'utf8'}).trim(),'desktop-linux')
- const c=JSON.parse(execFileSync('docker',['inspect','supabase_db_dating-app'],{encoding:'utf8'}))[0]
+
+ const c=assertLocalDocker().db
  assert.equal(c.Config.Labels['com.supabase.cli.project'],'dating-app')
  assert.ok(c.Mounts.some(m=>m.Type==='volume'&&m.Name==='supabase_db_dating-app'&&m.Destination==='/var/lib/postgresql/data'))
  assert.equal(await owner('select count(*) from supabase_migrations.schema_migrations;'),'36')
