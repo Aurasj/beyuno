@@ -1,0 +1,58 @@
+@font-face {
+  font-family: "Manrope";
+  src: url("/fonts/Manrope-Variable.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+:root {
+  --beyuno-background: #0F1018;
+  --beyuno-surface: #191925;
+  --beyuno-elevated: #252436;
+  --beyuno-primary: #A994EA;
+  --beyuno-text: #F6F3FC;
+  --beyuno-text-secondary: #B9B4CA;
+  --beyuno-border: #343248;
+  --beyuno-success: #6BC7AF;
+  --beyuno-danger: #E8798F;
+  --beyuno-on-primary: var(--beyuno-background);
+
+  --beyuno-font-family: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --beyuno-text-small: .875rem;
+  --beyuno-text-body: 1rem;
+  --beyuno-text-title: 1.25rem;
+  --beyuno-weight-regular: 400;
+  --beyuno-weight-medium: 500;
+  --beyuno-weight-semibold: 600;
+  --beyuno-weight-bold: 700;
+  --beyuno-leading-body: 1.6;
+  --beyuno-leading-heading: 1.25;
+
+  --beyuno-space-1: .25rem;
+  --beyuno-space-2: .5rem;
+  --beyuno-space-3: .75rem;
+  --beyuno-space-4: 1rem;
+  --beyuno-space-5: 1.25rem;
+  --beyuno-space-6: 1.5rem;
+  --beyuno-space-8: 2rem;
+  --beyuno-space-12: 3rem;
+  --beyuno-radius-small: .5rem;
+  --beyuno-radius-medium: .875rem;
+  --beyuno-radius-large: 1.5rem;
+  --beyuno-control-size: 2.75rem;
+  --beyuno-focus-color: var(--beyuno-primary);
+  --beyuno-focus-width: 2px;
+  --beyuno-focus-offset: 3px;
+  --beyuno-shadow: 0 1rem 3rem #0005;
+  --beyuno-duration-fast: 120ms;
+  --beyuno-duration-normal: 180ms;
+  --beyuno-easing: cubic-bezier(.2, 0, .2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --beyuno-duration-fast: 0ms;
+    --beyuno-duration-normal: 0ms;
+  }
+}
