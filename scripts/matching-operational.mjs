@@ -29,15 +29,15 @@ export function decodeOperationalManifest(claim){
  for(const edge of d.edges){const key=JSON.stringify(edge);if(!Array.isArray(edge)||edge.length!==2||edge[0]>=edge[1]||!known.has(edge[0])||!known.has(edge[1])||edges.has(key))throw Error('edge_integrity');edges.add(key)}
  return d
 }
-export async function prepareOperational(round,{afterSolve=async()=>{}}={}){
+export async function prepareOperational(round,{afterSolve=async()=>{},execute=contractSql}={}){
  const worker=randomUUID(),request=randomUUID(),solver=await solverDigest()
- const claim=JSON.parse(await contractSql(`select private.operational_claim(${q(round)},${q(worker)},${q(solver)});`))
+ const claim=JSON.parse(await execute(`select private.operational_claim(${q(round)},${q(worker)},${q(solver)});`))
  if(claim.status!=='leased')return{status:claim.status}
  const data=decodeOperationalManifest(claim),envelope=await runBoundedSolver(data),result=validateResult(data,envelope)
  await afterSolve({round,worker,request,claim,data,result})
  if(await solverDigest()!==solver)throw Error('solver_identity_changed')
  const store=`select private.operational_store(${q(round)},${q(worker)},${claim.generation},${claim.fence},${q(request)},${q(JSON.stringify(result))}::jsonb);`
- await contractSql(store)
+ await execute(store)
  return{round,worker,request,generation:claim.generation,fence:claim.fence,data,result,metrics:envelope.metrics,store,
   publish:`select private.operational_publish(${q(round)},${q(worker)},${claim.generation},${claim.fence},${q(request)});`}
 }

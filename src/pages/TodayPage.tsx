@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { NotificationControls } from '../notifications/NotificationControls'
 import { useAuth } from '../auth/useAuth'
 import { supabase } from '../lib/supabase'
 import { createDailyService, dailyCopy } from '../daily/daily-service'
@@ -8,7 +9,7 @@ import type { DailyStatus } from '../daily/daily-service'
 export function TodayPage() {
  const auth=useAuth()
  if (!auth.user || auth.isLoading || auth.error || auth.recovery !== 'none') return <p role="status">Checking your session…</p>
- return <TodayContent key={`${auth.user.id}:${auth.session?.access_token}`} userId={auth.user.id} />
+ return <><TodayContent key={`${auth.user.id}:${auth.session?.access_token}`} userId={auth.user.id} /><NotificationControls key={auth.user.id} offer /></>
 }
 export function TodayContent({userId,previewService}: {userId:string;previewService?:ReturnType<typeof createDailyService>}) {
  const service=useMemo(()=>previewService ?? createDailyService(supabase,userId),[userId,previewService])

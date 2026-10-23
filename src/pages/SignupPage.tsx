@@ -18,7 +18,7 @@ export function SignupPage() {
   const [serverError, setServerError] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
-  const localSignup = allowsDevelopmentSignup(import.meta.env.VITE_SUPABASE_URL)
+  const localSignup = allowsDevelopmentSignup(import.meta.env.VITE_SUPABASE_URL, import.meta.env.DEV)
   const resolving = auth.isLoading || !!auth.error || !!auth.session || auth.recovery === 'active' || auth.recovery === 'blocked'
 
   function update<K extends keyof SignupValues>(field: K, value: SignupValues[K]) {
@@ -39,7 +39,7 @@ export function SignupPage() {
       return
     }
     // Recheck immediately before the request, independently of button state.
-    if (!allowsDevelopmentSignup(import.meta.env.VITE_SUPABASE_URL)) {
+    if (!allowsDevelopmentSignup(import.meta.env.VITE_SUPABASE_URL, import.meta.env.DEV)) {
       setServerError(LOCAL_SIGNUP_NOTICE)
       return
     }

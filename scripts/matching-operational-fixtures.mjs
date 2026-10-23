@@ -51,8 +51,8 @@ export async function fixtureLogin(f,id){
  assert.equal(result.error,null,'synthetic_login_failed');assert.equal(result.data.user?.id,id,'synthetic_identity_mismatch')
  return client
 }
-export async function cleanupOperationalFixture(f){
- await owner(`do $body$ declare ids uuid[];rounds uuid[];begin
+export function cleanupOperationalFixtureSql(f){
+ return `do $body$ declare ids uuid[];rounds uuid[];begin
  perform private.lifecycle_gate();perform private.synthetic_publication_provenance(${q(f.round)});
  select s.fixture_users into ids from private.matching_shadow_scopes s join private.operational_test_scopes x on x.root_round=s.round_id where s.round_id=${q(f.round)} and x.id=${q(f.scope)};
  if ids is null then raise exception 'Exact operational scope required';end if;
@@ -89,6 +89,7 @@ export async function cleanupOperationalFixture(f){
  -- Keep both cleanup stages in THIS gated transaction: no partially removed scope.
  execute ${q(cleanupFixtureSql(f.round).replaceAll('$body$','$base_cleanup$'))};
  delete from private.matching_rounds where id=any(rounds) and id<>${q(f.round)};
- end $body$;`)
+ end $body$;`
 }
+export async function cleanupOperationalFixture(f){await owner(cleanupOperationalFixtureSql(f))}
 export const operationalMembers=f=>owner(`select coalesce(jsonb_agg(jsonb_build_object('match',id,'conversation',conversation_id,'low',user_low,'high',user_high,'a',published_at,'e',expires_at) order by user_low),'[]') from private.daily_matches where round_id=${q(f.round)};`).then(JSON.parse)

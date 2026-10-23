@@ -2,6 +2,16 @@
 
 Date: 2026-10-20. Approved source baseline: `5a07d189096d2b336c2c8af27a5c41fcd49f8bf0`.
 
+Phase L3.1E adds [sanitized Auth observation diagnostics and separately gated runtime/service metadata inspection](beyuno-linux-auth-diagnostics.md). Offline implementation is ready for owner review; the live diagnostic was not run. Old reviewed-code digests are invalidated. GO is limited to a separately approved metadata-only inspection; live Auth, SQL observation, artifact checks, cleanup and production activation remain unapproved/NO-GO. Existing portability/synthetic-smoke evidence and private records are preserved.
+
+Phase L3.1D adds the [Auth final safety gates and exact inventory](beyuno-linux-auth-final-gates.md): independent post-enrollment ownership/session proof, physical Storage absence, global pinned-Mailpit evidence, bounded producer quiescence and reviewed Auth-only live/cleanup enrollment. This is offline implementation evidence, not live acceptance. Immediate signup remains NO-GO until separately authorized read-only live enrollment and owner code/catalog/runtime/network review pass. Production beta remains NO-GO. The B/C missing-implementation statements below are historical and superseded only within this Auth-only scope; the accepted portability/synthetic-smoke milestone and its original evidence limits remain intact.
+
+Phase L3.1A application compatibility work is documented separately in [Linux application compatibility](beyuno-linux-application-compatibility.md), based on milestone commit `eb2b7fd14c1260813645bcb72cd2ac2c12ac90f0`. It adds explicit Linux signup/photo targets and fake-only checks; it does not authorize photo-service startup/recovery, account creation, database acceptance or production activation. The prior portability/smoke evidence below retains its original scope.
+
+Phase L3.1B adds [Linux acceptance infrastructure](beyuno-linux-acceptance.md): an explicit eight-group manifest, private lifecycle journal, scoped capabilities and conservative cleanup/recovery primitives tested with fakes. All live groups remain disabled pending reviewed drivers, independent observers and exact cleanup adapters. Existing disclosure teardown's fixture-email restriction is a concrete blocker; no SQL/protection bypass is introduced. This phase grants no account creation or live-test approval.
+
+Phase L3.1C adds the [genuine Auth driver and readiness report](beyuno-linux-auth-readiness.md), fixed read-only baseline query/transport, durable per-request journaling and exact Auth-only cleanup with retained audit evidence. The actual application UI is exercised with pinned Chromium and fully mocked Supabase/mail traffic. No genuine Auth/SQL/Docker operation is performed. Live Auth remains **NO-GO** until post-enrollment ownership observation, complete physical/mail inventories, producer quiescence and static run/cleanup enrollment are implemented/reviewed. Auth avoids disclosure writes; the UUID/email constraint remains a blocker for later groups. The existing portability/synthetic-smoke GO and production beta NO-GO are unchanged. L3.1C's exact 20-path change inventory and final verification are in that report; L3.1A/B work is preserved.
+
 **Current acceptance: GO for the isolated Arch Linux portability and guarded synthetic-smoke milestone. Production beta activation remains NO-GO.** Owner-authorized startup, installation of the reviewed helper/runtime approval, live read-only inspection and one guarded synthetic smoke have completed. Final read-only review found an identity-matching `verified_clean` receipt and no operation/recovery locks. Broader Linux acceptance and Windows runtime revalidation remain pending. No smoke rerun, SQL, recovery, container changes or commit is authorized by this checkpoint preparation.
 
 Earlier blocker, NO-GO, not-installed and not-yet-run statements below describe their named implementation phases. They are retained as history, not current cleanup/startup instructions. The current evidence and its limitations are recorded immediately below; [helper instructions](beyuno-linux-metadata-helper.md) remain a reference for separately approved installation/rollback, not a request to reinstall the existing helper.
@@ -538,3 +548,25 @@ git diff --cached --name-only
 Review the staged diff and verify it still contains exactly this manifest and no private artifacts before any separately authorized commit. The source checkpoint is ready for owner review; production beta activation remains NO-GO. No implementation blocker was found within the accepted portability scope; broader Linux acceptance, Windows runtime verification and production readiness remain outside this checkpoint.
 
 Stop for owner review. No new startup, SQL, smoke, recovery or commit is authorized by this checkpoint preparation.
+
+## Local developer matching scenario (implementation only)
+
+The compact `npm run linux:dev -- <command>` workflow is documented in
+[beyuno-linux-developer-scenario.md](beyuno-linux-developer-scenario.md). It reuses
+the existing runtime inspection, fresh worker-fixture provenance, operational
+contract-test solver/publication and cohort clock. Four new fictional identities
+are distinct from the two manually registered Linux users. No new migration,
+beta initialization, production publication control or developer HTTP API is added.
+Fixture creation, rounds and cleanup have **not** been executed. Photo artifacts,
+moderation evidence and unresolved SQL dispatch block cleanup; second-chance
+rematching and exact cutoff races remain follow-up work. The historical Linux
+smoke evidence does not establish that this new workflow passes live acceptance.
+
+### Web Push / PWA foundation (pending migration 55, offline only)
+
+The optional notification/PWA implementation and exact file inventory are documented in
+[Web Push and PWA foundations](beyuno-web-push-pwa.md). Migration 55 remains unapplied;
+configuration defaults disabled. The existing 51–54 source pins, local scenario,
+private receipts and production publication protections are preserved. Dev Mode adds
+only an explicit exact-hash 55 ledger state. No live service validation or push delivery
+was performed; disposable SQL and separate owner installation approval remain gates.

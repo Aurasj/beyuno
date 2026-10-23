@@ -99,3 +99,14 @@ Desktop.ini
 **/recovery.lock
 **/beyuno-linux-volume-metadata
 **/metadata-fake
+# Defensive exclusion if Linux acceptance evidence is copied outside the private state root
+**/linux-e2e-state.json
+**/linux-e2e-state.json.*.tmp
+# Local developer scenario credentials, records and isolated Firefox profiles
+**/dev-scenario.json
+**/dev-scenario-*/
+
+# Web Push private VAPID material belongs outside Git (worker enforces this).
+vapid.json
+web-push-vapid.json
+*.vapid.json

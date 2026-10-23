@@ -1,6 +1,8 @@
+import { notificationService } from '../notifications/notification-service'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { ChatError, isUuid, readConversation, readPage, readReceipt, readRevealProgress, readPeerDisclosure } from './chat-contract'
 import type { ChatTransport } from './chat-contract'
+import { watchChat } from './chat-realtime'
 import { createPeerPhotoTransport } from './peer-photo-service'
 import { createRelationshipService } from './relationship-service'
 
@@ -28,6 +30,9 @@ export function createChatTransport(client: SupabaseClient, userId: string, conv
   return data
  }
  return {
+  view: (tab,active) => notificationService(client,userId).view(cid,tab,active),
+  watch: changed => watchChat(client, userId, cid, changed),
+  async newer(cursor, limit, signal) { return readPage(await rpc('list_messages', { p_conversation: cid, p_cursor: cursor, p_limit: limit, p_direction: 'newer' }, signal), limit, 'newer') },
   photos: createPeerPhotoTransport(client, userId, cid),
   relationship: createRelationshipService(client, userId).conversation(cid),
   async summary(signal) { return readConversation(await rpc('get_conversation_summary', { p_conversation: cid }, signal), cid) },

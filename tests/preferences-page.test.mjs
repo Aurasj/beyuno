@@ -145,7 +145,7 @@ test('logout hides preferences and late responses do not restore private content
 })
 test('Settings links to the single preferences form', async () => {
   for (const [name, mocks, check] of [
-    ['SettingsPage', { 'react-router-dom': { Link: 'a' }, '../daily/SecondChanceSetting': { SecondChanceSetting:'second-chance-setting' } }, tree => assert.ok(find(tree, node => node.props?.to === '/app/preferences'))],
+    ['SettingsPage', { 'react-router-dom': { Link: 'a' }, '../daily/SecondChanceSetting': { SecondChanceSetting:'second-chance-setting' }, '../privacy/PrivacyControls': { PrivacyControls:'privacy-controls' }, '../notifications/NotificationControls': { NotificationControls:'notification-controls' }, '../auth/useAuth': { useAuth:()=>({user:{id:'synthetic-self'}}) } }, tree => assert.ok(find(tree, node => node.props?.to === '/app/preferences'))],
   ]) {
     const source = await readFile(new URL(`../src/pages/${name}.tsx`, import.meta.url), 'utf8')
     const exports = {}

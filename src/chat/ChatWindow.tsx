@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, ArrowUp, ChevronUp, Heart, LockKeyhole, RefreshCw, MessageCircle, MoreHorizontal } from 'lucide-react'
+import { startViewingLease } from '../notifications/view-lease'
+import { startChatUpdates } from './chat-realtime'
 import { createChatController } from './chat-controller'
 import { countdown, MESSAGE_LIMIT, messageValidation, shouldSendOnEnter, WINDOW_LIMIT } from './chat-contract'
 import type { ChatStatus, ChatTransport } from './chat-contract'
@@ -28,11 +30,20 @@ export function ChatWindow({ transport, demo = false }: { transport: ChatTranspo
  const nearBottom = useRef(true), first = useRef(true), checkedDeadline = useRef<string | null>(null)
  useEffect(() => { controller.connect(); first.current = true; checkedDeadline.current = null; void controller.refresh(); return () => controller.dispose() }, [controller])
  useEffect(() => {
-  if (state.status !== 'active') return
+  if (!transport?.view || demo) return
+  let successfulAt=0, revision=controller.getSynchronization()
+  const changed=()=>{const next=controller.getSynchronization();if(next!==revision){revision=next;successfulAt=Date.now()}}
+  const unsubscribe=controller.subscribe(changed)
+  const stop=startViewingLease(transport.view,()=>controller.getSnapshot().status==='active' && successfulAt>0 && Date.now()-successfulAt<45000)
+  return()=>{unsubscribe();stop()}
+ },[controller,transport,demo])
+ useEffect(() => {
+  if (transport?.watch) return startChatUpdates(controller, transport.watch)
+  // Mock/demo transports retain their explicit focus refresh behavior.
   const focus = () => { if (document.visibilityState === 'visible') void controller.refresh() }
   window.addEventListener('focus', focus); document.addEventListener('visibilitychange', focus)
   return () => { window.removeEventListener('focus', focus); document.removeEventListener('visibilitychange', focus) }
- }, [controller, state.status])
+ }, [controller, transport])
  useEffect(() => {
   if (state.status !== 'active' || !state.conversation?.expires_at) return
   const timer = window.setInterval(() => { if (document.visibilityState === 'visible') setNow(Date.now()) }, 1000)
@@ -57,6 +68,7 @@ export function ChatWindow({ transport, demo = false }: { transport: ChatTranspo
  const active = state.status === 'active', permanent = state.conversation?.kind === 'connection'
  const inactive = state.status === 'active' ? states.none : states[state.status]
  const disabled = !active || !!state.busy || state.deadlinePending || state.retryBlocked
+ const draftDisabled = !active || (!!state.busy && state.busy !== 'sync') || state.deadlinePending || state.retryBlocked || !!state.retry
  const chars = Array.from(state.draft).length
  const expiry = state.conversation?.expires_at
  const deadlineLabel = expiry ? new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Bucharest' }).format(new Date(expiry)) : null
@@ -70,7 +82,7 @@ export function ChatWindow({ transport, demo = false }: { transport: ChatTranspo
      <div className="chat-heading"><h1>{permanent ? 'Your connection' : "Today’s connection"}</h1><p><span className={active ? 'chat-active-dot' : 'chat-neutral-dot'} aria-hidden="true" />{active ? permanent ? 'Permanent connection' : 'Conversation open' : state.status === 'loading' ? 'Checking availability' : 'No active conversation'}</p></div>
      <button className="chat-icon-button" type="button" aria-label="Conversation information" aria-expanded={details} onClick={() => setDetails(value => !value)}><MoreHorizontal size={22} aria-hidden="true" /></button>
     </header>
-    {details && <div className="chat-information"><LockKeyhole size={16} aria-hidden="true" /><p>Profile details require disclosure enrollment and conversation milestones. Photos need separate approval from both of you. Messages refresh when you return to this page or choose Refresh.</p></div>}
+    {details && <div className="chat-information"><LockKeyhole size={16} aria-hidden="true" /><p>Profile details require disclosure enrollment and conversation milestones. Photos need separate approval from both of you. {transport?.watch ? 'Messages update automatically while this conversation is open. Reconnecting or returning to the page checks for missed messages. You can also choose Refresh.' : 'Messages refresh when you return to this page or choose Refresh.'}</p></div>}
     <div className="chat-timebar"><span>{active ? countdown(expiry ?? null, now) : 'One conversation at a time'}</span>{deadlineLabel && <span>Ends {deadlineLabel} · Bucharest time</span>}</div>
     <div className="chat-revelations" tabIndex={0} aria-label="Conversation details and choices">
     {active && !state.deadlinePending && <RevealProgressPanel status={state.progressStatus} progress={state.progress} onRetry={() => void controller.refreshProgress()} />}
@@ -91,7 +103,7 @@ export function ChatWindow({ transport, demo = false }: { transport: ChatTranspo
      {state.deadlinePending && <p className="chat-notice" role="status">The deadline shown on this device has passed. Refresh to check availability.</p>}
      <form onSubmit={event => { event.preventDefault(); void controller.send() }}>
       <label className="sr-only" htmlFor="chat-message">Your message</label>
-      <textarea id="chat-message" rows={2} maxLength={MESSAGE_LIMIT * 2} disabled={disabled || !!state.retry} value={state.draft} placeholder={active ? 'A little hello…' : 'Your conversation will appear here'} aria-describedby="chat-composer-hint" aria-invalid={chars > MESSAGE_LIMIT} onChange={event => controller.setDraft(event.target.value)} onKeyDown={event => { if (shouldSendOnEnter({ ...event, isComposing: event.nativeEvent.isComposing, keyCode: event.nativeEvent.keyCode })) { event.preventDefault(); void controller.send() } }} />
+      <textarea id="chat-message" rows={2} maxLength={MESSAGE_LIMIT * 2} disabled={draftDisabled} value={state.draft} placeholder={active ? 'A little hello…' : 'Your conversation will appear here'} aria-describedby="chat-composer-hint" aria-invalid={chars > MESSAGE_LIMIT} onChange={event => controller.setDraft(event.target.value)} onKeyDown={event => { if (shouldSendOnEnter({ ...event, isComposing: event.nativeEvent.isComposing, keyCode: event.nativeEvent.keyCode })) { event.preventDefault(); void controller.send() } }} />
       <button className="chat-send" type="submit" disabled={disabled || (!state.retry && !!messageValidation(state.draft))} aria-label={state.busy === 'send' ? 'Sending message' : state.retry ? 'Retry same message' : 'Send message'}>{state.busy === 'send' ? <span className="chat-send-dots" aria-hidden="true">···</span> : <ArrowUp size={22} aria-hidden="true" />}</button>
      </form>
      <div className="chat-composer-foot"><p id="chat-composer-hint">{state.retry ? 'Retry uses the same message. Delivery has not been confirmed.' : 'Enter to send · Shift + Enter for a new line'}{chars >= 3500 && <span className={chars > MESSAGE_LIMIT ? 'chat-limit-error' : ''}> · {chars.toLocaleString()} / 4,000</span>}</p>{active && <button className="chat-refresh" type="button" disabled={!!state.busy} onClick={() => void controller.refresh()}><RefreshCw size={13} aria-hidden="true" />Refresh</button>}</div>

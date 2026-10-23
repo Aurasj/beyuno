@@ -9,15 +9,17 @@ import {SafetyCenter} from '../safety/SafetyCenter'
 import {SafetyActions} from '../safety/SafetyActions'
 import {ModerationPanel} from '../safety/ModerationPanel'
 import {isUuid} from '../chat/chat-contract'
+import {safeReturnPath} from '../auth/return-path'
 import '../safety/safety.css'
 // Appeals remain reachable independently of onboarding/destination routing.
 // AuthProvider remains central; every RPC verifies identity and authorization.
 export function SafetyAccess(){
  const auth=useAuth(),location=useLocation()
+ const returnTo=safeReturnPath(location.pathname+location.search)??safeReturnPath(location.pathname)
  if(auth.isLoading)return <AuthLayout><p role="status">Checking your session…</p></AuthLayout>
- if(auth.error)return <AuthLayout><p role="alert">Couldn’t verify your session. Please sign in again.</p><Link to="/login">Login</Link></AuthLayout>
+ if(auth.error)return <AuthLayout><p role="alert">Couldn’t verify your session. Please sign in again.</p><Link to="/login" state={{returnTo}}>Login</Link></AuthLayout>
  if(auth.recovery!=='none')return <Navigate to="/reset-password" replace/>
- if(!auth.user)return <Navigate to="/login" state={{returnTo:location.pathname}} replace/>
+ if(!auth.user)return <Navigate to="/login" state={{returnTo}} replace/>
  return <AuthLayout><Outlet key={`${auth.user.id}:${auth.session?.expires_at}`}/><LogoutButton/></AuthLayout>
 }
 export function SafetyPage({moderation=false}: {moderation?:boolean}){

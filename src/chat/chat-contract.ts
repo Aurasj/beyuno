@@ -24,6 +24,9 @@ export interface PeerDisclosure {
 }
 export type DisclosureStatus = ProgressStatus | 'undisclosed'
 export interface ChatTransport {
+ view?: (tab: string, active: boolean) => Promise<void>
+ watch?: (changed: (reconnected?: boolean) => void) => () => void
+ newer?: (cursor: string, limit: number, signal: AbortSignal) => Promise<MessagePage>
  photos?: PeerPhotoTransport
  relationship?: RelationshipTransport
  summary: (signal: AbortSignal) => Promise<Conversation>
@@ -104,7 +107,7 @@ export function readReceipt(value: unknown): Receipt {
  if (!isUuid(row.id) || !isInstant(row.created_at) || row.sender !== 'self') throw new ChatError('network')
  return { id: row.id, created_at: row.created_at, sender: 'self' }
 }
-export function readPage(value: unknown, limit: number): MessagePage {
+export function readPage(value: unknown, limit: number, direction: 'older' | 'newer' = 'older'): MessagePage {
  const row = object(value)
  if (!Array.isArray(row.messages) || row.messages.length > limit || !(row.next_cursor === null || isUuid(row.next_cursor))) throw new ChatError('network')
  const messages = row.messages.map(item => {
@@ -112,7 +115,7 @@ export function readPage(value: unknown, limit: number): MessagePage {
   if (!isUuid(m.id) || !isInstant(m.created_at) || typeof m.body !== 'string' || !['self','other'].includes(String(m.sender))) throw new ChatError('network')
   return { id: m.id, body: m.body, created_at: m.created_at, sender: m.sender as Message['sender'] }
  })
- if (new Set(messages.map(m => m.id)).size !== messages.length || (row.next_cursor !== null && row.next_cursor !== messages[0]?.id)) throw new ChatError('network')
+ if (new Set(messages.map(m => m.id)).size !== messages.length || (row.next_cursor !== null && row.next_cursor !== (direction === 'older' ? messages[0]?.id : messages.at(-1)?.id))) throw new ChatError('network')
  return { messages, next_cursor: row.next_cursor as string | null }
 }
 export function messageValidation(body: string): string | null {

@@ -9,12 +9,15 @@ import { VerifyEmailPage } from '../pages/VerifyEmailPage'
 import { AuthCallbackPage } from '../pages/AuthCallbackPage'
 import { LegalPlaceholderPage } from '../pages/LegalPlaceholderPage'
 import { OnboardingPage } from '../pages/OnboardingPage'
+import { NotificationRedirectPage } from '../pages/NotificationRedirectPage'
 import { TodayPage } from '../pages/TodayPage'
 import { ChatPage } from '../pages/ChatPage'
 import { MatchRedirectPage } from '../pages/MatchRedirectPage'
 import { ConnectionsPage } from '../pages/ConnectionsPage'
 import { ProfilePage } from '../pages/ProfilePage'
 import { SettingsPage } from '../pages/SettingsPage'
+import { AccountDeletionPage } from '../pages/AccountDeletionPage'
+import { AccountPrivacyPage } from '../pages/AccountPrivacyPage'
 import { DisclosureEnrollmentPage } from '../pages/DisclosureEnrollmentPage'
 import { PreferencesPage } from '../pages/PreferencesPage'
 import { ProtectedRoute } from '../auth/ProtectedRoute'
@@ -23,6 +26,8 @@ import { RouteErrorPage } from '../pages/RouteErrorPage'
 import { SafetyAccess, SafetyPage } from '../pages/SafetyPage'
 
 export const router = createBrowserRouter([
+  { path: '/account-deletion', element: <AccountDeletionPage /> },
+  { path: '/account-privacy', element: <AccountPrivacyPage /> },
   ...(import.meta.env.DEV?[{path:'/__dev/safety',lazy:()=>import('../safety/demo/SafetyDemoPage')}]:[]),
   {element:<SafetyAccess/>,children:[{path:'/app/safety',element:<SafetyPage/>},{path:'/app/moderation',element:<SafetyPage moderation/>}]},
   ...(import.meta.env.DEV ? [{path:'/__dev/today',lazy:()=>import('../daily/demo/TodayDemoPage')}] : []),
@@ -65,6 +70,7 @@ export const router = createBrowserRouter([
     element: <ProtectedRoute destination="/app/today" />,
     children: [
       { path: '/app/today', element: <TodayPage /> },
+      { path: '/app/notification/:deliveryId', element: <NotificationRedirectPage /> },
       { path: '/app/connections', element: <ConnectionsPage /> },
       { path: '/app/profile', element: <ProfilePage /> },
       { path: '/app/settings', element: <SettingsPage /> },

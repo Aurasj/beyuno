@@ -21,7 +21,17 @@
     "linux:fresh:inspect": "node scripts/linux-fresh.mjs --fresh-synthetic-linux inspect",
     "linux:fresh:preflight": "node scripts/linux-fresh/startup.mjs preflight",
     "linux:fresh:start": "node scripts/linux-fresh/startup.mjs start",
-    "linux:fresh:verify-clean": "node scripts/linux-fresh.mjs --fresh-synthetic-linux verify-clean"
+    "linux:fresh:verify-clean": "node scripts/linux-fresh.mjs --fresh-synthetic-linux verify-clean",
+    "linux:dev": "node scripts/linux-dev.mjs",
+    "linux:dev:test": "node --test tests/linux-dev.test.mjs",
+    "linux:e2e:plan": "node scripts/linux-acceptance.mjs --fresh-synthetic-linux-e2e plan",
+    "linux:e2e:status": "node scripts/linux-acceptance.mjs --fresh-synthetic-linux-e2e status",
+    "linux:e2e:observe": "node scripts/linux-acceptance.mjs --fresh-synthetic-linux-e2e observe",
+    "linux:e2e:inspect-runtime": "node scripts/linux-acceptance.mjs --fresh-synthetic-linux-e2e inspect-runtime",
+    "linux:e2e:run": "node scripts/linux-acceptance.mjs --fresh-synthetic-linux-e2e run",
+    "linux:e2e:cleanup": "node scripts/linux-acceptance.mjs --fresh-synthetic-linux-e2e cleanup",
+    "push:linux-worker": "node scripts/push-notifications.mjs --linux-worker",
+    "push:test": "node --test tests/push-notifications.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.117.3",
@@ -32,6 +42,7 @@
     "react-router-dom": "^7.18.4",
     "sharp": "0.35.5",
     "tailwindcss": "^4.3.3",
+    "web-push": "3.6.7",
     "zod": "^4.6.5"
   },
   "devDependencies": {

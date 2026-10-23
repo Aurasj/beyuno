@@ -56,6 +56,7 @@ export function DisclosureEnrollmentPanel({ service }: { service: DisclosureEnro
     </fieldset></form>
    </>}
   </>}
+  {bundle&&!bundle.enrollment.active&&<p className="auth-hint">You can explore Beyuno without enrolling in automatic profile disclosure. You’ll need to complete enrollment before you can take part in daily matching.</p>}
   <Link className="auth-back" to="/app/today">{bundle&&!bundle.enrollment.active?'Skip for now — continue without disclosure':'Back to Today'}</Link>
  </section>
 }

@@ -5,6 +5,9 @@ import {pathToFileURL} from 'node:url'
 import {photoPreservation} from './private-photo/fixtures.mjs'
 import {assertSixProtectedAccounts} from './matching-worker-local-db.mjs'
 export const pureTests=[
+ 'account-privacy',
+ 'linux-dev',
+ 'linux-application-compatibility','linux-acceptance-infrastructure','linux-auth-infrastructure','linux-auth-live-gates','linux-auth-diagnostics',
  'linux-smoke-compatibility','linux-startup','linux-portability','chat-local','safety','safety-hooks','safety-routing','matching-shadow','matching-shadow-precomputation','matching-precomputation-research','matching-daily-expiration','matching-synthetic-publication',
  'acceptance-diagnostics','account-profile','auth-callback','auth-session','chat-disclosure','chat-progress','chat','daily-matching',
  'disclosure-enrollment','interests','login-logout','matching','matching-scenarios','matching-recent','matching-scalable','matching-blossom','matching-audit',
@@ -18,7 +21,7 @@ export const databaseTests=[
  'matching-beta-db','matching-beta-account-db','matching-automation-db','matching-recovery-db','matching-canonical-db','matching-controls-db','matching-scoped-snapshot-db','matching-operational-db','matching-operational-boundaries-db',
 ].map(name=>`tests/${name}.test.mjs`)
 export const mediaTests=['private-photo-storage','private-photo-gallery','connections-local','bilateral-photo-local','private-photo-gallery-order'].map(name=>`tests/${name}.test.mjs`)
-export const browserTests=['daily-browser','chat-disclosure-browser','chat-progress-browser','disclosure-enrollment-browser','interests-browser','safety-browser'].map(name=>`tests/${name}.test.mjs`)
+export const browserTests=['daily-browser','chat-disclosure-browser','chat-progress-browser','disclosure-enrollment-browser','interests-browser','safety-browser','linux-auth-browser'].map(name=>`tests/${name}.test.mjs`)
 export async function runBetaChecks(group){
  const groups={pure:pureTests,database:databaseTests,media:mediaTests,browser:browserTests}
  if(!groups[group])throw Error('explicit_check_group_required')
@@ -29,7 +32,7 @@ export async function runBetaChecks(group){
   // Development previews need an SDK-shaped configuration even with no .env.
   // These are deliberately invalid credentials. Browser routes deny API traffic.
   VITE_SUPABASE_URL:'http://127.0.0.1:56321',VITE_SUPABASE_PUBLISHABLE_KEY:'sb_publishable_beyuno_offline_preview',
-  RUN_DAILY_BROWSER:'1',RUN_CHAT_DISCLOSURE_BROWSER:'1',RUN_CHAT_PROGRESS_BROWSER:'1',RUN_DISCLOSURE_ONBOARDING_BROWSER:'1',RUN_INTERESTS_BROWSER:'1',RUN_SAFETY_BROWSER:'1',
+  RUN_DAILY_BROWSER:'1',RUN_CHAT_DISCLOSURE_BROWSER:'1',RUN_CHAT_PROGRESS_BROWSER:'1',RUN_DISCLOSURE_ONBOARDING_BROWSER:'1',RUN_INTERESTS_BROWSER:'1',RUN_SAFETY_BROWSER:'1',RUN_LINUX_AUTH_BROWSER:'1',
  }:{
   RUN_LOCAL_MATCHING_DB_TESTS:'1',PHOTO_STORAGE_TEST:'1',PHOTO_GALLERY_TEST:'1',CONNECTION_LOCAL_TEST:'1',PHOTO_REVEAL_TEST:'1',PHOTO_BROWSER_TEST:group==='media'?'1':'0',
  }

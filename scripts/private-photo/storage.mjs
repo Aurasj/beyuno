@@ -1,8 +1,9 @@
 import {BUCKET} from './database.mjs'
 import {MAX_BYTES} from './limits.mjs'
-const BASE='http://127.0.0.1:55321/storage/v1'
+import {legacyPhotoTarget,validatePhotoTarget} from './targets.mjs'
 const validKey=key=>typeof key==='string'&&/^[a-f0-9-]{36}\.jpg$/.test(key)
-export function createPrivateStorage(key,request=fetch){
+export function createPrivateStorage(key,request=fetch,target=legacyPhotoTarget){
+  const BASE=validatePhotoTarget(target).api+'/storage/v1'
   const headers={apikey:key,Authorization:`Bearer ${key}`}
   async function call(path,options={}){
     const r=await request(BASE+path,{...options,headers:{...headers,...options.headers},redirect:'error',signal:AbortSignal.timeout(5000)})

@@ -1,5 +1,9 @@
 # Phase 3.0.2 — Secure chat UI and local browser integration
 
+> The sections below record the original implementation. The separately approved
+> **pending Realtime addition** is documented at the end; it has not been installed
+> or verified against live services by this source implementation.
+
 ## Implemented scope
 
 The existing React app now has a responsive, anonymous-first chat interface. **Production matching publication remains disabled.** Ordinary accounts receive no invented matches, conversations or messages. The local browser demonstration uses explicitly activated **in-memory mocked transport**, not authenticated synthetic Supabase sessions. Its success is UI evidence, not a proof of live HTTP/JWT messaging or productive matching.
@@ -119,3 +123,156 @@ The in-app browser runtime failed setup with a compatibility error. Browser veri
 6. In the same walkthrough, open `/app/chat`. Logged-out visitors go through existing Login; your ordinary signed-in account with completed onboarding sees the no-conversation state. Incomplete onboarding goes through the existing guard. No real account is assigned a demo or fake match. Removing `?demo=1` shows the local preview-off state; a production build has no demo route.
 
 This is one UI acceptance walkthrough, not a separate database or live-message acceptance test. Stop after Phase 3.0.2 and wait for the owner's result.
+
+
+## Pending secure Realtime chat addition (2026-10-22)
+
+Source implementation only. No Docker/SQL/Auth/Storage operation, live fixture,
+account, conversation, receipt, migration application, commit or deployment was
+performed. Historical migrations 1–51, approved privacy 52 and notice 53 retain
+their exact hashes. Production matching publication remains sealed.
+
+Changed files for this addition:
+
+- `src/chat/chat-realtime.ts` (new subscription/scheduler adapter)
+- `src/chat/chat-contract.ts`, `chat-transport.ts`, `chat-controller.ts`, `ChatWindow.tsx`
+- `supabase/pending-migrations/20261022030000_chat_realtime_notifications.sql` (new)
+- `scripts/linux-dev/schema.mjs`
+- `tests/chat-realtime.test.mjs` (new), `tests/privacy-schema.test.mjs`
+- This document.
+
+### Notification and authorization contract
+
+The existing shared Supabase client and repository SDK 2.117.3 are reused. The
+reviewed CLI 2.121.0 embeds Realtime v2.143.4 (including the digest-pinned CLI
+wrapper variant). Source compatibility includes private subscriptions and
+`realtime.send(jsonb,text,text,boolean)`; actual running image, tenant migration,
+partition, permissions and policy configuration still require owner verification.
+No dependency installation or service change is needed by the frontend code.
+
+The pending migration is SHA-256
+`4a3de5c08dfe0ddcb5ff7130d7f7ba0b0609965518a24d1ab2b9f80063eaa3ce`.
+The original candidate was corrected for native Realtime join probes; see
+[the migration 54 installation review](beyuno-realtime-migration-review.md).
+Its disposable SQL and live metadata verification remain owner-executed gates.
+It requires notice v2/privacy 52 and native Realtime prerequisites, then creates
+five private helpers, narrow policies and two AFTER triggers. There is no
+backfill, new application table, message SELECT grant, lifecycle replacement,
+client SQL execution or publication change. It does not activate matching.
+Dev Mode recognizes only the exact pinned historical ledger or its reviewed
+52/53 prefixes plus this exact next candidate. That is not installation evidence;
+unknown/missing/reordered entries and wrong hashes still fail. A future installer
+must record the exact candidate as one statements-array element, atomically.
+
+Private topics are `beyuno:chat:<conversation>:<recipient>:<Auth session>`.
+The SDK verifies the user; decoded JWT fields only select a topic and are never
+used as proof of access. Realtime verifies the JWT, and the receive policy matches
+both its authenticated user and session claims to the topic. The private helper
+checks the live Auth session and deadline, account deletion/ban/confirmation,
+conversation membership/state, pair safety, server/synthetic expiry, Connection
+state and the same operational/synthetic release provenance. It does not call
+locking/admitting RPCs from RLS. Unknown authority fails closed.
+
+A permissive receive policy is paired with restrictive namespace fences, so an
+unrelated permissive policy cannot open this private namespace. Publishing,
+Presence, UPDATE and DELETE are denied to browser roles in it. Native public and
+private channels are distinct: public shadow topics must never receive a private
+send. Verify the pinned server's isolation/private-only configuration before
+rollout; no project-wide setting was changed here. No Presence is requested.
+
+On message INSERT (and relationship state/kind changes), the trusted trigger
+rechecks **each** recipient/session immediately before dispatch, under the
+existing lifecycle gate. It sends only `{}` / `changed` / `private=true`.
+Native Realtime may add a random notification ID; no body, peer identity, count,
+photo, disclosure or decision is supplied. Browser code ignores the payload.
+Native Realtime stores operational topic metadata under its existing retention;
+no private content or new durable notification queue is added. Topics/JWTs are
+not logged by the frontend.
+
+Cached channel permissions are insufficient for revocation. Dispatch therefore
+checks eligibility again even for an already-connected client. Closed/blocked/
+suspended/deleting users receive **no further admitted message notifications**.
+No post-revocation control hint bypasses eligibility: the next authorized read
+clears the UI, normally within the idle fallback or immediately on foreground/
+manual action. Expiry needs no background finalizer to stop hints. Previously
+admitted/in-flight notifications and already-read content cannot be recalled.
+Application safety mutations serialize with sends on the existing gate; native
+Auth-session changes are checked at dispatch admission and not cached at join.
+
+Notification transport failures remain best effort with a fixed warning, not a
+reason to alter message persistence or replace its stable send nonce. Ordinary
+notification exceptions are caught; fatal/cancellation/database failures retain
+the existing transaction semantics. The fallback is independent of Broadcast
+availability. No Broadcast replay/ack is treated as message delivery evidence.
+
+### Controller recovery and bounded fallback
+
+There is one controller/message store. Join/rejoin and incoming hints queue a
+serialized authorized summary plus newer-cursor catch-up behind sends/history.
+Actual message data still uses existing RPCs, with Auth verification before and
+after. Opaque cursors and server order replace any timestamp inference. Catch-up
+fetches at most 300 new rows per operation, yields and continues if necessary,
+and retains at most 300 contiguous rows with an older cursor. Explicit Refresh
+at the history cap returns to the latest page. No speculative message is rendered.
+
+After 30 seconds without a successful authorized synchronization, the scheduler
+attempts reconciliation only while the chat is visible, online and mounted with
+a ready authenticated transport. Failures back off 30/60/120 seconds; repeated
+hints cannot defeat that backoff. Foreground/network recovery and successful
+resubscription trigger immediate catch-up. Successful sends/refreshes/catch-up
+reset the idle deadline; receipt of a hint alone does not. Each tab is independent;
+there is no leader election, cross-tab message store or hidden-tab polling.
+
+Logout, token/account/conversation changes and unmount use the existing transport
+lifetime and abort/epoch guards, remove the channel and timers and discard late
+responses. Authorization denial clears content and stops synchronization. A
+lost final hint normally takes up to 30 seconds plus request time to repair;
+browser suspension, offline state and failure backoff can extend that. Persisted
+messages remain retrievable subject to authorization and retention, not WebSocket
+exactly-once delivery. No visual/gesture/typing/receipt/push feature was added.
+
+### Evidence and remaining installation gate
+
+Focused offline inventory: chat/controller/transport, progress, disclosure,
+relationships, scheduler/session fakes, SQL source security contracts and strict
+ledger/runtime fakes. These do not establish PostgreSQL compilation, real RLS
+channel authorization or concurrent send/revocation behavior. Native Realtime
+and schema compatibility must be verified in a fresh disposable environment
+before separately approving installation. Do not use historical Windows
+acceptance runners or the six existing accounts as disposable fixtures.
+
+Required SQL/live proof before rollout: outsider/foreign-session rejection;
+private/public topic separation; browser publish/Presence rejection even with
+another permissive policy; committed-only empty notifications; active and
+revoked sessions; Block/End/expiry/suspension/deletion races; unchanged message
+RPC grants, owners/search paths, ledger/seals and unrelated records. Inspect
+native `realtime.messages` RLS instead of attempting to ALTER its owner/RLS.
+Do not rewrite runtime approvals, receipts or code digests to force acceptance.
+
+After separate migration and manual-test approval, use two isolated Firefox
+profiles for an authorized test conversation:
+
+1. Open the same conversation and exchange messages while both remain focused;
+   verify automatic appearance, order and refresh persistence.
+2. Load earlier history while messages arrive; check no duplicated/gapped rows.
+3. Put one browser offline, send from the other, then reconnect; verify catch-up.
+4. Leave/return to the tab and test logout/account switch for stale content.
+5. Use a separately approved disposable conversation for Block/End tests; deny
+   future sends/reads and clear the open UI on reconciliation. Do not close a
+   valuable scenario merely to test revocation. Suspension/deletion tests require
+   their own disposable scope and approval.
+
+The offline lost-final-hint test exercises the 30-second fallback without
+manipulating Docker or live data. No live verification has been executed here.
+
+Final offline verification for this addition: **150 tests passed, zero failures
+or skips**, using only `tests/chat-realtime.test.mjs`, `tests/chat.test.mjs`,
+`tests/chat-progress.test.mjs`, `tests/chat-disclosure.test.mjs`,
+`tests/relationship.test.mjs` and `tests/privacy-schema.test.mjs`. TypeScript/build,
+lint and syntax/diff checks passed. Lint retains the historical `privateClient`
+warning and Vite retains its existing chunk-size advisory. Draft typing remains
+available during background synchronization; message sends/history still serialize.
+Historical migration/config/legal-seed pins and approved 52/53 hashes matched.
+Source implementation is ready for review. **Installation remains NO-GO until
+separately approved disposable PostgreSQL/Realtime authorization validation and
+runtime prerequisite verification succeed.** No live test result is claimed.

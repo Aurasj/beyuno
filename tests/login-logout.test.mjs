@@ -25,7 +25,7 @@ function find(node, predicate) {
     if (result) return result
   }
 }
-function harness({ signupResult, signIn, signOut = async () => true, logout = false } = {}) {
+function harness({ signupResult, signIn, signOut = async () => true, logout = false, returnTo = '/app/today' } = {}) {
   const auth = { session: null, isLoading: false, error: null, signOut }
   const states = [], refs = [], calls = [], navigations = []
   let stateIndex = 0, refIndex = 0
@@ -39,7 +39,7 @@ function harness({ signupResult, signIn, signOut = async () => true, logout = fa
       useRef(initial) { const index = refIndex++; return refs[index] ??= { current: initial } },
       useEffect() {},
     },
-    'react-router-dom': { Link: 'a', useLocation: () => ({ state: { returnTo: '/app/today' } }), useNavigate: () => (...args) => navigations.push(args) },
+    'react-router-dom': { Link: 'a', useLocation: () => ({ state: { returnTo } }), useNavigate: () => (...args) => navigations.push(args) },
     '../auth/useAuth': { useAuth: () => auth },
     '../auth/login': helpers,
     '../components/AuthLayout': { AuthLayout: 'main' },
@@ -71,6 +71,17 @@ test('Login sends trimmed email and unchanged password, then delegates to shared
   assert.equal(page.render().type, 'resolution')
   assert.equal(page.states[1], '')
   assert.equal(page.navigations.length, 0)
+})
+test('successful Login forwards Safety context, Account Privacy and Disclosure to the shared guarded resolver',async()=>{
+  for(const returnTo of ['/app/safety?conversation=00000000-0000-4000-8000-000000000007','/account-privacy','/app/disclosure']){
+    const page=harness({returnTo})
+    assert.equal(find(page.render(),node=>node.type==='resolution'),undefined)
+    page.input('email','person@example.com');page.input('password','existing-password')
+    await page.submit()
+    assert.equal(page.render().type,'resolution')
+    assert.equal(page.render().props.returnTo,returnTo)
+    assert.equal(page.calls.length,1);assert.equal(page.navigations.length,0)
+  }
 })
 test('Logout has secondary styling, a decorative icon, and accessible button text', () => {
   const tree = harness({ logout: true }).render()

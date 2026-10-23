@@ -185,6 +185,90 @@ test('return paths are internal, allowlisted, and cannot bypass onboarding', () 
   assert.equal(returnPaths.safeReturnPath('/app/match/a-123'), '/app/match/a-123')
 })
 
+const safetyReturn='/app/safety?conversation=00000000-0000-4000-8000-000000000007'
+test('a completed account returns to its exact Safety conversation after Login resolution',async()=>{
+  const page=harness(async()=>({destination:'/app/today'}),{returnTo:safetyReturn})
+  page.auth.isLoading=false
+  assert.equal(page.render().type,'main');assert.equal(page.calls.resolve,0)
+  Object.assign(page.auth,{session})
+  assert.equal(page.render().type,'main');await tick()
+  assert.equal(page.render().props.to,safetyReturn)
+  assert.equal(page.render().props.replace,true)
+  assert.equal(returnPaths.destinationWithReturnPath('/onboarding',safetyReturn),'/onboarding')
+})
+for(const destination of ['/onboarding','/app/today'])test(`Disclosure login return preserves the verified ${destination} gate`,async()=>{
+  const returnTo='/app/disclosure'
+  const guard=harness(async()=>({destination}),{requiredDestination:'/app/today',returnTo,children:'PROTECTED_DISCLOSURE'})
+  guard.auth.isLoading=false
+  const login=guard.render()
+  assert.equal(login.type,'navigate');assert.equal(login.props.to,'/login')
+  assert.equal(login.props.state.returnTo,returnTo);assert.equal(guard.calls.resolve,0)
+  const page=harness(async()=>({destination}),{returnTo:login.props.state.returnTo})
+  Object.assign(page.auth,{session,isLoading:false})
+  assert.equal(page.render().type,'main');await tick()
+  assert.equal(page.render().props.to,destination==='/app/today'?returnTo:'/onboarding')
+  assert.equal(page.render().props.replace,true)
+})
+for(const destination of ['/onboarding','/app/today'])test(`verified ${destination} account returns to Account Privacy after Login`,async()=>{
+  const page=harness(async()=>({destination}),{returnTo:'/account-privacy'})
+  Object.assign(page.auth,{session,isLoading:false})
+  assert.equal(page.render().type,'main');await tick()
+  assert.equal(page.render().props.to,'/account-privacy')
+  assert.equal(page.render().props.replace,true)
+})
+test('the privacy exception never skips session, profile-resolution errors or recovery checks',async()=>{
+  const page=harness(async()=>({error:'Session or profile unavailable.'}),{returnTo:'/account-privacy'})
+  page.auth.isLoading=false
+  assert.equal(page.render().type,'main');assert.equal(page.calls.resolve,0)
+  Object.assign(page.auth,{session})
+  page.render();await tick();assert.equal(page.render().type,'main')
+  page.auth.error='Session unavailable.'
+  assert.equal(page.render().type,'main')
+  for(const recovery of ['active','blocked']){
+    page.auth.error=null;page.auth.recovery=recovery
+    assert.equal(page.render().props.to,'/reset-password')
+  }
+})
+test('a lost session cannot restore a stale Account Privacy return after resolution',async()=>{
+  let finish
+  const page=harness(()=>new Promise(resolve=>{finish=resolve}),{returnTo:'/account-privacy'})
+  Object.assign(page.auth,{session,isLoading:false});page.render()
+  page.auth.session=null;page.render()
+  finish({destination:'/onboarding'});await tick()
+  assert.equal(page.render().type,'main')
+})
+test('all existing destinations retain onboarding gating; only exact Account Privacy is exempt',()=>{
+  for(const path of ['/app/today','/app/chat','/app/connections','/app/profile','/app/settings','/app/preferences','/app/disclosure',
+    '/app/safety','/app/moderation','/app/chat/00000000-0000-4000-8000-000000000007','/app/match/a-123']){
+    assert.equal(returnPaths.safeReturnPath(path),path)
+    assert.equal(returnPaths.destinationWithReturnPath('/app/today',path),path)
+    assert.equal(returnPaths.destinationWithReturnPath('/onboarding',path),'/onboarding')
+  }
+  assert.equal(returnPaths.safeReturnPath('/onboarding'),'/onboarding')
+  assert.equal(returnPaths.safeReturnPath(safetyReturn),safetyReturn)
+  assert.equal(returnPaths.safeReturnPath(safetyReturn.toUpperCase().replace('/APP/SAFETY?CONVERSATION=','/app/safety?conversation=')),
+    safetyReturn.toUpperCase().replace('/APP/SAFETY?CONVERSATION=','/app/safety?conversation='))
+})
+test('malformed Safety context, unsupported queries and redirect tricks never become return destinations',async()=>{
+  const invalid=[undefined,null,{},'', '/missing','https://outside.invalid/account-privacy','//outside.invalid/app/safety',
+    '/\\outside.invalid','/%2f%2foutside.invalid','%2Faccount-privacy','/account-privacy/','/account-privacy?next=/app/today',
+    '/account-privacy#section','/app/disclosure/','/app/disclosure?next=/app/today','/app/disclosure#section',
+    '/%61pp/disclosure','/app/%64isclosure','/app/disclosure%3Fnext%3Dhttps%3A%2F%2Foutside.invalid',
+    '//outside.invalid/app/disclosure','https://outside.invalid/app/disclosure',
+    '/app/safety?conversation=', '/app/safety?conversation=not-a-uuid',
+    safetyReturn+'&next=https://outside.invalid',safetyReturn+'&conversation=00000000-0000-4000-8000-000000000007',
+    safetyReturn+'&',safetyReturn+'#section',safetyReturn+'\n',safetyReturn+'\r',safetyReturn+'\u0000',
+    safetyReturn.replace('conversation=','CONVERSATION='),safetyReturn.replace('abcdef12','%61bcdef12'),
+    '/app/safety?next=%2F%2Foutside.invalid','/app/safety/../account-privacy','/app/today\n']
+  for(const value of invalid){
+    assert.equal(returnPaths.safeReturnPath(value),null)
+    for(const destination of ['/onboarding','/app/today'])assert.equal(returnPaths.destinationWithReturnPath(destination,value),destination)
+  }
+  const page=harness(async()=>({destination:'/app/today'}),{returnTo:invalid[4]})
+  Object.assign(page.auth,{session,isLoading:false});page.render();await tick()
+  assert.equal(page.render().props.to,'/app/today')
+})
+
 test('recovery callback goes to reset instead of resolving an onboarding destination', () => {
   const page = harness()
   Object.assign(page.auth, { session, isLoading: false, recovery: 'active' })

@@ -2,21 +2,25 @@ import http from 'node:http'
 import {pathToFileURL} from 'node:url'
 import {loadEnv} from 'vite'
 import {processPhoto} from './processor.mjs'
-import {MAX_BYTES,PHOTO_HOST,PHOTO_PORT,PHOTO_PATH,LOCAL_AUTH,ORIGINS} from './limits.mjs'
+import {MAX_BYTES,PHOTO_HOST,PHOTO_PORT,PHOTO_PATH,ORIGINS} from './limits.mjs'
 import {digest} from './management.mjs'
+import {legacyPhotoTarget,linuxPhotoTarget,validatePhotoTarget,parsePhotoCommand,rejectPhotoOverrides} from './targets.mjs'
 
-export function localConfig(env) {
+export function localConfig(env,target=legacyPhotoTarget) {
+  validatePhotoTarget(target)
+  rejectPhotoOverrides(env)
   const key=env.VITE_SUPABASE_PUBLISHABLE_KEY
-  if(env.VITE_SUPABASE_URL!=='http://127.0.0.1:55321'||typeof key!=='string')throw Error('local_configuration_required')
-  let allowed=key.startsWith('sb_publishable_')
+  if(env.VITE_SUPABASE_URL!==target.api||typeof key!=='string')throw Error('local_configuration_required')
+  let allowed=/^sb_publishable_[A-Za-z0-9_-]+$/.test(key)
   if(!allowed)try{allowed=JSON.parse(Buffer.from(key.split('.')[1],'base64url').toString()).role==='anon'}catch{/* fail closed */}
   if(!allowed)throw Error('publishable_key_required')
   return {key}
 }
-export function authVerifier(key,request=fetch) {
+export function authVerifier(key,request=fetch,target=legacyPhotoTarget) {
+  const authUrl=validatePhotoTarget(target).api+'/auth/v1/user'
   return async token=>{
     try {
-      const response=await request(LOCAL_AUTH,{headers:{apikey:key,Authorization:`Bearer ${token}`},redirect:'error',signal:AbortSignal.timeout(5000)})
+      const response=await request(authUrl,{headers:{apikey:key,Authorization:`Bearer ${token}`},redirect:'error',signal:AbortSignal.timeout(5000)})
       if(!response.ok)return null
       const user=await response.json()
       return typeof user.id==='string'&&/^[0-9a-f-]{36}$/i.test(user.id)&&user.role==='authenticated'&&user.is_anonymous===false&&user.email_confirmed_at ? user.id:null
@@ -146,13 +150,17 @@ export async function startPhotoService(options) {
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   try{
-    if(process.argv.slice(2).join(' ')!=='--local-photo-processing')throw Error('explicit_local_mode_required')
-    const {key}=localConfig(loadEnv('development',process.cwd(),'VITE_'))
-    const {photoDb,localStorageKey}=await import('./database.mjs')
+    const target=parsePhotoCommand(process.argv.slice(2))
+    rejectPhotoOverrides(process.env)
+    // Inspect dotenv as well as ambient variables; no hidden backend override is accepted.
+    const {key}=localConfig(loadEnv('development',process.cwd(),''),target)
+    const backend=target===linuxPhotoTarget
+      ?await (await import('./linux-runtime.mjs')).createLinuxPhotoBackend()
+      :await import('./database.mjs')
     const {createPrivateStorage}=await import('./storage.mjs')
     const {createPhotoManagement}=await import('./management.mjs')
-    const storage=createPrivateStorage(localStorageKey()),management=createPhotoManagement({db:photoDb,storage})
-    const server=await startPhotoService({verify:authVerifier(key),management,initialize:async()=>{await storage.check();await management.recover()}})
+    const storage=createPrivateStorage(backend.localStorageKey(),fetch,target),management=createPhotoManagement({db:backend.photoDb,storage})
+    const server=await startPhotoService({verify:authVerifier(key,fetch,target),management,initialize:async()=>{await storage.check();await management.recover()}})
     console.log('Local private photo service listening on 127.0.0.1:55330. Peer delivery requires current bilateral authorization.')
     for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>{server.closeAllConnections();server.close()})
   }catch{console.error('Local photo processor refused startup. Check configuration and approved port availability.');process.exitCode=1}

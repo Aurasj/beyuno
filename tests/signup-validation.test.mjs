@@ -31,9 +31,13 @@ test('handles leap birthdays conservatively on February 28 and March 1', () => {
   assert.ok(validateSignup(leapBirth, new Date(2026, 1, 28, 12)).birthDate)
   assert.deepEqual(validateSignup(leapBirth, new Date(2026, 2, 1, 12)), {})
 })
-test('only allows the exact local Supabase origin', () => {
+test('only allows the two exact local Supabase origins in development', () => {
   assert.equal(allowsDevelopmentSignup('http://127.0.0.1:55321'), true)
   assert.equal(allowsDevelopmentSignup('http://127.0.0.1:55321/'), true)
+  assert.equal(allowsDevelopmentSignup('http://127.0.0.1:56321'), true)
+  assert.equal(allowsDevelopmentSignup('http://127.0.0.1:56321/'), true)
+  for (const url of ['http://127.0.0.1:55321', 'http://127.0.0.1:56321']) assert.equal(allowsDevelopmentSignup(url, false), false)
+  for (const url of ['http://localhost:56321', 'http://127.0.0.1:56322', 'http://127.0.0.1:56321@remote.invalid', 'http://127.0.0.1:56321/?x=1', 'http://127.0.0.1:56321/#x', 'http://127.0.0.1:056321', 'http://127.0.0.1:56321/rest/v1', 'http://[::1]:56321', 'http://127.0.0.2:56321', 'http://127.0.0.1:56321 ']) assert.equal(allowsDevelopmentSignup(url), false)
   for (const url of ['http://127.0.0.1:54321', 'http://127.0.0.1:54321/', undefined, '', 'https://example.supabase.co', 'http://localhost:55321', 'https://127.0.0.1:55321', 'http://127.0.0.1:55322', 'http://127.0.0.1:55321/rest/v1/', 'http://127.0.0.1:55321@evil.example', 'http://127.0.0.1:55321.evil.example', 'http://127.0.0.1:55321/?redirect=remote']) assert.equal(allowsDevelopmentSignup(url), false, url)
 })
 test('explains age, Terms, rate-limit and unknown server failures safely', () => {

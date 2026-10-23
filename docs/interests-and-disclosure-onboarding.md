@@ -1,5 +1,69 @@
 # Phases 3.1.3C and 3.1.3D — Interests and informed disclosure
 
+> **Photo notice correction, 2026-10-22 (offline, not applied):** The frontend
+> now expects `profile-disclosure-notice-v2`. The pending forward-only migration
+> `supabase/pending-migrations/20261022020000_disclosure_photo_notice.sql` serves
+> that exact text. Historical v1 descriptions below remain implementation history.
+
+## Pending v2 photo wording correction
+
+The corrected photo paragraphs are:
+
+> Your profile photos are private by default. Reaching Level 4 does not share them
+> automatically. In an eligible conversation, sharing requires separate approval
+> from both of you to share your current photos with each other.
+>
+> You can withdraw your photo approval in that conversation. This stops future
+> authorized photo access, but cannot take back photos someone has already seen
+> or saved.
+
+Level 4 now says: “Photo-sharing eligibility only; photos stay private until you
+both approve.” Levels 1–3, their milestones, identity fields and the underlying
+`automatic-profile-disclosure-v1` authorization policy are unchanged.
+
+A version-only bump would silently disable existing informed v1 enrollments and
+their cutoff evidence. The correction therefore explicitly recognizes only v1
+and v2 for that unchanged policy in `profile_disclosure_active` and
+`disclosure_revision_at`. Revoked enrollment stays revoked; the latest event,
+strict cutoff comparison, fixture origin/round and all other checks are retained.
+No consent, event, receipt, notice session, timestamp or revision is rewritten.
+An existing v1 acceptance is **not** acceptance of v2. No fresh decision or forced
+withdrawal/re-enrollment is required from an already enrolled person.
+
+New enrollment, or voluntary re-enrollment after withdrawal, still uses the
+existing unchecked choice and affirmative submit with an exact current v2 notice,
+preview, self-owned unexpired unused token and expected revision. Old v1 tokens
+are rejected after upgrade, including a stale v1 enrollment retry; reload the
+notice rather than automatically retrying. Old receipt records remain intact.
+The status response's `notice_version` identifies the current served notice,
+as before; it does not relabel the version stored on a historical acceptance.
+Photo approval/revocation, gallery version fences, matching and publication
+controls are unchanged.
+
+The candidate replaces four existing functions atomically, preserves their ACLs,
+and rejects an unexpected starting notice version. It contains no account/consent
+DML, grant change or publication activation. All 51 historical migrations and
+privacy migration 52 remain untouched. It is outside the pinned startup inputs
+and **must not be applied automatically**.
+
+Rollout requires separate owner review and authorization. The frontend rejects an
+old or mismatched backend notice until the corrected backend is installed; do not
+disable that exact-content check as a deployment workaround. The subsequent
+installation-preparation change extends Dev Mode to exactly the approved 51, 52
+and 53 ledger states without changing scenario records. Isolated PostgreSQL
+upgrade execution remains owner-run and pending. See the migration-53 section in
+`beyuno-privacy-migration-review.md` for its dedicated disposable-validation flag,
+installation gates and uncertainty handling. Do not install before those gates pass.
+No existing runtime approvals, receipts or source digests were rewritten.
+
+Offline verification: 89 focused unit/contract tests passed; the existing mocked
+disclosure browser suite passed all 9 reported entries (eight checks plus parent),
+with external/API requests blocked. TypeScript/build, lint, JavaScript syntax and
+diff whitespace checks passed. Lint retains the pre-existing `privateClient`
+warning; Vite retains its large-chunk advisory. Original migration/config/seed
+pins and migration 52's approved SHA-256 matched. These are source/fake/UI checks,
+not PostgreSQL execution or live consent-state preservation evidence.
+
 Local implementation only. No protected account was enrolled, no existing profile was populated, and real-user matching/publication remains disabled. The six existing developer accounts were excluded from all fixtures. The external private backup was not accessed. No Docker, port, environment, Cloud, Git-history or legal-acceptance changes were made in these phases.
 
 ## Sequence and migrations

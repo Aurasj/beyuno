@@ -11,10 +11,12 @@ const freshStages=[...preflightStages.filter(s=>!['startup_inputs','operation_st
  'project_inputs','migration_inputs','operation_state','smoke_eligibility','operation_lock','smoke_receipt','sql_prepare','sql_execution','rollback_proof','smoke_finalize',
  'recovery_lock','recovery_identity','recovery_proof','recovery_finalize']
 const catalogs={command:['command'],preflight:preflightStages,startup_preflight:preflightStages,startup_revalidation:preflightStages,startup:startupStages,
- fresh_smoke:freshStages,fresh_recovery:freshStages,fresh_inspect:freshStages}
+ fresh_smoke:freshStages,fresh_recovery:freshStages,fresh_inspect:freshStages,
+ linux_developer:['command','invocation','local_state_permissions','frontend_config','runtime_preflight','runtime_receipts','state_directory','state_read','scenario_state','operation_lock','operation_intent','credentials','sql_prepare','sql_execution','operation_finalize']}
 const failures=new WeakMap()
 const errno=new Set(['EACCES','EPERM','ENOENT','ETIMEDOUT'])
 const object=value=>value!==null&&(typeof value==='object'||typeof value==='function')
+export function diagnosticStages(phase){if(!Object.hasOwn(catalogs,phase))throw Error('unknown_diagnostic_phase');return Object.freeze([...catalogs[phase]])}
 
 export function createDiagnostics(phase='preflight') {
  if(!Object.hasOwn(catalogs,phase))throw Error('unknown_diagnostic_phase')
