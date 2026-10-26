@@ -54,7 +54,7 @@ export function AuthResolution({ callback = false, requiredDestination, returnTo
   }
 
   return (
-    <AuthLayout>
+    <AuthLayout variant="entry">
       <h1>{message ? 'Unable to continue' : callback ? 'Confirming your account…' : 'Checking your account…'}</h1>
       {message ? <>
         <p className="auth-error" role="alert">{message}</p>

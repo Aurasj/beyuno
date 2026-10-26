@@ -50,12 +50,12 @@ export function ResetPasswordPage() {
     }
   }
 
-  if (auth.isLoading || auth.isResetting) return <AuthLayout>
+  if (auth.isLoading || auth.isResetting) return <AuthLayout variant="entry">
     <h1>{auth.isResetting ? 'Updating your password…' : 'Checking your reset link…'}</h1>
     <p className="auth-copy" role="status">Please wait. Keep this page open.</p>
   </AuthLayout>
 
-  if (auth.passwordUpdated) return <AuthLayout>
+  if (auth.passwordUpdated) return <AuthLayout variant="entry">
     <h1>Password updated</h1>
     <p className="auth-copy" role="status">Your password has been changed. Log in again with your new password.</p>
     {auth.session ? <>
@@ -64,14 +64,14 @@ export function ResetPasswordPage() {
     </> : <Link className="auth-back" to="/login" replace>Back to Login</Link>}
   </AuthLayout>
 
-  if (auth.recovery !== 'active' || !auth.session || auth.error || auth.callbackError) return <AuthLayout>
+  if (auth.recovery !== 'active' || !auth.session || auth.error || auth.callbackError) return <AuthLayout variant="entry">
     <h1>Reset link unavailable</h1>
     <p className="auth-error" role="alert">{error || 'This link is invalid, expired, already used, or the recovery page was refreshed. Request a new link to continue.'}</p>
     <Link className="auth-back" to="/forgot-password">Request a new reset link</Link>
     {auth.session ? <LogoutButton /> : <p><Link className="auth-back" to="/login">Back to Login</Link></p>}
   </AuthLayout>
 
-  return <AuthLayout>
+  return <AuthLayout variant="entry">
     <h1>Choose a new password</h1>
     <p className="auth-subtitle">Make it unique. Make it yours.</p>
     <form className="auth-form" noValidate onSubmit={submit}>

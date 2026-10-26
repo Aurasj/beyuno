@@ -8,7 +8,7 @@ export function VerifyEmailPage() {
   const { session, isLoading, error } = useAuth()
   if (isLoading || session || error) return <AuthResolution />
   return (
-    <AuthLayout>
+    <AuthLayout variant="entry">
       <MailCheck className="auth-message-icon" size={32} strokeWidth={1.5} aria-hidden="true" />
       <h1>Check your email</h1>
       <p className="auth-subtitle">One more step toward a meaningful connection.</p>

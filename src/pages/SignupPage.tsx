@@ -74,7 +74,7 @@ export function SignupPage() {
   if (resolving) return <AuthResolution />
 
   return (
-    <AuthLayout>
+    <AuthLayout variant="entry">
       <h1>Create your account</h1>
       <p className="auth-subtitle">One person. One day. No swiping.</p>
       <div className="auth-notice" id="signup-environment">

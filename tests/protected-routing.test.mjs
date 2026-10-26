@@ -67,11 +67,15 @@ function landingHarness(resolve) {
     } },
     '../auth/auth-destination': { createDestinationResolver: () => resolve },
     '../lib/supabase': { supabase: {} },
+    '../components/Wordmark': { Wordmark: 'wordmark' },
+    '../components/ui/Surface': { Surface: 'section' },
+    '../styles/navigation-auth.css': {},
   })[name] ?? require(name) })
   const links = () => {
     const found = []
     const visit = node => {
       if (!node || typeof node !== 'object') return
+      if (node.type === 'footer') return
       if (node.type === 'a') found.push([node.props.children, node.props.to])
       for (const child of [node.props?.children].flat(Infinity)) visit(child)
     }
@@ -80,7 +84,7 @@ function landingHarness(resolve) {
   }
   return { auth, links, check: () => effect() }
 }
-const publicLinks = [['Log in', '/login'], ['Create account', '/signup']]
+const publicLinks = [['Create account', '/signup'], ['Log in', '/login']]
 test('landing offers public navigation without querying Auth for logged-out or unresolved sessions', () => {
   const page = landingHarness(() => assert.fail('No session verification before auth is ready'))
   assert.deepEqual(page.links(), publicLinks); page.check()

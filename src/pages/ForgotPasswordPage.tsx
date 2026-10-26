@@ -46,7 +46,7 @@ export function ForgotPasswordPage() {
   }
 
   return (
-    <AuthLayout>
+    <AuthLayout variant="entry">
       <h1>{sent ? 'Check your email' : 'Forgot your password?'}</h1>
       {sent ? <p className="auth-copy" role="status">{RECOVERY_SUCCESS}</p> : <>
         <p className="auth-subtitle">We’ll help you find your way back.</p>

@@ -55,7 +55,7 @@ export function LoginPage() {
   if (auth.isLoading || auth.error || (auth.session && !submitting)) return <AuthResolution returnTo={returnTo} />
 
   return (
-    <AuthLayout>
+    <AuthLayout variant="entry">
       <h1>Welcome back</h1>
       <p className="auth-subtitle">One person. One day. No swiping.</p>
       <form className="auth-form" noValidate onSubmit={handleSubmit} aria-busy={submitting}>
