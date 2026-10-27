@@ -16,7 +16,7 @@ test('Phase 5 safety UI desktop/mobile',{skip:process.env.RUN_SAFETY_BROWSER!=='
   await context.route('**/*',r=>{if(new URL(r.request().url()).origin===origin)return r.continue();remote++;return r.abort()})
   const page=await context.newPage();page.setDefaultTimeout(8000);page.on('pageerror',()=>errors.push('page_error'))
   t.diagnostic('safety-browser: opening synthetic-only preview')
-  await page.goto(origin+'/__dev/safety?demo=1',{waitUntil:'domcontentloaded',timeout:30000});await page.getByText('No safety notices.',{exact:true}).waitFor()
+  await page.goto(origin+'/__dev/safety?demo=1',{waitUntil:'domcontentloaded',timeout:30000});await page.getByText('There are no safety notices to show on this page.',{exact:true}).waitFor()
   await t.test('unselected controls, accessible reason and optional description; Report distinct from Block',async()=>{
    assert.equal(await page.getByLabel('Report reason',{exact:true}).inputValue(),'')
    assert.equal(await page.getByRole('checkbox',{name:'I want to Block this person.'}).isChecked(),false)
@@ -25,7 +25,7 @@ test('Phase 5 safety UI desktop/mobile',{skip:process.env.RUN_SAFETY_BROWSER!=='
    await page.getByLabel('What would you like us to know? (optional)',{exact:true}).fill('Synthetic safety concern.')
    await page.getByRole('button',{name:'Send report',exact:true}).click()
    await page.getByText('Your report has been received for human review. You can also choose to Block.',{exact:true}).waitFor()
-   assert.equal(await page.getByText('No safety notices.',{exact:true}).count(),1)
+   assert.equal(await page.getByText('There are no safety notices to show on this page.',{exact:true}).count(),1)
   })
   await t.test('human claim and justified evidence; no unrestricted profile or photo surface',async()=>{
    await page.getByLabel('Preview view',{exact:true}).selectOption('moderator')

@@ -8,7 +8,7 @@ export function Component(){
  const service=useMemo(()=>{
   const model:{value:DailyStatus}={value:{state,enabled:state!=='paused'&&state!=='disabled',revision:1,next_round:'2026-10-20',round_date:'2026-10-19',publication_enabled:false,
    conversation_id:state==='matched'?'00000000-0000-4000-8000-000000000001':null}}
-  return {async load(){return {...model.value}},async change(enabled:boolean){model.value={...model.value,enabled,state:enabled?'scheduled':'paused',revision:model.value.revision+1}},async resolveMatch(){throw Error('Preview only')}}
+  return {async load(){return {...model.value}},async change(enabled:boolean){model.value={...model.value,enabled,state:model.value.conversation_id?'matched':enabled?'scheduled':'paused',revision:model.value.revision+1}},async resolveMatch(){throw Error('Preview only')}}
  },[state])
  if(!import.meta.env.DEV)return null
  return <main className="auth-card"><p className="auth-hint">Development preview · fictional state · no backend requests</p>

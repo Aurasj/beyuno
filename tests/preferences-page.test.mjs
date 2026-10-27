@@ -16,6 +16,7 @@ const tick = () => new Promise(resolve => setImmediate(resolve))
 
 function find(node, predicate) {
   if (!node || typeof node !== 'object') return undefined
+  if (typeof node.type === 'function' && ['PreferenceFields','InterestFields'].includes(node.type.name)) return find(node.type(node.props),predicate)
   if (predicate(node)) return node
   for (const child of [node.props?.children].flat(Infinity)) {
     const result = find(child, predicate)

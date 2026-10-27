@@ -28,6 +28,17 @@ async function clear(registration: ServiceWorkerRegistration,binding: Binding){
  const subscription=await registration.pushManager.getSubscription()
  if(subscription&&!await subscription.unsubscribe())throw Error('Device unsubscribe unconfirmed.')
 }
+// Presentation-only observation: never register, subscribe, reconcile or revoke.
+export async function readDeviceSubscription(client: SupabaseClient,user: string): Promise<'subscribed'|'not_subscribed'|'other_session'> {
+ const before=await deviceIdentity(client,user),registration=await worker()
+ if(!registration)return 'not_subscribed'
+ const binding=await message(registration,'get'),subscription=await registration.pushManager.getSubscription()
+ const after=await deviceIdentity(client,user)
+ if(before.session!==after.session)throw Error('Device state unconfirmed.')
+ if(!subscription)return 'not_subscribed'
+ if(!binding||!notificationUuid(binding.id)||typeof binding.enabled!=='boolean'||binding.user!==after.user||binding.session!==after.session)return 'other_session'
+ return 'subscribed'
+}
 export async function reconcileDevice(client: SupabaseClient,user: string|null){
  if(!pushSupported())return
  await navigator.locks.request('beyuno-push-device',async()=>{

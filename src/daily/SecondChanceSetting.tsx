@@ -16,7 +16,7 @@ function Setting({userId}:{userId:string}){
  async function change(allowed:boolean){if(!value||pending.current)return;pending.current=true;setBusy(true)
   try{await service.save(allowed,value.revision,crypto.randomUUID());const next=await service.load();if(alive.current){setValue(next);setError(false)}}catch{if(alive.current){setValue(null);setError(true)}}finally{pending.current=false;if(alive.current)setBusy(false)}
  }
- return <section className="auth-notice" aria-busy={busy}><h2>Second chances</h2><p className="auth-hint">Allow second chances defaults to on. If enabled in a future release, a pair may receive one rematch after at least 30 days, only when both people permit it. Second-chance matching is not enabled now. This preference does not start or resume matching.</p>
+ return <section className="auth-notice" aria-busy={busy}><h2>Second chances</h2><p className="auth-hint">Not active yet. Save your preference for a possible future rematch: once per pair, after at least 30 days, only if both people agree. This does not start or resume matching.</p>
   {value?<label className="auth-label"><input type="checkbox" checked={value.allowed} disabled={busy} onChange={e=>void change(e.target.checked)}/> Allow second chances</label>:<p role={error?'alert':'status'}>{error?'We couldn’t confirm this setting. Reload before trying again.':'Loading your setting…'}</p>}
   {error&&<button type="button" className="chat-text-button" onClick={()=>setAttempt(n=>n+1)}>Reload setting</button>}
  </section>

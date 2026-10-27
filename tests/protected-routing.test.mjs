@@ -21,7 +21,7 @@ runInNewContext(ts.transpileModule(source.replaceAll('import.meta.env.DEV', 'fal
 })
 
 test('all app routes and onboarding are nested under the appropriate guard', () => {
-  for (const path of ['/onboarding', '/app/today', '/app/chat', '/app/chat/test-id', '/app/match/test-id', '/app/connections', '/app/profile', '/app/settings', '/app/preferences', '/app/disclosure']) {
+  for (const path of ['/onboarding', '/app/today', '/app/chat', '/app/chat/test-id', '/app/match/test-id', '/app/connections', '/app/profile', '/app/profile/edit', '/app/profile/interests', '/app/profile/photos', '/app/settings', '/app/preferences', '/app/disclosure']) {
     const matches = matchRoutes(exports.router, path)
     assert.equal(matches.length, 2, path)
     assert.equal(matches[0].route.element.type, 'ProtectedRoute', path)

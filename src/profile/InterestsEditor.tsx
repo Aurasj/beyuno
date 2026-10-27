@@ -22,14 +22,22 @@ export function InterestsEditor({ service }: { service: InterestsService }) {
    finally { pending.current = false;if (alive.current) setBusy(false) }
   }} aria-busy={busy}>
    <fieldset disabled={busy || !!error}><legend className="sr-only">Select interests</legend>
-    <p className="auth-hint" role="status">{ids.length} / {INTERESTS_LIMIT} selected</p>
-    {[...new Set(INTERESTS.map(item => item[2]))].map(group => <fieldset className="interest-group" key={group}><legend>{group}</legend><div className="interest-options">
-     {INTERESTS.filter(item => item[2] === group).map(([id,label]) => <label key={id}><input type="checkbox" checked={ids.includes(id)} disabled={!ids.includes(id) && ids.length >= INTERESTS_LIMIT} onChange={() => { setIds(old => old.includes(id) ? old.filter(x => x !== id) : [...old,id]);setMessage('') }} /><span>{label}</span></label>)}
-    </div></fieldset>)}
+    <InterestFields ids={ids} change={update => { setIds(update); setMessage('') }} />
     <div className="profile-actions"><button className="auth-submit" type="submit">{busy ? 'Saving…' : 'Save interests'}</button><button className="profile-secondary" type="button" onClick={() => {setIds([]);setMessage('Choose Save interests to confirm removal.')}}>Clear selections</button></div>
+    <p className="auth-hint">Clear selections edits this form only. Choose Save interests to remove your saved selections.</p>
    </fieldset>
   </form> : !error && <p className="auth-hint" role="status">Loading interests…</p>}
   {error && <><p className="auth-error" role="alert">{error}</p><button className="profile-secondary" type="button" disabled={busy} onClick={() => {setSaved(null);setIds([]);setError('');setMessage('');setAttempt(n => n + 1)}}>Reload interests</button></>}
   {message && <p className="auth-hint" role="status">{message}</p>}
  </section>
+}
+
+// Presentation shared by onboarding; enrollment is intentionally absent.
+export function InterestFields({ ids, change }: { ids: InterestId[]; change: (update: (old: InterestId[]) => InterestId[]) => void }) {
+ return <>
+    <p className="auth-hint" role="status">{ids.length} / {INTERESTS_LIMIT} selected</p>
+    {[...new Set(INTERESTS.map(item => item[2]))].map(group => <fieldset className="interest-group" key={group}><legend>{group}</legend><div className="interest-options">
+     {INTERESTS.filter(item => item[2] === group).map(([id,label]) => <label key={id}><input type="checkbox" checked={ids.includes(id)} disabled={!ids.includes(id) && ids.length >= INTERESTS_LIMIT} onChange={() => { change(old => old.includes(id) ? old.filter(x => x !== id) : [...old,id]) }} /><span>{label}</span></label>)}
+    </div></fieldset>)}
+ </>
 }

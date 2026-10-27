@@ -1,0 +1,67 @@
+/* Phase 3 presentation only. Feature authorization and transport stay unchanged. */
+.profile-design { min-width: 0; overflow-wrap: anywhere; color: var(--beyuno-text); font-family: var(--beyuno-font-family); }
+.profile-design h1 { font-weight: var(--beyuno-weight-semibold); }
+.profile-design h2 { font-size: 1rem; font-weight: var(--beyuno-weight-semibold); }
+.profile-design .profile-section {
+  background: var(--beyuno-elevated); border: 1px solid var(--beyuno-border);
+  border-radius: var(--beyuno-radius-medium); padding: 1rem;
+}
+.profile-design .profile-section h2, .profile-design .private-photo-slot h3 { color: var(--beyuno-text); }
+.profile-design .profile-section dt { color: var(--beyuno-text-secondary); }
+.profile-design .profile-section dd { margin: 0; }
+.profile-design .profile-avatar { background: var(--beyuno-elevated); color: var(--beyuno-primary); border-color: var(--beyuno-border); font-family: var(--beyuno-font-family); }
+.profile-design .profile-summary { margin: 0 0 1rem; }
+.profile-design .profile-overview { margin-top: 1.5rem; padding: 1rem; background: var(--beyuno-background); }
+.profile-overview > p { margin-top: .5rem; color: var(--beyuno-text-secondary); }
+.profile-hub-links { display: grid; gap: .75rem; margin-top: 1.5rem; }
+.app-shell .profile-hub-links a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem; min-height: var(--beyuno-control-size); border: 1px solid var(--beyuno-border); border-radius: var(--beyuno-radius-medium); background: var(--beyuno-elevated); color: var(--beyuno-text); text-decoration: none; }
+.profile-hub-links small { display: block; font-size: .8125rem; color: var(--beyuno-text-secondary); margin-top: .25rem; }
+.app-shell .profile-hub-links a:hover { border-color: var(--beyuno-primary); }
+.profile-design .profile-secondary, .profile-design .onboarding-secondary {
+  min-height: var(--beyuno-control-size); min-width: 0; padding: .65rem 1rem;
+  background: var(--beyuno-elevated); color: var(--beyuno-text); border: 1px solid var(--beyuno-border);
+  border-radius: var(--beyuno-radius-medium); font: inherit; cursor: pointer;
+}
+.profile-design .profile-secondary:hover:not(:disabled), .profile-design .onboarding-secondary:hover:not(:disabled) { background: var(--beyuno-surface); border-color: var(--beyuno-primary); }
+.profile-design .profile-secondary:disabled, .profile-design .onboarding-secondary:disabled { opacity: .55; cursor: not-allowed; }
+.profile-design .onboarding-edit { min-height: var(--beyuno-control-size); color: var(--beyuno-primary); }
+.profile-design .onboarding-progress { color: var(--beyuno-text-secondary); font-size: .75rem; gap: 1rem; }
+.profile-design.onboarding progress { background: var(--beyuno-border); accent-color: var(--beyuno-primary); height: .25rem; }
+.profile-design.onboarding progress::-webkit-progress-bar { background: var(--beyuno-border); }
+.profile-design.onboarding progress::-webkit-progress-value { background: var(--beyuno-primary); }
+.profile-design.onboarding progress::-moz-progress-bar { background: var(--beyuno-primary); }
+.profile-design .onboarding-nav { flex-wrap: wrap; }
+.profile-design .onboarding-nav > .auth-submit { flex: 1; width: auto; }
+.profile-design :is(.onboarding-option, .preference-option) { background: var(--beyuno-background); color: var(--beyuno-text); border-color: var(--beyuno-border); border-radius: var(--beyuno-radius-medium); }
+.profile-design :is(.onboarding-option:has(input:checked), .preference-option.is-selected) { background: var(--beyuno-elevated); border-color: var(--beyuno-primary); }
+.profile-design .preference-option:hover { border-color: var(--beyuno-primary); }
+.profile-design .preference-option small, .profile-design .interest-group legend { color: var(--beyuno-text-secondary); }
+.profile-design :is(input[type=radio], input[type=checkbox]) { accent-color: var(--beyuno-primary); flex-shrink: 0; }
+.profile-design .interest-options label { min-height: var(--beyuno-control-size); color: var(--beyuno-text); background: var(--beyuno-background); border-color: var(--beyuno-border); }
+.profile-design .interest-options label:has(:checked) { background: var(--beyuno-elevated); border-color: var(--beyuno-primary); }
+.profile-design .disclosure-milestones, .profile-design .disclosure-choice { color: var(--beyuno-text); }
+.profile-design .disclosure-choice input { accent-color: var(--beyuno-primary); }
+.profile-design :is(input, select, textarea, button, a):focus-visible,
+.profile-design :is(.interest-options label, .disclosure-choice):focus-within { outline: var(--beyuno-focus-width) solid var(--beyuno-focus-color); outline-offset: var(--beyuno-focus-offset); }
+.profile-design .private-photo-slot { background: var(--beyuno-background); border-color: var(--beyuno-border); border-radius: var(--beyuno-radius-medium); }
+.profile-design :is(.private-photo-frame, .private-photo-preview) { background: var(--beyuno-elevated); }
+.profile-design .private-photo-primary { background: var(--beyuno-elevated); color: var(--beyuno-primary); }
+.profile-design .private-photo input[type=file] { color: var(--beyuno-text-secondary); }
+.profile-design .private-photo input::file-selector-button { background: var(--beyuno-elevated); border-color: var(--beyuno-border); color: var(--beyuno-text); min-height: var(--beyuno-control-size); }
+.profile-design .private-photo progress { accent-color: var(--beyuno-primary); }
+.profile-design .private-photo-grid { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 40rem) { .profile-design .private-photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .profile-design * { transition: none; animation: none; } }
+
+/* Final polish: preserve the full notice and separate draft edits from consent. */
+.profile-design .interests-editor .profile-actions { margin-top: 1.25rem; gap: .75rem; }
+.profile-design .interests-editor .profile-actions > button { width: auto; flex: 1 1 12rem; }
+.profile-design .disclosure-enrollment h3 { font-size: .9375rem; font-weight: var(--beyuno-weight-semibold); margin-top: 1.5rem; }
+.profile-design .disclosure-notice-copy { display: grid; gap: 1rem; }
+.profile-design .disclosure-notice-copy .auth-copy { margin: 0; font-size: .9375rem; line-height: 1.8; }
+.profile-design .disclosure-milestones { list-style: none; padding: 0; display: grid; gap: .75rem; }
+.profile-design .disclosure-milestones li { margin: 0; padding: .875rem; border: 1px solid var(--beyuno-border); border-radius: var(--beyuno-radius-small); background: var(--beyuno-background); }
+.profile-design .disclosure-pause { border-top: 1px solid var(--beyuno-border); margin-top: 1rem; }
+.profile-design .disclosure-enrollment .profile-section > .profile-secondary { display: block; margin-top: 1rem; width: 100%; }
+.profile-design .disclosure-withdrawal { border-color: var(--beyuno-danger); }
+.profile-design .disclosure-withdrawal .profile-secondary { color: var(--beyuno-danger); border-color: var(--beyuno-danger); }

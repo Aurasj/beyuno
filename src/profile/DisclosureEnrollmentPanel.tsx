@@ -35,9 +35,10 @@ export function DisclosureEnrollmentPanel({ service }: { service: DisclosureEnro
   {!bundle ? <><p className={error?'auth-error':'auth-copy'} role={error?'alert':'status'}>{error||'Loading your disclosure notice and profile preview…'}</p>{error&&<button className="profile-secondary" type="button" disabled={busy} onClick={()=>{setError('');setAttempt(n=>n+1)}}>Reload disclosure settings</button>}</> : <>
    <p className="auth-subtitle">{bundle.enrollment.active?'Automatic disclosure is on.':'Automatic disclosure is off. Your choice is optional.'}</p>
    <section className="profile-section" aria-label="Disclosure notice"><h2>{bundle.notice.title}</h2>
-    {bundle.notice.paragraphs.map(text=><p className="auth-copy" key={text}>{text}</p>)}
+    <div className="disclosure-notice-copy">{bundle.notice.paragraphs.map(text=><p className="auth-copy" key={text}>{text}</p>)}</div>
+    <h3>Conversation milestones</h3>
     <ol className="disclosure-milestones">{bundle.notice.milestones.map(m=><li key={m.level}><strong>Level {m.level} · {m.total} qualifying messages, at least {m.each} each</strong><p>{m.fields}</p></li>)}</ol>
-    <p className="auth-hint">{bundle.notice.pause}</p><p className="auth-hint">This choice is separate from accepting the Terms of Service and Privacy Policy.</p>
+    <div className="disclosure-pause"><h3>Pausing and withdrawing are different</h3><p className="auth-hint">{bundle.notice.pause}</p></div><p className="auth-hint">This choice is separate from accepting the Terms of Service and Privacy Policy.</p>
    </section>
    <section className="profile-section" aria-label="Your disclosure preview"><h2>Review what may be shared</h2>
     <p className="auth-hint">You can edit your profile before making this choice.</p>
@@ -48,7 +49,7 @@ export function DisclosureEnrollmentPanel({ service }: { service: DisclosureEnro
     <Link className="auth-back" to="/app/profile">Edit your profile and interests</Link>
     <button className="profile-secondary" type="button" disabled={busy} onClick={()=>{setBundle(null);setChecked(false);setError('');setAttempt(n=>n+1)}}>Refresh notice and preview</button>
    </section>
-   {bundle.enrollment.active?<><p className="auth-copy">Withdraw to stop future authorized disclosure. This does not erase messages or information already seen.</p><button className="profile-secondary" type="button" disabled={busy} onClick={()=>void act(true)}>{busy?'Withdrawing…':'Withdraw disclosure enrollment'}</button></>:<>
+   {bundle.enrollment.active?<section className="profile-section disclosure-withdrawal" aria-label="Withdraw disclosure"><h2>Withdraw automatic disclosure</h2><p className="auth-copy">Withdraw to stop future authorized disclosure. This does not erase messages or information already seen.</p><button className="profile-secondary" type="button" disabled={busy} onClick={()=>void act(true)}>{busy?'Withdrawing…':'Withdraw disclosure enrollment'}</button></section>:<>
     {!bundle.eligible&&<p className="auth-notice">Complete your adult profile before enrolling. If your account is restricted, enrollment is unavailable.</p>}
     <form onSubmit={event=>{event.preventDefault();void act(false)}}><fieldset className="auth-fields" disabled={busy||!bundle.eligible}>
      <label className="disclosure-choice"><input type="checkbox" checked={checked} onChange={event=>setChecked(event.target.checked)} /><span>{bundle.notice.choice}</span></label>
@@ -57,6 +58,6 @@ export function DisclosureEnrollmentPanel({ service }: { service: DisclosureEnro
    </>}
   </>}
   {bundle&&!bundle.enrollment.active&&<p className="auth-hint">You can explore Beyuno without enrolling in automatic profile disclosure. You’ll need to complete enrollment before you can take part in daily matching.</p>}
-  <Link className="auth-back" to="/app/today">{bundle&&!bundle.enrollment.active?'Skip for now — continue without disclosure':'Back to Today'}</Link>
+  {bundle&&!bundle.enrollment.active&&<Link className="auth-back" to="/app/today">Skip for now — continue without disclosure</Link>}
  </section>
 }

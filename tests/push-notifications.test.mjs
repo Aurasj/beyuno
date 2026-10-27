@@ -12,7 +12,7 @@ import {loadTs} from './load-ts.mjs'
 const {readNotificationStatus,notificationDestination,notificationService}=await loadTs('../src/notifications/notification-service.ts')
 const {safeReturnPath,destinationWithReturnPath}=await loadTs('../src/auth/return-path.ts')
 const {startViewingLease}=await loadTs('../src/notifications/view-lease.ts')
-const {deviceIdentity,reconcileDevice,enableDevice}=await loadTs('../src/notifications/device.ts')
+const {deviceIdentity,reconcileDevice,enableDevice,readDeviceSubscription}=await loadTs('../src/notifications/device.ts')
 const id=n=>`00000000-0000-4000-8000-${String(n).padStart(12,'0')}`
 const ec=createECDH('prime256v1');ec.setPrivateKey(Buffer.alloc(32,1)) // Disposable offline test key only.
 const keys={privateKey:ec.getPrivateKey().toString('base64url'),publicKey:ec.getPublicKey().toString('base64url'),subject:'https://example.invalid/contact'}
@@ -158,7 +158,7 @@ test('logout/account switching drops queued old-account pushes and old clicks',a
 })
 test('manifest is installable without private response caching; server packages stay out of browser imports',()=>{
  const manifest=JSON.parse(readFileSync(new URL('../public/manifest.webmanifest',import.meta.url),'utf8'))
- assert.equal(manifest.display,'standalone');assert.equal(manifest.scope,'/');assert.deepEqual(manifest.icons.map(i=>i.sizes),['192x192','512x512'])
+ assert.equal(manifest.display,'standalone');assert.equal(manifest.scope,'/');assert.deepEqual(manifest.icons.map(i=>[i.sizes,i.purpose]),[['192x192','any'],['512x512','any'],['512x512','maskable']])
  const sw=readFileSync(new URL('../public/sw.js',import.meta.url),'utf8');assert.doesNotMatch(sw,/caches\.|fetch\(|importScripts|access_token|service_role/)
 })
 test('device enrollment binds only the verified session and preserves endpoint secrecy with fake native APIs',async()=>{
@@ -190,6 +190,23 @@ test('own-data export accepts only non-secret notification preferences and bound
  assert.equal(validatePersonalExport(value,id(1)),value)
  assert.throws(()=>validatePersonalExport({...value,notifications:{...value.notifications,endpoint:job.endpoint}},id(1)))
  assert.throws(()=>validatePersonalExport({...value,notifications:{...value.notifications,subscribed_devices:-1}},id(1)))
+})
+test('device display observes only verified own-session subscription metadata without enrollment or writes',async()=>{
+ const descriptor=Object.getOwnPropertyDescriptor(globalThis,'navigator'),oldLocation=globalThis.location
+ let binding={id:id(3),user:id(4),session:id(5),enabled:false},subscription={endpoint:'PRIVATE_ENDPOINT_NOT_RETURNED'},commands=[]
+ const registration={scope:'https://example.invalid/',active:{scriptURL:'https://example.invalid/sw.js',postMessage(data,ports){commands.push(data.command);assert.equal(data.command,'get');ports[0].postMessage({ok:true,binding})}},pushManager:{async getSubscription(){return subscription}}}
+ const client={auth:{async getUser(){return{data:{user:{id:id(4)}}}},async getSession(){return{data:{session:{user:{id:id(4)},access_token:'x.'+Buffer.from(JSON.stringify({session_id:id(5)})).toString('base64url')+'.x'}}}}},rpc(){assert.fail('No RPC from device display')}}
+ try{
+  globalThis.location={origin:'https://example.invalid'}
+  Object.defineProperty(globalThis,'navigator',{configurable:true,value:{serviceWorker:{async getRegistration(){return registration},register(){assert.fail('No registration')}}}})
+  assert.equal(await readDeviceSubscription(client,id(4)),'subscribed')
+  binding={...binding,session:id(9)};assert.equal(await readDeviceSubscription(client,id(4)),'other_session')
+  binding=null;assert.equal(await readDeviceSubscription(client,id(4)),'other_session')
+  subscription=null;assert.equal(await readDeviceSubscription(client,id(4)),'not_subscribed')
+  registration.active.scriptURL='https://example.invalid/unknown.js';await assert.rejects(readDeviceSubscription(client,id(4)))
+  await assert.rejects(readDeviceSubscription(client,id(9)))
+  assert.deepEqual(commands,['get','get','get','get'])
+ }finally{globalThis.location=oldLocation;if(descriptor)Object.defineProperty(globalThis,'navigator',descriptor);else delete globalThis.navigator}
 })
 test('existing disposable validator extension remains explicit, source-pinned and atomic without a live SQL path',async()=>{
  const {disposableUpgrade,validate55,pushCategories}=await import('../scripts/push/disposable.mjs')

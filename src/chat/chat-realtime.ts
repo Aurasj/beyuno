@@ -78,7 +78,7 @@ export interface ChatUpdatesEnvironment {
 const browserEnvironment: ChatUpdatesEnvironment = {
  now: () => performance.now(),
  available: () => document.visibilityState === 'visible' && navigator.onLine,
- later: (fn, ms) => setTimeout(fn, ms), cancel: clearTimeout,
+ later: (fn, ms) => setTimeout(fn, ms), cancel: timer => clearTimeout(timer),
  wake(fn) {
   window.addEventListener('focus', fn); window.addEventListener('online', fn)
   window.addEventListener('offline', fn); document.addEventListener('visibilitychange', fn)

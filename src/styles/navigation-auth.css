@@ -132,3 +132,5 @@
 @media (prefers-reduced-motion: reduce) {
   :is(.auth-entry, .app-shell, .landing-page) * { transition: none; }
 }
+
+.account-back { display: inline-flex; align-items: center; min-height: var(--beyuno-control-size); margin-bottom: 1rem; }

@@ -1,0 +1,40 @@
+/* Phase 6: existing settings, privacy and notification surfaces only. */
+.account-design { min-width: 0; color: var(--beyuno-text); line-height: var(--beyuno-leading-body); }
+.account-design h2 { font-size: 1.125rem; font-weight: var(--beyuno-weight-semibold); line-height: 1.4; }
+.account-design h3 { font-size: .9375rem; font-weight: var(--beyuno-weight-semibold); margin-top: 1.25rem; }
+.account-design .account-section { margin-top: 1.5rem; padding: clamp(1rem, 4vw, 1.5rem); min-width: 0; }
+.account-design .account-section p { color: var(--beyuno-text-secondary); font-size: .875rem; line-height: 1.75; margin-top: .75rem; }
+.account-design .account-section h2 + p { margin-top: .5rem; }
+.account-design .account-section .auth-notice { margin-top: 1.25rem; }
+.account-design .settings-links { display: grid; margin-top: .5rem; }
+.account-design .settings-links a { display: block; padding: .8rem 0; min-height: var(--beyuno-control-size); text-decoration: none; border-bottom: 1px solid var(--beyuno-border); font-size: .9375rem; }
+.account-design .settings-links a:last-child { border-bottom: 0; }
+.settings-links a span { display: block; color: var(--beyuno-text-secondary); font-size: .8125rem; margin-top: .25rem; }
+.account-design .settings-links a:hover { text-decoration: underline; }
+.account-design .notification-toggle { display: flex; align-items: flex-start; gap: .75rem; margin-top: 1rem; cursor: pointer; }
+.account-design input[type=checkbox] { width: 1.25rem; height: 1.25rem; flex-shrink: 0; accent-color: var(--beyuno-primary); margin-top: .2rem; }
+.account-design input[role=switch] { appearance: none; width: 2.5rem; height: 1.5rem; border: 1px solid var(--beyuno-text-secondary); background: var(--beyuno-background); border-radius: 2rem; padding: .1875rem; cursor: pointer; }
+.account-design input[role=switch]::before { content: ''; display: block; width: 1rem; height: 1rem; border-radius: 50%; background: var(--beyuno-text-secondary); transition: transform var(--beyuno-duration-fast) var(--beyuno-easing); }
+.account-design input[role=switch]:checked { background: var(--beyuno-primary); border-color: var(--beyuno-primary); }
+.account-design input[role=switch]:checked::before { background: var(--beyuno-on-primary); transform: translateX(1rem); }
+.account-design input[role=switch]:disabled { opacity: .55; cursor: not-allowed; }
+.notification-device { padding-top: 1rem; margin-top: 1rem; border-top: 1px solid var(--beyuno-border); }
+.notification-device dl { display: grid; grid-template-columns: auto minmax(0,1fr); gap: .5rem 1rem; font-size: .8125rem; margin-top: .75rem; }
+.notification-device dt { color: var(--beyuno-text-secondary); }
+.notification-device dd { overflow-wrap: anywhere; }
+.notification-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
+.account-design :is(button,a,input,select,textarea):focus-visible { outline: var(--beyuno-focus-width) solid var(--beyuno-focus-color); outline-offset: var(--beyuno-focus-offset); }
+.account-design [role=alert] { color: var(--beyuno-danger) !important; }
+.privacy-design .beyuno-field { margin-top: 1.25rem; }
+.privacy-confirmation { display: flex; align-items: flex-start; gap: .75rem; margin-block: 1.25rem; font-size: .875rem; line-height: 1.7; color: var(--beyuno-text-secondary); }
+.privacy-design .account-danger { border-color: var(--beyuno-danger); }
+.privacy-design .account-danger h2 { color: var(--beyuno-danger); }
+.settings-page + .auth-logout-footer { margin-top: 1.5rem; border-color: var(--beyuno-border); }
+.settings-page + .auth-logout-footer .auth-logout { width: 100%; justify-content: flex-start; color: var(--beyuno-text); }
+.legal-document h2 { font-size: 1.125rem; font-weight: var(--beyuno-weight-semibold); line-height: 1.5; margin-top: 1.5rem; }
+@media (prefers-reduced-motion: reduce) { .account-design * { animation: none !important; transition: none !important; } }
+
+/* Match other secondary pages without changing exceptional Privacy access. */
+.account-privacy-page .auth-container { max-width: 44rem; }
+.account-privacy-page .auth-card { padding: clamp(1rem, 4vw, 2rem); }
+.account-privacy-page .account-section > .beyuno-button { margin-top: 1rem; max-width: 100%; }

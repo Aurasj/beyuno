@@ -1,10 +1,38 @@
 import { Link } from 'react-router-dom'
 import { SecondChanceSetting } from '../daily/SecondChanceSetting'
-import { PrivacyControls } from '../privacy/PrivacyControls'
 import { NotificationControls } from '../notifications/NotificationControls'
 import { useAuth } from '../auth/useAuth'
 
 export function SettingsPage() {
     const { user } = useAuth()
-    return <><h1>Settings</h1><p className="auth-subtitle">Make this space your own.</p><div className="auth-notice"><Link to="/app/preferences">Dating Preferences</Link><p className="auth-hint">Update preferred genders, age range, and relationship intention.</p></div><div className="auth-notice"><Link to="/app/disclosure">Automatic profile disclosure</Link><p className="auth-hint">Review the notice, choose enrollment or withdraw your choice.</p></div><div className="auth-notice"><Link to="/app/safety">Safety, notices and appeals</Link><p className="auth-hint">Get help, review safety decisions or send an appeal.</p></div><NotificationControls key={`notifications:${user?.id}`}/><SecondChanceSetting/><PrivacyControls key={user?.id}/><Link className="auth-back" to="/app/today">Back to Today</Link></>
+    return <div className="settings-page account-design">
+        <h1>Settings</h1><p className="auth-subtitle">Make this space your own.</p>
+        <NotificationControls key={`notifications:${user?.id}`}/>
+        <section className="beyuno-surface account-section" aria-labelledby="account-security-heading">
+            <h2 id="account-security-heading">Account &amp; security</h2>
+            <nav className="settings-links" aria-label="Account and security">
+                <Link to="/app/profile">My Profile<span>Edit your personal information.</span></Link>
+                <Link to="/app/preferences">Dating Preferences<span>Preferred genders, age range and relationship intention.</span></Link>
+                <Link to="/forgot-password">Password recovery<span>Request a secure email link.</span></Link>
+            </nav>
+            <SecondChanceSetting/>
+        </section>
+        <section className="beyuno-surface account-section" aria-labelledby="privacy-safety-heading">
+            <h2 id="privacy-safety-heading">Privacy &amp; safety</h2>
+            <nav className="settings-links" aria-label="Privacy and safety">
+                <Link to="/account-privacy">Your data &amp; account deletion<span>Export your data, review deletion and check its status.</span></Link>
+                <Link to="/app/disclosure">Automatic profile disclosure<span>Review enrollment or withdraw your choice.</span></Link>
+                <Link to="/app/safety">Safety, notices and appeals<span>Report, Block or ask for a review.</span></Link>
+            </nav>
+        </section>
+        <section className="beyuno-surface account-section" aria-labelledby="help-heading">
+            <h2 id="help-heading">Help</h2><Link to="/app/safety">Safety and support</Link>
+            <h3>Use Beyuno your way</h3><p>Install optionally from a compatible Android or desktop browser’s menu. On iPhone or iPad, use Safari → Share → Add to Home Screen, then open the installed app to enable notifications.</p>
+            <p>You can also keep using the website. Private conversations and photos are not cached for offline viewing.</p>
+        </section>
+        <section className="beyuno-surface account-section" aria-labelledby="legal-heading">
+            <h2 id="legal-heading">Legal</h2><nav className="settings-links" aria-label="Legal"><Link to="/terms">Terms of Service</Link><Link to="/privacy">Privacy Policy</Link></nav>
+            <p>Development notices await legal and owner approval. They are not approved public Beta documents.</p>
+        </section>
+    </div>
 }

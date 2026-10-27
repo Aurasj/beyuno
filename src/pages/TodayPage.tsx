@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { NotificationControls } from '../notifications/NotificationControls'
 import { useAuth } from '../auth/useAuth'
 import { supabase } from '../lib/supabase'
-import { createDailyService, dailyCopy } from '../daily/daily-service'
+import { createDailyService } from '../daily/daily-service'
 import type { DailyStatus } from '../daily/daily-service'
+import { TodayView } from '../daily/TodayView'
 
 export function TodayPage() {
  const auth=useAuth()
@@ -38,16 +38,5 @@ export function TodayContent({userId,previewService}: {userId:string;previewServ
   catch{if(mounted.current){setStatus(null);setError(true)}}
   finally{pending.current=false;if(mounted.current)setBusy(false)}
  }
- return <section aria-busy={busy}><h1>Today</h1><p className="auth-subtitle">One person. One day. No swiping.</p>
-  <div className="auth-notice" aria-live="polite">
-   {status ? <><h2>{status.state==='disabled'?'Daily matching':status.enabled?'Matching active':'Matching paused'}</h2><p className="auth-copy">{dailyCopy[status.state]}</p>
-    {status.next_round && <p className="auth-hint">Next eligible round: {status.next_round} · Europe/Bucharest</p>}
-    {status.conversation_id && <Link className="auth-submit" to={`/app/chat/${status.conversation_id}`}>Open conversation</Link>}
-    <button className="chat-text-button" type="button" disabled={busy || (!status.enabled && (status.state==='setup' || status.state==='disabled'))} onClick={()=>void toggle()}>{busy?'Saving…':status.enabled?'Pause matching':'Resume matching'}</button>
-    <p className="auth-hint">Matching starts automatically after eligible setup. Pausing affects future matching. Disclosure and photo sharing have separate choices.</p>
-   </> : <p role={error?'alert':'status'}>{error?'We couldn’t confirm your matching status. Please refresh.':'Checking today’s matching…'}</p>}
-   <button className="chat-text-button" type="button" disabled={busy} onClick={()=>void refresh.current()}>Refresh</button>
-  </div>
-  <nav className="preferences-links" aria-label="Your account"><Link to="/app/preferences">Dating preferences</Link><Link to="/app/disclosure">Disclosure choices</Link><Link to="/app/connections">Connections</Link><Link to="/app/profile">My Profile</Link></nav>
- </section>
+ return <TodayView status={status} error={error} busy={busy} refresh={()=>void refresh.current()} change={()=>void toggle()}/>
 }

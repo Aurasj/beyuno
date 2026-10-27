@@ -1,0 +1,15 @@
+.connections-page { min-width: 0; color: var(--beyuno-text); font-family: var(--beyuno-font-family); }
+.connections-page > :is(.beyuno-status,.connections-empty) { margin-top: 1.5rem; }
+.connections-page h2 { font-size: 1.125rem; line-height: 1.5; }
+.connection-tiles { display: grid; gap: .75rem; margin-top: 1.5rem; padding: 0; list-style: none; }
+.connection-tiles .beyuno-surface { padding: .75rem 1rem; background: var(--beyuno-background); }
+.app-shell .connection-open { display: flex; align-items: center; gap: 1rem; min-height: 3.5rem; color: var(--beyuno-text); text-decoration: none; }
+.connection-open > span { flex: 1; min-width: 0; }
+.connection-open > svg { color: var(--beyuno-primary); flex-shrink: 0; }
+.connection-open small { display: block; color: var(--beyuno-text-secondary); font-size: .75rem; margin-top: .25rem; }
+.connection-safety { display: flex; gap: 1.25rem; margin-left: 2.375rem; font-size: .75rem; }
+.connection-safety a { display: inline-flex; align-items: center; min-height: var(--beyuno-control-size); }
+.connections-empty { display: grid; justify-items: start; gap: 1rem; }
+.connections-empty > svg { color: var(--beyuno-primary); }
+.connections-empty p { color: var(--beyuno-text-secondary); line-height: 1.7; }
+.connections-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.25rem; }

@@ -15,6 +15,8 @@ import { ChatPage } from '../pages/ChatPage'
 import { MatchRedirectPage } from '../pages/MatchRedirectPage'
 import { ConnectionsPage } from '../pages/ConnectionsPage'
 import { ProfilePage } from '../pages/ProfilePage'
+import { EditProfilePage } from '../pages/EditProfilePage'
+import { ProfileDetailsPage } from '../pages/ProfileDetailsPage'
 import { SettingsPage } from '../pages/SettingsPage'
 import { AccountDeletionPage } from '../pages/AccountDeletionPage'
 import { AccountPrivacyPage } from '../pages/AccountPrivacyPage'
@@ -73,6 +75,9 @@ export const router = createBrowserRouter([
       { path: '/app/notification/:deliveryId', element: <NotificationRedirectPage /> },
       { path: '/app/connections', element: <ConnectionsPage /> },
       { path: '/app/profile', element: <ProfilePage /> },
+      { path: '/app/profile/edit', element: <EditProfilePage /> },
+      { path: '/app/profile/interests', element: <ProfileDetailsPage /> },
+      { path: '/app/profile/photos', element: <ProfileDetailsPage photos /> },
       { path: '/app/settings', element: <SettingsPage /> },
       { path: '/app/disclosure', element: <DisclosureEnrollmentPage /> },
       { path: '/app/preferences', element: <PreferencesPage /> },

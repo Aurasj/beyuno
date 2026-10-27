@@ -3,7 +3,8 @@ import { AuthLayout } from '../components/AuthLayout'
 
 export function LegalPlaceholderPage({ document }: { document: 'terms' | 'privacy' }) {
   return (
-    <AuthLayout>
+    <AuthLayout variant="entry">
+      <article className="legal-document">
       <h1>{document === 'terms' ? 'Terms of Service' : 'Privacy Policy'}</h1>
       <div className="auth-notice"><strong>Draft development notice — not approved for public Beta.</strong></div>
       <p className="auth-copy">The controller identity, contact and lawful processing and retention decisions require owner and legal review. These technical controls do not establish GDPR compliance. Public launch is blocked until these details and an effective rights-request channel are published.</p>
@@ -20,6 +21,7 @@ export function LegalPlaceholderPage({ document }: { document: 'terms' | 'privac
       </>}
       <p><Link to="/account-privacy">Account privacy and data requests</Link></p>
       <Link className="auth-back" to="/signup">Back to signup</Link>
+      </article>
     </AuthLayout>
   )
 }

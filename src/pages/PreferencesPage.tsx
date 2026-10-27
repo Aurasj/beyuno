@@ -59,9 +59,6 @@ function PreferencesContent({ userId, summary }: { userId: string; summary: bool
     } catch { if (mounted.current) setSaveError(true) }
     finally { pending.current = false; if (mounted.current) setBusy(false) }
   }
-  function error(field: keyof Preferences) {
-    return errors[field] ? <p id={`${field}-error`} className="auth-error" role="alert">{errors[field]}</p> : null
-  }
   const heading = <h1>{summary ? 'Today' : 'Dating Preferences'}</h1>
   if (!draft) return <>{heading}{loadError ? <><p className="auth-error" role="alert">We couldn’t load your preferences. Check your connection and try again.</p><button className="auth-submit mt-6" type="button" onClick={() => { setLoadError(false); setAttempt(value => value + 1) }}>Try again</button></> : <p className="auth-copy" role="status">Loading your preferences…</p>}</>
   if (summary) return <>{heading}<p className="auth-subtitle">One person. One day. No swiping.</p>
@@ -69,9 +66,28 @@ function PreferencesContent({ userId, summary }: { userId: string; summary: bool
     <Link className="auth-back" to="/app/preferences">{configured ? 'Edit dating preferences' : 'Set dating preferences'}</Link>
     <nav className="preferences-links" aria-label="Your account"><Link to="/app/chat">Conversation</Link><Link to="/app/profile">My Profile</Link><Link to="/app/settings">Settings</Link></nav>
   </>
-  return <div className="preferences">{heading}<p className="auth-subtitle">What feels right for you? These preferences are separate from your profile. There are no location limits.</p>
+  return <div className="preferences profile-design">{heading}<p className="auth-subtitle">What feels right for you? These preferences are separate from your profile. There are no location limits.</p>
     <form ref={form} className="auth-form" noValidate onSubmit={submit} aria-busy={busy}>
       <fieldset className="auth-fields" disabled={busy}><legend className="sr-only">Dating preferences</legend>
+        <PreferenceFields draft={draft} errors={errors} change={change} />
+        {saveError && <p className="auth-error" role="alert">We couldn’t save your preferences. Your edits are still here. Check your connection and try saving again. If your session expired, log in again.</p>}
+        <p className="auth-hint">Preferences apply to future rounds, not existing conversations. When matching is available, admitted accounts with completed setup participate automatically. Manage participation on Today; disclosure enrollment is a separate choice.</p>
+        <button className="auth-submit" type="submit">{busy ? 'Saving…' : 'Save preferences'}</button>
+      </fieldset>
+      <p className="auth-hint" role="status">{busy ? 'Saving your preferences…' : saved ? 'Your preferences have been saved.' : ''}</p>
+    </form>
+  </div>
+}
+
+// Shared presentation only; callers retain their existing validators and services.
+export function PreferenceFields({ draft, errors, change }: {
+  draft: Preferences; errors: PreferenceErrors;
+  change: <K extends keyof Preferences>(field: K, value: Preferences[K]) => void
+}) {
+  function error(field: keyof Preferences) {
+    return errors[field] ? <p id={`${field}-error`} className="auth-error" role="alert">{errors[field]}</p> : null
+  }
+  return <>
         <fieldset className="preferences-group" aria-describedby={errors.preferred_genders ? 'preferred_genders-error' : undefined}>
           <legend className="auth-label">Who would you like to meet?</legend><p className="auth-hint">Choose one or more gender categories.</p>
           {GENDERS.map(item => <label className={`preference-option${draft.preferred_genders.includes(item.value) ? ' is-selected' : ''}`} key={item.value}>
@@ -86,11 +102,5 @@ function PreferencesContent({ userId, summary }: { userId: string; summary: bool
         <fieldset className="preferences-group" aria-describedby={errors.relationship_intention ? 'relationship_intention-error' : undefined}><legend className="auth-label">What are you looking for?</legend>
           {INTENTIONS.map(item => <label className={`preference-option${draft.relationship_intention === item.value ? ' is-selected' : ''}`} key={item.value}><input type="radio" name="relationship_intention" value={item.value} checked={draft.relationship_intention === item.value} required onChange={() => change('relationship_intention', item.value)} /><span>{item.label}<small>{item.description}</small></span></label>)}{error('relationship_intention')}
         </fieldset>
-        {saveError && <p className="auth-error" role="alert">We couldn’t save your preferences. Your edits are still here. Check your connection and try saving again. If your session expired, log in again.</p>}
-        <p className="auth-hint">For admitted beta accounts, completed setup starts daily matching automatically. You can Pause from Today. Allow second chances defaults to on and is editable in Settings; second-chance matching is not enabled yet. Profile disclosure requires its own informed choice.</p>
-        <button className="auth-submit" type="submit">{busy ? 'Saving…' : 'Save preferences'}</button>
-      </fieldset>
-      <p className="auth-hint" role="status">{busy ? 'Saving your preferences…' : saved ? 'Your preferences have been saved.' : ''}</p>
-    </form><nav className="preferences-links" aria-label="Return to your account"><Link to="/app/today">Back to Today</Link><Link to="/app/settings">Settings</Link></nav>
-  </div>
+  </>
 }

@@ -302,3 +302,14 @@ test('completion crossing to the app rechecks the database instead of reusing th
   assert.equal(page.render().props.children, 'APP')
   assert.equal(page.calls.resolve, 2)
 })
+
+test('only exact Profile child returns are admitted and none bypass onboarding',async()=>{
+ const {loadTs}=await import('./load-ts.mjs')
+ const {safeReturnPath,destinationWithReturnPath}=await loadTs('../src/auth/return-path.ts')
+ for(const path of ['/app/profile/edit','/app/profile/interests','/app/profile/photos']){
+  assert.equal(safeReturnPath(path),path)
+  assert.equal(destinationWithReturnPath('/onboarding',path),'/onboarding')
+  assert.equal(destinationWithReturnPath('/app/today',path),path)
+  for(const bad of [path+'?next=/app/today',path+'#fragment',path+'/extra',path.replace('/profile/','/profile%2f/'),'https://attacker.invalid'+path,'//attacker.invalid'+path])assert.equal(safeReturnPath(bad),null)
+ }
+})

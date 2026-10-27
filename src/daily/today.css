@@ -1,0 +1,29 @@
+.today-screen { min-width: 0; color: var(--beyuno-text); font-family: var(--beyuno-font-family); overflow-wrap: anywhere; }
+.today-heading { margin-bottom: 1.75rem; }
+.today-screen .today-state {
+  display: grid; justify-items: start; gap: 1.25rem; padding: clamp(1rem, 4vw, 1.75rem);
+  background: var(--beyuno-background); box-shadow: none;
+}
+.today-state-icon { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 50%; background: var(--beyuno-elevated); color: var(--beyuno-primary); }
+.today-screen h2 { font-size: clamp(1.25rem, 4vw, 1.75rem); line-height: var(--beyuno-leading-heading); font-weight: var(--beyuno-weight-semibold); letter-spacing: -.025em; }
+.today-copy { margin-top: .75rem; color: var(--beyuno-text-secondary); font-size: .9375rem; line-height: 1.7; }
+.today-participation { font-size: .875rem; color: var(--beyuno-text-secondary); }
+.today-participation strong { color: var(--beyuno-text); font-weight: var(--beyuno-weight-semibold); }
+.today-eligibility { font-size: .875rem; color: var(--beyuno-text-secondary); }
+.today-eligibility time { color: var(--beyuno-text); }
+.today-actions { display: flex; flex-wrap: wrap; gap: .75rem; width: 100%; margin-top: 1rem; }
+.today-actions > :is(a, button) { flex: 1 1 10rem; text-align: center; }
+.app-shell .today-screen a.beyuno-button { color: var(--beyuno-on-primary); text-decoration: none; }
+.app-shell .today-screen a.beyuno-button--secondary { color: var(--beyuno-text); }
+.today-boundary { padding-top: 1rem; border-top: 1px solid var(--beyuno-border); color: var(--beyuno-text-secondary); font-size: .8125rem; }
+.today-schedule { display: flex; align-items: flex-start; gap: .75rem; color: var(--beyuno-text-secondary); font-size: .8125rem; margin-top: 1.5rem; }
+.today-schedule svg { flex-shrink: 0; margin-top: .2rem; color: var(--beyuno-primary); }
+.today-links { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin-top: 1rem; font-size: .875rem; }
+.today-links a { display: inline-flex; align-items: center; min-height: var(--beyuno-control-size); }
+.today-unavailable { display: grid; gap: 1rem; }
+.today-unavailable h2 { margin-bottom: .75rem; }
+.today-sheet { display: grid; gap: 1rem; }
+.today-sheet .today-copy { margin-top: 0; }
+.today-sheet .beyuno-button { width: 100%; }
+.today-screen :is(a, button):focus-visible { outline: var(--beyuno-focus-width) solid var(--beyuno-focus-color); outline-offset: var(--beyuno-focus-offset); }
+@media (prefers-reduced-motion: reduce) { .today-screen * { transition: none; animation: none; } }

@@ -1,3 +1,4 @@
+@import './profile-design.css';
 .my-profile { min-width: 0; overflow-wrap: anywhere; }
 .profile-summary { display: flex; gap: 16px; align-items: center; margin-top: 28px; }
 .profile-summary > div { min-width: 0; }

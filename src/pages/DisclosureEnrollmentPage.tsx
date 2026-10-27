@@ -5,7 +5,7 @@ import { createDisclosureEnrollmentService } from '../profile/disclosure-enrollm
 import { DisclosureEnrollmentPanel } from '../profile/DisclosureEnrollmentPanel'
 function Enrollment({ userId }: { userId: string }) {
  const service=useMemo(()=>createDisclosureEnrollmentService(supabase,userId),[userId])
- return <DisclosureEnrollmentPanel service={service}/>
+ return <div className="profile-design"><DisclosureEnrollmentPanel service={service}/></div>
 }
 export function DisclosureEnrollmentPage() {
  const auth=useAuth()

@@ -21,14 +21,17 @@ test('peer disclosure demo browser integration',{skip:process.env.RUN_CHAT_DISCL
   const page=await context.newPage();page.setDefaultTimeout(8000);page.on('pageerror',()=>errors.push('page_error'))
   const peer=page.getByRole('region',{name:'About your connection',exact:true}),progress=page.getByRole('region',{name:'Conversation milestones',exact:true})
   const controls=page.locator('.chat-demo-controls')
-  async function openControls(){if(await controls.getAttribute('open')===null)await controls.locator('summary').click()}
+  const discover=()=>page.getByRole('dialog',{name:'Discover',exact:true})
+  async function closeDiscover(){if(await discover().isVisible())await page.keyboard.press('Escape')}
+  async function openDiscover(){if(!await discover().isVisible())await page.getByRole('button',{name:'Discover',exact:true}).click()}
+  async function openControls(){await closeDiscover();if(await controls.getAttribute('open')===null)await controls.locator('summary').click()}
   async function closeControls(){if(await controls.getAttribute('open')!==null)await controls.locator('summary').click()}
   async function choose(label,value){
-   await openControls();await page.getByLabel(label,{exact:true}).selectOption(value);await closeControls()
+   await openControls();await page.getByLabel(label,{exact:true}).selectOption(value);await closeControls();await openDiscover()
    await page.waitForFunction(()=>document.querySelector('.chat-peer')?.getAttribute('aria-busy')==='false')
   }
   async function noPersonal(){assert.equal(await peer.getByText('Demo Alex',{exact:true}).count(),0);assert.equal(await peer.locator('.chat-peer-bio').count(),0)}
-  await page.goto(origin+'/__dev/chat?demo=1',{timeout:30000});await peer.getByText('Anonymous for now. Let the conversation lead.',{exact:true}).waitFor()
+  await page.goto(origin+'/__dev/chat?demo=1',{timeout:30000});await openDiscover();await peer.getByText('Anonymous for now. Let the conversation lead.',{exact:true}).waitFor()
   await t.test('all five levels render only released fields, with photos always locked',async()=>{
    for(let level=0;level<=4;level++){
     await choose('Conversation progress','level-'+level)
@@ -55,18 +58,18 @@ test('peer disclosure demo browser integration',{skip:process.env.RUN_CHAT_DISCL
   })
   await t.test('server/offline failure clears cached profile, narrow retry restores authorized values',async()=>{
    await openControls();await page.getByRole('button',{name:'Fail next details refresh',exact:true}).click();await closeControls()
-   await page.getByRole('button',{name:'Refresh',exact:true}).click();await peer.getByText('Shared details are unavailable right now.',{exact:true}).waitFor();await noPersonal()
+   await closeDiscover();await page.getByRole('button',{name:'Refresh',exact:true}).click();await openDiscover();await peer.getByText('Shared details are unavailable right now.',{exact:true}).waitFor();await noPersonal()
    await peer.getByRole('button',{name:'Retry details',exact:true}).click();await peer.getByText('Demo Alex',{exact:true}).waitFor()
    await openControls();await page.getByRole('button',{name:'Fail next refresh',exact:true}).click();await closeControls()
-   await page.getByRole('button',{name:'Refresh',exact:true}).click();await peer.getByText('Shared details are unavailable right now.',{exact:true}).waitFor();await noPersonal()
-   await page.getByRole('button',{name:'Refresh',exact:true}).click();await peer.getByText('Demo Alex',{exact:true}).waitFor()
+   await closeDiscover();await page.getByRole('button',{name:'Refresh',exact:true}).click();await openDiscover();await peer.getByText('Shared details are unavailable right now.',{exact:true}).waitFor();await noPersonal()
+   await closeDiscover();await page.getByRole('button',{name:'Refresh',exact:true}).click();await openDiscover();await peer.getByText('Demo Alex',{exact:true}).waitFor()
   })
   await t.test('focus refresh and acknowledged send retain approved profile; pagination remains usable',async()=>{
    await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await peer.getByText('Checking shared details…',{exact:true}).waitFor();await peer.getByText('Demo Alex',{exact:true}).waitFor()
-   await page.getByLabel('Your message',{exact:true}).fill('Synthetic hello');await page.getByRole('button',{name:'Send message',exact:true}).click()
-   await page.getByText('Synthetic hello',{exact:true}).waitFor();await peer.getByText('Demo Alex',{exact:true}).waitFor()
-   await choose('Conversation progress','history');await page.getByRole('button',{name:'Load earlier messages',exact:true}).click()
-   await page.waitForFunction(()=>document.querySelectorAll('.chat-message').length===60);await peer.getByText('Demo Alex',{exact:true}).waitFor()
+   await closeDiscover();await page.getByLabel('Your message',{exact:true}).fill('Synthetic hello');await page.getByRole('button',{name:'Send message',exact:true}).click()
+   await page.getByText('Synthetic hello',{exact:true}).waitFor();await openDiscover();await peer.getByText('Demo Alex',{exact:true}).waitFor()
+   await choose('Conversation progress','history');await closeDiscover();await page.getByRole('button',{name:'Load earlier messages',exact:true}).click()
+   await page.waitForFunction(()=>document.querySelectorAll('.chat-message').length===60);await openDiscover();await peer.getByText('Demo Alex',{exact:true}).waitFor()
   })
   await t.test('mobile and narrow layouts keep details readable and composer clear',async()=>{
    for(const [width,height] of [[390,844],[320,640]]){
@@ -75,10 +78,10 @@ test('peer disclosure demo browser integration',{skip:process.env.RUN_CHAT_DISCL
      await choose('Conversation progress',example)
      if(['level-3','level-4'].includes(example))await peer.locator('summary').click()
      const geometry=await page.evaluate(()=>{
-      const p=document.querySelector('.chat-peer').getBoundingClientRect(),c=document.querySelector('.chat-composer').getBoundingClientRect(),panel=document.querySelector('.chat-panel').getBoundingClientRect(),messages=document.querySelector('.chat-messages').getBoundingClientRect()
-      return{overflow:document.documentElement.scrollWidth>innerWidth,peerBottom:p.bottom,composerTop:c.top,composerBottom:c.bottom,panelBottom:panel.bottom,messageHeight:messages.height}
+      const p=document.querySelector('dialog[open]').getBoundingClientRect(),c=document.querySelector('.chat-composer').getBoundingClientRect(),panel=document.querySelector('.chat-panel').getBoundingClientRect(),messages=document.querySelector('.chat-messages').getBoundingClientRect()
+      return{overflow:document.documentElement.scrollWidth>innerWidth,sheetTop:p.top,sheetBottom:p.bottom,viewport:innerHeight,composerTop:c.top,composerBottom:c.bottom,panelBottom:panel.bottom,messageHeight:messages.height}
      })
-     assert.equal(geometry.overflow,false);assert.ok(geometry.peerBottom<=geometry.composerTop);assert.ok(geometry.composerBottom<=geometry.panelBottom+1);assert.ok(geometry.messageHeight>=32,'messages retain usable space')
+     assert.equal(geometry.overflow,false);assert.ok(geometry.sheetTop>=0&&geometry.sheetBottom<=geometry.viewport+1);assert.ok(geometry.composerBottom<=geometry.panelBottom+1);assert.ok(geometry.messageHeight>=32,'messages retain usable space')
     }
     if(width===390){
      await choose('Conversation progress','level-3');await peer.locator('summary').click()

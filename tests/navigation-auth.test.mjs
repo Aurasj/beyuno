@@ -43,25 +43,30 @@ test('secondary, chat, onboarding and unknown paths never select primary navigat
   }
 })
 const { ProtectedRoute } = await load('../src/auth/ProtectedRoute.tsx', {
-  'react-router-dom': { Outlet: 'outlet', useLocation: () => ({ pathname: '/app/profile' }) },
+  'react-router-dom': { Outlet: 'outlet', useLocation: () => ({ pathname }) },
   '../components/AuthResolution': { AuthResolution: 'guard' },
   '../components/AuthLayout': { AuthLayout: 'auth-layout' },
   '../components/AppShell': { AppShell: 'app-shell' },
   '../components/LogoutButton': { LogoutButton: 'logout' },
 })
-test('the shell and its outlet/logout stay inside the existing verified Auth guard', () => {
+test('the shell stays inside the verified guard; logout appears only in Settings and standalone onboarding', () => {
+  pathname = '/app/profile'
   const tree = ProtectedRoute({ destination: '/app/today' })
   assert.equal(tree.type, 'guard'); assert.equal(tree.props.requiredDestination, '/app/today')
   assert.equal(tree.props.returnTo, '/app/profile')
   assert.equal(tree.props.children.type, 'app-shell')
-  assert.equal(findAll(tree, 'outlet').length, 1); assert.equal(findAll(tree, 'logout').length, 1)
+  assert.equal(findAll(tree, 'outlet').length, 1); assert.equal(findAll(tree, 'logout').length, 0)
+  for (pathname of ['/app/today', '/app/connections', '/app/profile/edit', '/app/preferences', '/app/disclosure', '/app/profile/photos']) assert.equal(findAll(ProtectedRoute({ destination: '/app/today' }), 'logout').length, 0)
+  for (pathname of ['/app/settings', '/app/settings/']) assert.equal(findAll(ProtectedRoute({ destination: '/app/today' }), 'logout').length, 1)
+  pathname = '/onboarding'
+  assert.equal(findAll(ProtectedRoute({ destination: '/onboarding' }), 'logout').length, 1)
 })
 test('chat and onboarding retain their existing layouts with no application shell', () => {
   for (const props of [{ destination: '/app/today', layout: 'chat' }, { destination: '/onboarding' }]) {
     const tree = ProtectedRoute(props)
     assert.equal(tree.type, 'guard'); assert.equal(tree.props.children.type, 'auth-layout')
     assert.equal(findAll(tree, 'app-shell').length, 0)
-    assert.equal(tree.props.children.props.variant, props.layout ?? 'default')
+    assert.equal(tree.props.children.props.variant, props.layout ?? 'entry')
   }
 })
 const { AuthLayout } = await load('../src/components/AuthLayout.tsx', {

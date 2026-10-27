@@ -664,19 +664,27 @@ test('documented installer never treats SQL errors, timeouts, signals or missing
 
 const require=createRequire(import.meta.url)
 const componentCode=ts.transpileModule(await readFile(new URL('../src/privacy/PrivacyControls.tsx',import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText
+const privacyUi={}
+for(const name of ['Button','Field','Surface']) {
+ const exports={}
+ const code=ts.transpileModule(await readFile(new URL('../src/components/ui/'+name+'.tsx',import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText
+ runInNewContext(code,{exports,require:n=>n==='react'?{useId:()=> 'privacy-test-field'}:require(n)})
+ privacyUi[name]=exports[name]
+}
 function controls(options={}) {
   const states=[],refs=[],calls=[];let i=0,j=0
   const auth={user:identity}
   const service={async requestDeletion(...args){calls.push(['request',...args]);if(options.fail)throw Error('PRIVATE');return {state:'queued'}},async exportData(){calls.push(['export']);return personal()}}
   const mocks={
     react:{useState(initial){const n=i++;if(!(n in states))states[n]=initial;return [states[n],v=>states[n]=v]},useRef(initial){return refs[j++]??=( {current:initial} )},useEffect(f){f()}},
+    '../components/ui/Button':{Button:privacyUi.Button},'../components/ui/Field':{Field:privacyUi.Field},'../components/ui/Surface':{Surface:privacyUi.Surface},'../styles/account-design.css':{},
     'react-router-dom':{Link:'a'},'../auth/useAuth':{useAuth:()=>auth},'../lib/supabase':{supabase:{auth:{getSession:async()=>({data:{session:options.otherSession?{user:{id:other}}:null}})}}},
     './privacy-service':{createPrivacyService:()=>service},'./privacy-receipt':{prepareDeletionReceipt(){calls.push(['receipt']);if(options.storageFail)throw Error('denied');return 'a'.repeat(64)}},
   }
   const exports={}
   runInNewContext(componentCode,{exports,require:n=>mocks[n]??require(n),window:{location:{assign:p=>calls.push(['navigate',p])}},Blob,URL:{createObjectURL:()=>{calls.push(['blob']);return 'blob:synthetic'},revokeObjectURL(){}},document:{createElement:()=>({click(){calls.push(['download'])}})},setTimeout:f=>f()})
   function render(){i=0;j=0;return exports.PrivacyControls()}
-  function find(tree,predicate){if(!tree||typeof tree!=='object')return;if(predicate(tree))return tree;for(const c of [tree.props?.children].flat(Infinity)){const v=find(c,predicate);if(v)return v}}
+  function find(tree,predicate){if(!tree||typeof tree!=='object')return;if(Object.values(privacyUi).includes(tree.type))return find(tree.type(tree.props),predicate);if(predicate(tree))return tree;for(const c of [tree.props?.children].flat(Infinity)){const v=find(c,predicate);if(v)return v}}
   const button=()=>find(render(),n=>n.type==='button'&&n.props.children==='Request account deletion')
   function change(type,value){find(render(),n=>n.type==='input'&&(type==='confirmation'?!n.props.type:n.props.type===type)).props.onChange({target:type==='checkbox'?{checked:value}:{value}})}
   return {render,calls,change,button}

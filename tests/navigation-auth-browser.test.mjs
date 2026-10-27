@@ -90,6 +90,8 @@ test('Phase 2 responsive navigation, Landing and guarded Auth previews', { skip:
       await page.getByRole('heading', { name: 'Settings sentinel' }).waitFor()
       assert.equal(await nav().count(), 0)
       await page.getByRole('link', { name: 'Back to Profile' }).click(); await nav().waitFor()
+      assert.equal(await page.getByRole('button', { name: 'Log out', exact: true }).count(), 0)
+      await page.getByRole('link', { name: 'Settings', exact: true }).click()
       await page.getByRole('button', { name: 'Log out', exact: true }).click()
       await page.getByRole('heading', { name: 'Welcome back' }).waitFor()
       assert.equal(await nav().count(), 0)
@@ -160,7 +162,7 @@ test('Phase 2 responsive navigation, Landing and guarded Auth previews', { skip:
               // At enlarged text the mobile navigation is taller; the final control
               // must remain scrollable above it rather than being covered forever.
               await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
-              const footer = await page.getByRole('button', { name: 'Log out', exact: true }).boundingBox(), navigation = await nav().boundingBox()
+              const footer = await page.locator('#app-content .auth-card').boundingBox(), navigation = await nav().boundingBox()
               if (width < 768) assert.ok(footer.y + footer.height <= navigation.y, 'Bottom navigation covers the final control')
             }
           }
