@@ -13,13 +13,14 @@ export const people=Object.freeze([
 const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value)
 const ids=s=>`array[${s.users.map(u=>q(u.id)+'::uuid').join(',')}]`
 const strings=values=>`array[${values.map(q).join(',')}]::text[]`
-export function newScenario(disclosure='all') {
+export function newScenario(disclosure='all',{wallTime=false}={}) {
  assert.ok(['all','pair','none'].includes(disclosure),'disclosure_choice_required')
- return {schema:1,id:randomUUID(),root:randomUUID(),round:null,scope:null,date:null,status:'planned',identity:null,
+ return {schema:1,...(wallTime?{mode:'wall-time'}:{}),id:randomUUID(),root:randomUUID(),round:null,scope:null,date:null,status:'planned',identity:null,
   users:people.map((p,i)=>({slot:p.slot,id:randomUUID(),password:'Aa1!'+randomBytes(24).toString('base64url'),disclosure:disclosure==='all'||(disclosure==='pair'&&i<2)})),rounds:[],events:[]}
 }
 export function validateScenario(s) {
  assert.ok(s?.schema===1&&uuid(s.id)&&uuid(s.root),'scenario_record_rejected')
+ assert.ok(s.mode===undefined||s.mode==='wall-time','scenario_mode_rejected')
  assert.ok(['planned','ready','prepared','published','finalized','cleaned','pending','uncertain'].includes(s.status),'scenario_status_rejected')
  assert.ok(Array.isArray(s.users)&&s.users.length===4&&new Set(s.users.map(u=>u.id)).size===4,'exact_new_cohort_required')
  s.users.forEach((u,i)=>assert.ok(u.slot===people[i].slot&&uuid(u.id)&&/^Aa1![A-Za-z0-9_-]{32}$/.test(u.password)&&typeof u.disclosure==='boolean','fixture_identity_rejected'))
@@ -60,9 +61,14 @@ export function guardSql(s) {
 }
 export function createSql(s,solver) {
  validateScenario(s);assert.equal(s.status,'pending');assert.match(solver,/^[a-f0-9]{64}$/)
+ const wall=s.mode==='wall-time'
  return `${sealSql}do $create$ declare started timestamptz:=clock_timestamp();d date;notice jsonb;begin
  if exists(select 1 from auth.users where id=any(${ids(s)})) or exists(select 1 from private.matching_rounds where id=${q(s.root)}) then raise exception 'Fresh identities required';end if;
- select greatest((clock_timestamp() at time zone 'Europe/Bucharest')::date+2,coalesce(max(round_date)+1,current_date+2)) into d from private.matching_rounds;
+ ${wall?`select greatest(private.matching_next_round(started),coalesce(max(round_date)+1,private.matching_next_round(started))) into d from private.matching_rounds;
+ if (select count(*) from supabase_migrations.schema_migrations)<>55
+ or not exists(select 1 from private.notification_config where singleton and not enabled)
+ then raise exception 'Wall-time local prerequisites required';end if;`:
+ `select greatest((clock_timestamp() at time zone 'Europe/Bucharest')::date+2,coalesce(max(round_date)+1,current_date+2)) into d from private.matching_rounds;`}
  ${s.users.map((u,i)=>{const p=people[i];return `
  insert into auth.users(id,email,created_at,updated_at,email_confirmed_at,is_anonymous,instance_id,aud,role,encrypted_password,
  confirmation_token,recovery_token,email_change_token_new,email_change,email_change_token_current,reauthentication_token,raw_app_meta_data,raw_user_meta_data)
@@ -86,11 +92,15 @@ export function createSql(s,solver) {
  insert into private.matching_rounds(id,round_date,policy_version,deadline_policy) values(${q(s.root)},d,'phase-2.2-shadow','daily-fixed-expiration-v2');
  insert into private.matching_shadow_scopes(round_id,fixture_users,fixture_started_at,simulated_at,baseline)
  values(${q(s.root)},${ids(s)},started,(d+time '19:50') at time zone 'Europe/Bucharest','new_synthetic_zero');
- insert into private.synthetic_publication_scopes(round_id,solver_digest,test_now,clock_mode)
- values(${q(s.root)},${q(solver)},(d+time '19:50') at time zone 'Europe/Bucharest','controlled');
+ insert into private.synthetic_publication_scopes(round_id,solver_digest,test_now,clock_mode${wall?',clock_anchor':''})
+ values(${q(s.root)},${q(solver)},${wall?"started,'elapsed',started":"(d+time '19:50') at time zone 'Europe/Bucharest','controlled'"});
  perform private.synthetic_publication_provenance(${q(s.root)});
  perform private.operational_register_test(${q(s.root)});
+ ${wall?`-- Initialize only the scope registered above; never change an existing scenario clock.
+ update private.operational_test_scopes set clock_at=started,elapsed=true,clock_anchor=started where root_round=${q(s.root)};
+ if clock_timestamp()>=(d+time '19:55') at time zone 'Europe/Bucharest' then raise exception 'Enrollment cutoff passed';end if;`:''}
  ${s.users.map(u=>`perform private.beta_admit_contract(${q(s.root)},${q(u.id)});`).join('\n')}
+ ${wall?`if clock_timestamp()>=(d+time '19:55') at time zone 'Europe/Bucharest' then raise exception 'Enrollment cutoff passed';end if;`:''}
  end $create$;
  select jsonb_build_object('scope',o.scope_id,'round',r.id,'date',r.round_date) from private.operational_rounds o join private.matching_rounds r on r.id=o.round_id where r.id=${q(s.root)};`
 }
@@ -124,6 +134,7 @@ export function repairAuthUpdatedAtSql(s) {
  end $repair$;`
 }
 export function clockSql(s,expiry=false,cutoff=false) {
+ assert.notEqual(s.mode,'wall-time','wall_time_clock_mutation_forbidden')
  const target=expiry?
  `(select private.round_deadline(${q(s.round)},planned_publish_at)+interval '1 second' from private.matching_rounds where id=${q(s.round)})`:
  `(select ${cutoff?'cutoff_at':'planned_publish_at'} from private.matching_rounds where id=${q(s.round)})`
@@ -136,6 +147,7 @@ export function finalizeSql(s) {
  return `${clockSql(s,true)}select private.synthetic_finalize_one(id) from private.daily_matches where round_id=${q(s.round)} order by conversation_id;`
 }
 export function nextSql(s) {
+ assert.notEqual(s.mode,'wall-time','wall_time_continuation_forbidden')
  return `${guardSql(s)}do $next$ declare d date;begin
  if exists(select 1 from private.operational_rounds where scope_id=${q(s.scope)} and state<>'completed') then raise exception 'Publish the previous round first';end if;
  select max(r.round_date)+1 into d from private.operational_rounds o join private.matching_rounds r on r.id=o.round_id where o.scope_id=${q(s.scope)};
@@ -166,6 +178,7 @@ export function cleanupBlockersSql(s) {
  'browsers_or_sessions',exists(select 1 from auth.sessions where user_id=any(${ids(s)})));`
 }
 export function cleanupSql(s) {
+ assert.notEqual(s.mode,'wall-time','wall_time_cleanup_forbidden')
  // Existing owner-only teardown retains all SQL provenance checks. No new deletion privilege.
  return `${guardSql(s)}${cleanupOperationalFixtureSql({round:s.root,scope:s.scope})}
  do $gone$ begin

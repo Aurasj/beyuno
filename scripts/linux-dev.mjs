@@ -7,8 +7,16 @@ import {prepareOperational} from './matching-operational.mjs'
 import {newScenario,people,createSql,clockSql,finalizeSql,nextSql,inspectSql,cleanupBlockersSql,cleanupSql} from './linux-dev/scenario.mjs'
 import {liveRuntime,credentialDirectory} from './linux-dev/runtime.mjs'
 import {createDiagnostics,formatFailure} from './linux-fresh/diagnostics.mjs'
+import {wallCommand} from './linux-dev/wall-time.mjs'
 
 export function parseCommand(args) {
+ if(args[0]==='wall-time') {
+  const [,command,arg,...extra]=args
+  assert.ok(!extra.length&&['plan','setup','show','open','inspect','publish','finalize'].includes(command),'explicit_wall_time_command_required')
+  if(command==='open')assert.ok(people.some(p=>p.slot===arg),'fixed_person_required')
+  else assert.equal(arg,undefined,'unexpected_wall_time_argument')
+  return {command,arg,wallTime:true}
+ }
  const [command,arg,...extra]=args
  assert.ok(!extra.length&&['plan','create','show','open','prepare','round','inspect','finalize','next','cleanup'].includes(command),'explicit_developer_command_required')
  if(command==='create')assert.ok(arg===undefined||['--disclosure=all','--disclosure=pair','--disclosure=none'].includes(arg),'fixed_disclosure_option_required')
@@ -31,9 +39,10 @@ export function explain(s,report) {
  return {...report,scenario:s.id,decisions,identity_slots:Object.fromEntries(s.users.map(u=>[u.id,u.slot])),production_enabled:false}
 }
 export async function developerMain(args,{runtime=liveRuntime,log=console.log,diagnostics=createDiagnostics('linux_developer'),lifecycle={}}={}) {
- const {command,arg}=diagnostics.check('command',()=>parseCommand(args))
- if(command==='plan'){log(JSON.stringify({local_only:true,people,notes:['Fictional development fixtures; not the two manual accounts.','City is profile content; the current matcher has no location preference filter.','No database or browser operation performed.']}));return}
- const rt=await diagnostics.checkAsync('runtime_preflight',()=>runtime({diagnostics,lifecycle}))
+ const {command,arg,wallTime=false}=diagnostics.check('command',()=>parseCommand(args))
+ if(command==='plan'){log(JSON.stringify({local_only:true,...(wallTime?{mode:'wall-time',record:'dev-wall-time-scenario.json',approval:'setup, publish and finalize each require separate owner authorization',clock:'server wall time; no advance commands',signup:'separate disposable browser registration; not this Auth bootstrap'}:{}),people,notes:['Fictional development fixtures; not the two manual accounts.','City is profile content; the current matcher has no location preference filter.','No database or browser operation performed.']}));return}
+ const rt=await diagnostics.checkAsync('runtime_preflight',()=>runtime({diagnostics,lifecycle,...(wallTime?{wallTime:true}:{})}))
+ if(wallTime)return diagnostics.checkAsync('scenario_state',()=>wallCommand(command,arg,rt,{log,credentialPath:credentialDirectory}))
  let s=diagnostics.check('state_read',()=>rt.read())
  if(command==='show'&&!s){log(JSON.stringify({status:'not_started',sql_dispatch:'not_reached'}));return}
  if(command==='create') {

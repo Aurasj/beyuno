@@ -12,7 +12,9 @@ import {runChild} from '../linux-fresh/process.mjs'
 import {createDiagnostics} from '../linux-fresh/diagnostics.mjs'
 import {sealSql,guardSql,validateScenario,people} from './scenario.mjs'
 import {migrationLedgerSql} from './schema.mjs'
+import {wallGuardSql} from './wall-time.mjs'
 export const RECORD='dev-scenario.json'
+export const WALL_RECORD='dev-wall-time-scenario.json'
 export const DEVSTATE='/home/developer/.local/state/beyuno-linux-dev'
 export function localInvocation({platform=process.platform,uid=process.getuid?.(),cwd=process.cwd(),tty=process.stdin.isTTY,env=process.env}={}) {
  assert.ok(platform==='linux'&&uid===1000&&cwd===ROOT&&tty,'local_owner_terminal_required')
@@ -39,17 +41,23 @@ function privateDirectory(path) {
  const s=canonicalPath(path)
  assert.ok(s.isDirectory()&&s.uid===process.getuid()&&(s.mode&0o7777)===0o700,'private_directory_required')
 }
-export function readScenario() {
- privateDirectory(DEVSTATE)
- const s=readRecord(RECORD,DEVSTATE)
- return s?validateScenario(s):null
+function recordMode(s,record) {
+ assert.ok([RECORD,WALL_RECORD].includes(record),'fixed_scenario_record_required')
+ if(s)assert.equal(s.mode,record===WALL_RECORD?'wall-time':undefined,'scenario_record_mode_changed')
+ return s
 }
-export function saveScenario(s) {
- validateScenario(s);writeRecord(RECORD,s,{dir:DEVSTATE,exclusive:!readRecord(RECORD,DEVSTATE)})
+export function readScenario(record=RECORD) {
+ recordMode(null,record)
+ privateDirectory(DEVSTATE)
+ const s=readRecord(record,DEVSTATE)
+ return recordMode(s?validateScenario(s):null,record)
+}
+export function saveScenario(s,record=RECORD) {
+ recordMode(validateScenario(s),record);writeRecord(record,s,{dir:DEVSTATE,exclusive:!readRecord(record,DEVSTATE)})
  const dir=credentialDirectory(s)
  try{privateDirectory(dir)}catch(e){if(e.code==='ENOENT'&&s.status==='pending'&&s.scope===null)return;throw e}
  // Per-scenario record survives the next cohort replacing the current pointer.
- writeRecord(RECORD,s,{dir,exclusive:!readRecord(RECORD,dir)})
+ writeRecord(record,s,{dir,exclusive:!readRecord(record,dir)})
 }
 export function credentialDirectory(s){return DEVSTATE+'/dev-scenario-'+s.id}
 export function browserDirectory(s,slot) {
@@ -83,26 +91,37 @@ export function openFirefox(s,slot,launch=spawn) {
  const child=launch('/usr/bin/firefox',['--no-remote','--profile',dir,'http://localhost:5173/login'],{env,detached:true,stdio:'ignore'})
  child.on('error',()=>{process.stderr.write('Firefox launch failed; no database action was performed.\n')});child.unref()
 }
-export async function liveRuntime({inspect=inspectFresh,run=runChild,signal,diagnostics=createDiagnostics('linux_developer'),lifecycle={},invocation=localInvocation,directory=privateDirectory,
- checkFrontend=()=>frontendConfig(loadEnv('development',ROOT,'VITE_')),stateDirectory=prepareStateDirectory,readState=readRecord,read=readScenario,save=saveScenario,lock=acquire}={}) {
+export async function liveRuntime({wallTime=false,inspect=inspectFresh,run=runChild,signal,diagnostics=createDiagnostics('linux_developer'),lifecycle={},invocation=localInvocation,directory=privateDirectory,
+ checkFrontend=()=>frontendConfig(loadEnv('development',ROOT,'VITE_')),stateDirectory=prepareStateDirectory,readState=readRecord,
+ read=()=>readScenario(wallTime?WALL_RECORD:RECORD),save=s=>saveScenario(s,wallTime?WALL_RECORD:RECORD),historical=readScenario,lock=acquire}={}) {
  diagnostics.check('invocation',invocation)
  diagnostics.check('local_state_permissions',()=>directory(STATE))
  diagnostics.check('frontend_config',checkFrontend)
- const {docker,migrations}=await diagnostics.checkAsync('runtime_preflight',inspect)
- diagnostics.check('runtime_receipts',()=>assertReceipts(docker.identity,readState))
+ const {docker,migrations}=await diagnostics.checkAsync('runtime_preflight',()=>inspect(wallTime?{continuedRuntime:true}:undefined))
+ diagnostics.check('runtime_receipts',()=>{
+  assertReceipts(docker.identity,readState)
+  if(wallTime)assert.match(docker.identity.continuityDigest,/^[a-f0-9]{64}$/,'approved_continued_runtime_required')
+ })
  await diagnostics.checkAsync('state_directory',async()=>{lifecycle.stateDirectory='attempted';await stateDirectory();lifecycle.stateDirectory='verified'})
  const command=docker.psqlCommand('beyuno_linux_developer_scenario')
  return {identity:{...docker.identity,project:PROJECT,endpoint:'http://127.0.0.1:56321'},
-  read,save,credentials:prepareCredentials,open:openFirefox,closed:assertBrowsersClosed,
+  read,save,historical,credentials:prepareCredentials,open:openFirefox,closed:assertBrowsersClosed,
   async operation(s,action,body,{mutates=true}={}) {
+   if(wallTime){
+    assert.equal(s?.mode,'wall-time','wall_time_scenario_required')
+    assert.ok(['wall-setup','wall-publish','wall-finalize','wall-inspect'].includes(action),'wall_time_operation_rejected')
+   }
    if(s?.identity)assert.deepEqual(s.identity,this.identity,'scenario_runtime_changed')
    assert.ok(!s||!['pending','uncertain','cleaned'].includes(s.status),'scenario_requires_owner_review')
    const unlock=diagnostics.check('operation_lock',()=>{lifecycle.operationLock='acquisition_unconfirmed';const release=lock();lifecycle.operationLock='acquired';return()=>{release();lifecycle.operationLock='released'}}),prior=s?.status
    let dispatched=false
+   // Re-read under the shared lock. A concurrent setup may have won after CLI parsing.
+   try{if(wallTime)assert.deepEqual(this.read(),action==='wall-setup'?null:s,'scenario_changed_before_lock')}
+   catch(error){unlock();throw error}
    const execute=async(sql,{readOnly=false,contract=false,creating=false}={})=>{
     // Only reviewed, internally constructed statements reach this closure.
     const input=diagnostics.check('sql_prepare',()=>{
-     const guard=s?.scope?guardSql(s):sealSql
+     const guard=s?.scope?(wallTime?wallGuardSql(s,action):guardSql(s)):sealSql
      const ledger=migrationLedgerSql(migrations)
      return `begin${readOnly?' read only':''};set local lock_timeout='5s';set local statement_timeout='15s';set local transaction_timeout='20s';select pg_advisory_xact_lock(2101,1);${ledger}${creating?sealSql:guard}
      ${contract?'set local role matching_contract_worker;':''}${sql}${contract?'reset role;':''}${sealSql}commit;`
