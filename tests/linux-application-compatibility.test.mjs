@@ -18,6 +18,7 @@ const config=target=>({VITE_SUPABASE_URL:target.api,VITE_SUPABASE_PUBLISHABLE_KE
 test('explicit photo commands keep legacy defaults and require a separate Linux choice',()=>{
   assert.equal(parsePhotoCommand(['--local-photo-processing']),legacyPhotoTarget)
   assert.equal(parsePhotoCommand(['--fresh-synthetic-linux-photo-processing']),linuxPhotoTarget)
+  assert.equal(parsePhotoCommand(['--continued-linux-photo-processing']),linuxPhotoTarget)
   for(const args of [[],['--local-photo-processing','linux'],['--fresh-synthetic-linux-photo-processing','--url','http://127.0.0.1:56321'],['--project',PROJECT]])assert.throws(()=>parsePhotoCommand(args))
   for(const target of [undefined,{}, {...linuxPhotoTarget}, {project:PROJECT,api:'https://remote.invalid'}])assert.throws(()=>validatePhotoTarget(target))
 })
@@ -160,4 +161,17 @@ test('existing Auth callbacks support Linux without changing committed Supabase 
   for(const config of [source,linux])for(const callback of ['http://localhost:5173/auth/callback','http://localhost:5173/reset-password'])assert.ok(config.includes('"'+callback+'"'))
   assert.ok(linux.includes('project_id = "beyuno-linux-fresh"'));assert.ok(linux.includes('port = 56324'))
   assert.match(linux,/enable_confirmations = true/);assert.match(linux,/\[auth.hook.before_user_created\]\s+enabled = true/)
+})
+
+test('continued photo startup requires explicit metadata approval and keeps the original receipt checks',async()=>{
+  const absent=runtimeFixture();absent.options.continuedRuntime=true
+  await assert.rejects(createLinuxPhotoBackend(absent.options));assert.equal(absent.calls.length,0)
+  const f=runtimeFixture();f.options.continuedRuntime=true;f.identity.continuityDigest='c'.repeat(64)
+  const original=f.options.inspect
+  f.options.inspect=async options=>{assert.deepEqual(options,{continuedRuntime:true});return original()}
+  const backend=await createLinuxPhotoBackend(f.options)
+  assert.equal(backend.localStorageKey(),'synthetic-server-only')
+  f.records['smoke.json'].status='rollback_unconfirmed'
+  await assert.rejects(backend.photoDb('photo_status','synthetic'))
+  assert.ok(!f.calls.some(c=>c.kind==='sql-fake'))
 })

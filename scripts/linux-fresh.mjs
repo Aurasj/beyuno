@@ -12,12 +12,13 @@ export function parseFreshCommand(args) {
  if(args.length!==2||args[0]!=='--fresh-synthetic-linux'||!['prepare','inspect','check','verify-clean'].includes(args[1]))throw Error('explicit_fresh_linux_command_required')
  return args[1]
 }
-export async function inspectFresh({diagnostics=createDiagnostics('fresh_inspect'),interactive=false,platform=process.platform,repo=process.cwd(),tty=process.stdin.isTTY,running=runningPlatform,verifyInputs=verifyProject,loadMigrations=verifiedMigrations,readState=readRecord}={}) {
+export async function inspectFresh({diagnostics=createDiagnostics('fresh_inspect'),interactive=false,continuedRuntime=false,platform=process.platform,repo=process.cwd(),tty=process.stdin.isTTY,running=runningPlatform,verifyInputs=verifyProject,loadMigrations=verifiedMigrations,readState=readRecord}={}) {
  diagnostics.check('invocation',()=>{
   assert.ok(platform==='linux'&&process.env.NODE_ENV!=='production'&&(!interactive||tty),'interactive_linux_development_required')
   assert.equal(repo,ROOT,'fixed_repository_required')
+  assert.ok(!continuedRuntime||!interactive,'continued_runtime_not_fresh_test')
  })
- const docker=running({diagnostics})
+ const docker=running({diagnostics,...(continuedRuntime?{continuedRuntime:true}: {})})
  await diagnostics.checkAsync('project_inputs',()=>verifyInputs({runtime:true}))
  const migrations=await diagnostics.checkAsync('migration_inputs',loadMigrations)
  if(!interactive)diagnostics.check('operation_state',()=>{
@@ -29,6 +30,7 @@ export async function inspectFresh({diagnostics=createDiagnostics('fresh_inspect
 }
 export async function runFreshCheck({signal,recovery=false,diagnostics=createDiagnostics(recovery?'fresh_recovery':'fresh_smoke'),inspect=inspectFresh,smoke=guardedSmoke,recover=verifyRecovery,run=runChild,fixture=fixtureSql,recoveryQuery=recoverySql,lifecycle={executionAttempted:false}}={}) {
  const {docker,migrations}=await inspect({diagnostics,interactive:true})
+ diagnostics.check('smoke_eligibility',()=>assert.ok(!docker.identity.continuityDigest,'populated_runtime_cannot_run_fresh_checks'))
  const execute=async(name,query)=>{
   const prepared=diagnostics.check('sql_prepare',()=>({command:docker.psqlCommand(name),input:query()}))
   // An attempted client dispatch is conservatively uncertain even on a spawn error.

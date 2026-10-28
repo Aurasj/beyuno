@@ -155,7 +155,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
     // Inspect dotenv as well as ambient variables; no hidden backend override is accepted.
     const {key}=localConfig(loadEnv('development',process.cwd(),''),target)
     const backend=target===linuxPhotoTarget
-      ?await (await import('./linux-runtime.mjs')).createLinuxPhotoBackend()
+      ?await (await import('./linux-runtime.mjs')).createLinuxPhotoBackend({continuedRuntime:process.argv[2]==='--continued-linux-photo-processing'})
       :await import('./database.mjs')
     const {createPrivateStorage}=await import('./storage.mjs')
     const {createPhotoManagement}=await import('./management.mjs')

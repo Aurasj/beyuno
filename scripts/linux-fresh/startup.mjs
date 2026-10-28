@@ -12,6 +12,7 @@ import {runChild} from './process.mjs'
 import {createDiagnostics,formatFailure} from './diagnostics.mjs'
 import {loadRuntimeApproval,validateVector,verifyVolumeMetadata,volumeNames} from './runtime-compatibility.mjs'
 import {validateContainer,freshTarget} from '../local-docker.mjs'
+import {loadContinuity,resourceSnapshot} from './continuity.mjs'
 export function assertNoResources(resources) {
  assert.deepEqual(Object.keys(resources).sort(),['containers','networks','volumes'])
  for(const [kind,items] of Object.entries(resources)) {
@@ -111,7 +112,7 @@ export function livePlatform(policy,{running=false,diagnostics=createDiagnostics
  const readInventory=()=>{
   const ids=docker(['container','ls','--all','--no-trunc','--quiet']).trim().split('\n').filter(Boolean)
   assert.ok(ids.every(id=>/^[a-f0-9]{64}$/.test(id)),'container_inventory_ambiguous')
-  const detailed=ids.map(id=>JSON.parse(docker(['container','inspect','--format','{"Names":[{{json .Name}}],"Labels":{{json .Config.Labels}},"Ports":{{json .HostConfig.PortBindings}},"Mounts":{{json .Mounts}}}',id])))
+  const detailed=ids.map(id=>JSON.parse(docker(['container','inspect','--format','{"Names":[{{json .Name}}],"Labels":{{json .Config.Labels}},"Ports":{{json .HostConfig.PortBindings}},"Mounts":{{json .Mounts}},"Id":{{json .Id}},"Image":{{json .Image}},"ConfigImage":{{json .Config.Image}},"Running":{{json .State.Running}}}',id])))
   const list=kind=>docker([kind,'ls','--quiet']).trim().split('\n').filter(Boolean)
   const volumeNames=list('volume'),networkIds=list('network')
   return {containers:detailed,volumes:volumeNames.length?JSON.parse(docker(['volume','inspect',...volumeNames])):[],networks:networkIds.length?JSON.parse(docker(['network','inspect',...networkIds])):[]}
@@ -160,20 +161,28 @@ export function saveAudit(checked,{write=writeRecord,read=readRecord}={}) {
  const record={project:PROJECT,cliVersion:VERSION,cliSha256:checked.policy.cliSha256,policyDigest:checked.policyDigest,checkedAt:new Date().toISOString(),audit:checked.inspected.audit}
  checked.diagnostics.check('audit_write',()=>write('preflight-audit.json',record,{exclusive:!read('preflight-audit.json')}))
 }
-export function runningPlatform({diagnostics=createDiagnostics('fresh_smoke'),env=process.env,loadPolicy=loadMachinePolicy,inspectPlatform=livePlatform,readState=readRecord,loadApproval=loadRuntimeApproval,metadata=verifyVolumeMetadata,vectorVerifier=validateVector}={}) {
+export function runningPlatform({diagnostics=createDiagnostics('fresh_smoke'),env=process.env,loadPolicy=loadMachinePolicy,inspectPlatform=livePlatform,readState=readRecord,loadApproval=loadRuntimeApproval,metadata=verifyVolumeMetadata,vectorVerifier=validateVector,continuedRuntime=false,continuityLoader=loadContinuity}={}) {
  const check=(stage,run)=>diagnostics.check(stage,run)
  check('environment',()=>rejectOverrides(env))
- const policy=check('machine_policy',loadPolicy),p=inspectPlatform(policy,{running:true,diagnostics})
+ const historicalPolicy=check('machine_policy',loadPolicy)
+ const historicalApproval=continuedRuntime?check('runtime_approval',()=>loadApproval(historicalPolicy)):null
+ const continuity=continuedRuntime?check('runtime_continuity',()=>continuityLoader(historicalPolicy,historicalApproval,readState)):null
+ const policy=continuity?.policy??historicalPolicy,p=inspectPlatform(policy,{running:true,diagnostics})
  const receipt=check('startup_receipt',()=>{
   const r=readState('startup.json')
   assert.equal(r?.status,'started','verified_startup_receipt_required')
-  assert.equal(r.daemonId,policy.daemonId);assert.equal(r.policyDigest,sha(JSON.stringify(policy)))
+  assert.equal(r.daemonId,historicalPolicy.daemonId);assert.equal(r.policyDigest,sha(JSON.stringify(historicalPolicy)))
   return r
  })
- const approval=check('runtime_approval',()=>loadApproval(policy))
+ const approval=continuity?.approval??check('runtime_approval',()=>loadApproval(policy))
  const c=check('database_container',()=>validateContainer(JSON.parse(p.docker(['inspect','supabase_db_'+PROJECT]))[0],freshTarget))
  const mounts=parseMounts(p.facts.mountinfo)
- const resources=check('project_inventory',()=>p.readInventory())
+ const resources=check('project_inventory',()=>{
+  const inventory=p.readInventory()
+  if(continuity)assert.deepEqual(resourceSnapshot(inventory),continuity.record.resources,'continued_project_resources_changed')
+  return inventory
+ })
+ if(continuity)check('runtime_continuity',()=>assert.equal(c.Id,continuity.record.history.database,'continued_database_replaced'))
  check('project_mounts',()=>{
  let vectorCount=0
  for(const item of resources.containers)if(item.Labels?.['com.supabase.cli.project']===PROJECT||item.Names.some(n=>n.includes(PROJECT))) {
@@ -217,7 +226,7 @@ export function runningPlatform({diagnostics=createDiagnostics('fresh_smoke'),en
  assert.equal(network.length,1,'project_network_identity_required');assert.equal(network[0].Driver,'bridge');assert.equal(network[0].Scope,'local')
  assert.equal(c.NetworkSettings.Networks[network[0].Name].NetworkID,network[0].Id,'project_network_changed')
  })
- return {identity:{daemonId:policy.daemonId,containerId:c.Id,policyDigest:receipt.policyDigest},psqlCommand:applicationName=>({file:'/usr/bin/docker',args:['--config',STATE+'/docker','--host',SOCKET,'exec','-i','-e','PGAPPNAME='+applicationName,c.Id,'psql','-X','-U','postgres','-d','postgres','-v','ON_ERROR_STOP=1','-Atq'],cwd:STAGE,env:controlledEnvironment()})}
+ return {identity:{daemonId:policy.daemonId,containerId:c.Id,policyDigest:receipt.policyDigest,...(continuity?{continuityDigest:continuity.digest}: {})},psqlCommand:applicationName=>({file:'/usr/bin/docker',args:['--config',STATE+'/docker','--host',SOCKET,'exec','-i','-e','PGAPPNAME='+applicationName,c.Id,'psql','-X','-U','postgres','-d','postgres','-v','ON_ERROR_STOP=1','-Atq'],cwd:STAGE,env:controlledEnvironment()})}
 }
 export async function startupMain(args,{signal,check=preflight,start=launch,audit=saveAudit,log=console.log,error=console.error}={}) {
  const diagnostics=createDiagnostics('command')

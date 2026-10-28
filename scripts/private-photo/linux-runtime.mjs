@@ -9,12 +9,13 @@ import {createPhotoDatabase} from './database.mjs'
 import {rejectPhotoOverrides} from './targets.mjs'
 import {createPrivacyDatabase} from '../account-privacy/database.mjs'
 
-export async function createLinuxPhotoBackend({platform=process.platform,env=process.env,inspect=inspectFresh,readState=readRecord,inspectContainer=execFileSync,execute=execFile}={}) {
+export async function createLinuxPhotoBackend({platform=process.platform,env=process.env,continuedRuntime=false,inspect=inspectFresh,readState=readRecord,inspectContainer=execFileSync,execute=execFile}={}) {
   assert.equal(platform,'linux','linux_photo_platform_required')
   rejectPhotoOverrides(env)
   // Includes policy, daemon/storage provenance, helper, Vector approval, inputs and locks.
-  const {docker}=await inspect()
+  const {docker}=await inspect(continuedRuntime?{continuedRuntime:true}:undefined)
   const identity=docker.identity
+  if(continuedRuntime)assert.match(identity.continuityDigest,/^[a-f0-9]{64}$/,'continued_photo_approval_required')
   assert.match(identity.containerId,/^[a-f0-9]{64}$/,'verified_database_identity_required')
   let unconfirmed=false
   function idle() {

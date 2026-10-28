@@ -7,7 +7,7 @@ const preflightStages=[
 ]
 const startupStages=['terminal','initial_preflight','startup_lock','revalidation','startup_command','startup_receipt','startup_execution','startup_finalize']
 const freshStages=[...preflightStages.filter(s=>!['startup_inputs','operation_state','port_availability','cli_validation','audit_write'].includes(s)),
- 'startup_receipt','runtime_approval','database_container','project_mounts','service_containers','volume_identity','metadata_helper','volume_metadata','project_network',
+ 'startup_receipt','runtime_approval','runtime_continuity','database_container','project_mounts','service_containers','volume_identity','metadata_helper','volume_metadata','project_network',
  'project_inputs','migration_inputs','operation_state','smoke_eligibility','operation_lock','smoke_receipt','sql_prepare','sql_execution','rollback_proof','smoke_finalize',
  'recovery_lock','recovery_identity','recovery_proof','recovery_finalize']
 const catalogs={command:['command'],preflight:preflightStages,startup_preflight:preflightStages,startup_revalidation:preflightStages,startup:startupStages,

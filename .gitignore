@@ -104,9 +104,13 @@ Desktop.ini
 **/linux-e2e-state.json.*.tmp
 # Local developer scenario credentials, records and isolated Firefox profiles
 **/dev-scenario.json
+**/dev-wall-time-scenario.json
 **/dev-scenario-*/
 
 # Web Push private VAPID material belongs outside Git (worker enforces this).
 vapid.json
 web-push-vapid.json
 *.vapid.json
+# Owner-reviewed runtime continuity metadata (never historical receipt replacements)
+**/runtime-continuity-candidate.json
+**/beyuno-linux-fresh-continuity.json

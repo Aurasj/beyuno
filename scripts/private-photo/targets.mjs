@@ -8,7 +8,7 @@ export function validatePhotoTarget(target) {
 }
 export function parsePhotoCommand(args) {
   if(args.length===1&&args[0]==='--local-photo-processing')return legacyPhotoTarget
-  if(args.length===1&&args[0]==='--fresh-synthetic-linux-photo-processing')return linuxPhotoTarget
+  if(args.length===1&&['--fresh-synthetic-linux-photo-processing','--continued-linux-photo-processing'].includes(args[0]))return linuxPhotoTarget
   throw Error('explicit_photo_target_required')
 }
 export function rejectPhotoOverrides(env) {
