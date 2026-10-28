@@ -10,7 +10,9 @@ const source = await readFile(new URL('../src/pages/SignupPage.tsx', import.meta
 const helperSource = await readFile(new URL('../src/lib/signup.ts', import.meta.url), 'utf8')
 const compile = code => ts.transpileModule(code, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2023 } }).outputText
 const helpers = { exports: {} }
-runInNewContext(compile(helperSource), { exports: helpers.exports })
+// The CommonJS VM has no import.meta; model the development build explicitly.
+// Production-build rejection is covered separately by netlify-deployment.test.mjs.
+runInNewContext(compile(helperSource.replaceAll('import.meta.env?.PROD', 'false')), { exports: helpers.exports })
 const valid = { email: ' person@example.com ', password: 'LongPassword123', birthDate: '2000-02-29', ageConfirmed: true, termsAccepted: true }
 
 // Isolate the page from React rendering and the network. Exercise its actual

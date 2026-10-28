@@ -1,9 +1,11 @@
 export const DEVELOPMENT_TERMS_VERSION = 'dev-0.1'
-export const LOCAL_SIGNUP_NOTICE = 'Signup is unavailable: development Terms require a development build and local Supabase at http://127.0.0.1:55321 or http://127.0.0.1:56321.'
+export const LOCAL_SIGNUP_NOTICE = import.meta.env?.PROD
+  ? 'Signup is unavailable while private beta registration is being prepared.'
+  : 'Signup is unavailable: development Terms require a development build and local Supabase at http://127.0.0.1:55321 or http://127.0.0.1:56321.'
 
 // Fail closed: never send development legal acceptance to a hosted project.
 export function allowsDevelopmentSignup(url: string | undefined, development = true): boolean {
-  return development === true && ['http://127.0.0.1:55321', 'http://127.0.0.1:55321/',
+  return import.meta.env?.PROD !== true && development === true && ['http://127.0.0.1:55321', 'http://127.0.0.1:55321/',
     'http://127.0.0.1:56321', 'http://127.0.0.1:56321/'].includes(url ?? '')
 }
 
