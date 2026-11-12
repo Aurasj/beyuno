@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "language": "ro",
+  "project": "exampleprojectrefabc",
+  "approval_status": "awaiting_owner",
+  "installable": false,
+  "requires_cloud_ledger": 58,
+  "requires_empty_legal_metadata": true,
+  "privacy_acceptance_recorded": false,
+  "proposed_metadata_rows": [
+    {
+      "document_type": "terms",
+      "version": "beyuno-terms-ro-beta-v1",
+      "is_active": true
+    },
+    {
+      "document_type": "privacy",
+      "version": "beyuno-privacy-ro-beta-v1",
+      "is_active": true
+    }
+  ],
+  "document_ids": "generated_only_by_existing_preparer_after_owner_text_approval",
+  "publication_blockers": [
+    "controller_identity_and_verified_receiving_contact",
+    "approved_specific_lawful_bases_and_separate_durable_special_category_consent",
+    "approved_retention_periods_and_enforceable_erasure_procedures",
+    "verified_provider_contracts_transfers_and_log_retention",
+    "owner_approval_of_exact_Romanian_documents_and_legal_UI",
+    "hosted_processing_and_unchanged_photo_erasure_evidence_requirement"
+  ],
+  "hashes": {
+    "termeni-utilizare-ro.txt": "35dec126c943139afc98fa5d5e570f79c1333bfe336aaeaff351594d52d40548",
+    "politica-confidentialitate-ro.txt": "3fd2d8b971a171425940110c449dfe7a3bb0e0ceeda476f6694f23567c48b850",
+    "texte-consimtamant-ro.json": "42f39b94df973bb3a7dbf5cd5bef4f0812c2368eb594c31ba9fae56c9d576e0c",
+    "README.md": "3c2cfaecc598ca3336611ce17b2e5c4ae73da7a2a8484f86b30c92f3149a08ce",
+    "legal-review.config.json": "6c66461e8bd1f6bcfc8cf8c2c65c0b941bde4786664a1412c80af1d31f063d7f",
+    "pastrare-date-propunere-ro.md": "73401abf11007a774896934df328cd44ad0cf65576e39e958b47c616d0e371b8"
+  },
+  "source_inputs": {
+    "src/auth/registration-release.ts": "10d0e35a8dab6397eab13b491f4e74271a266aa89f8943552d68311f6b699840",
+    "src/pages/SignupPage.tsx": "326c68e8da2f75179b8d27e733ff3dfa0d753beb8975c7f1b17dcfd81b424741",
+    "src/pages/LegalPlaceholderPage.tsx": "cbd5b53a61c839174e41856ae6b3cac223e14fde351a53a6bde191dcb8291ec0",
+    "src/lib/signup.ts": "cd939356753ea6f44c486a6279cc5edfd35177d0119c51bcb0f99e2720e7941a",
+    "src/profile/disclosure-notice.ts": "983522a32d481b82447ed263b7b61025f6369399012577905e23186e15c63239",
+    "src/profile/disclosure-enrollment-service.ts": "5adf456b6d1822cc952c80e71f0b8cb89d1acabe1fb6e03f98eae973e4f31f6a",
+    "src/privacy/privacy-service.ts": "65489f0e32ba17349b4e92a9f91e8ab92be1a7ece9dadda4d8c5c6defb39736d",
+    "scripts/registration-release.mjs": "0b5fa58ce802399bf7585b285f47706689b498eae6ff845ea11e2106157133f3",
+    "supabase/migrations/20261008202715_secure_signup.sql": "76b628d239b1a9721dcb79e9daaf29656f2fcffd03a386bb96d521a3b1140666",
+    "supabase/pending-migrations/20261022020000_disclosure_photo_notice.sql": "3b1c79d2d780affe911e3d901b56ee282323e4508c264bd30a520e58cc13c31c",
+    "supabase/pending-migrations/20261110212246_matching_beta_release.sql": "f7e8a020f0acde795c92779a88767b98800ddddd8b696b355f7d5b91c91376f0",
+    "tests/romanian-legal-review.test.mjs": "92e9f841ee4aa308cecdcd8207dc2141d79f458d364d34430647776910cc4dd8",
+    "src/profile/disclosure-notice-ro.ts": "4dee385e37078cc1116e543c166712d966850ba25de70a083b919cdf5d3fb583",
+    "src/profile/DisclosureEnrollmentPanel.tsx": "0154f2e4a35793bbba9690ab8ba0a106917b8268d3ef286b76da87494023e111",
+    "src/privacy/PrivacyControls.tsx": "a22f5499927bb31cb303daecf881891e9d142fabb88f87c2bedf5e1bb484e8c9",
+    "src/pages/AccountPrivacyPage.tsx": "795cb699b680793dc274f6ff380a6902f8ec8d90da7d9da345366beaff22ce9d",
+    "src/pages/AccountDeletionPage.tsx": "3a0ebac0c6651f1402e2fc4115c2dbeeed92293431b5e3d4ae00452118746370",
+    "src/chat/PeerPhotoPanel.tsx": "b30f64dddffac6c341cc98287c0c901c4c8333080f6db166098dfcd7a16347dc",
+    "src/chat/PeerDisclosurePanel.tsx": "c1c2d1d6e35e0be68c3003149b842d8ec4f6adc5674b3c572445dc5654384123",
+    "src/pages/SettingsPage.tsx": "3574e4ff78ad9acec18598f3de00f7d0e064f6c2fd3e08dc0c6163c73a238d8a",
+    "src/pages/ProfileDetailsPage.tsx": "432168cf42e2dfc6779ea4e59c32c74fa65ac27c28dc05e6fe9403b60e1395d1",
+    "src/pages/OnboardingPage.tsx": "8bb60b51ba84749bdc431dd325c00312b7c62876dcb2342409529e3e34faf475",
+    "src/pages/PreferencesPage.tsx": "5c466eb06655044916e6c1f305116bb52ff34b46f1b2ada9446fad759cf427dd",
+    "src/pages/LandingPage.tsx": "9a4a653d1ae58ad5ccdf905ad8771b9d7e16162a5f46e5ce0213d62f9d501d00",
+    "src/pages/SafetyPage.tsx": "35b8a8e45effb9e105c2baed4a2531cc097bbbf0c440497b004cf113d37fe2b9",
+    "src/daily/TodayView.tsx": "e27e8f8cd18e09e533e4f80b05946351573d5e031ab03c4bd40195340272d35c",
+    "src/profile/PhotoManager.tsx": "36116d1dd62577ba49b29ce610ff88842a59f1b1ab31738530b14a4bb3b9e512",
+    "scripts/account-privacy/cloud.mjs": "69ccd6205f6facf208b2103d026ad01a7e3484c42a2e47bac71aad6b252b823d",
+    "supabase/pending-migrations/20261022010000_account_privacy.sql": "0f649c0411dbffe457b973e7c3dfa2d1172e8588fe924b3402b89eae4bb81c56",
+    "supabase/pending-migrations/20261022040000_web_push_notifications.sql": "1e26fe74e6cfb0ad9e05beeb35a03b41ac60100165abfd4fa9749536c177624a",
+    "supabase/pending-migrations/20261110145543_safety_email_attempt_fence.sql": "48235350e47c6b4013fc9f251706e54e1955f6ab2ebcd10a0686e98e7f0bd1dd"
+  },
+  "retention_review": {
+    "status": "proposal_not_approved_not_enforced",
+    "beta_review": "approximately_three_calendar_months_after_actual_launch",
+    "automatic_account_deletion": false,
+    "existing_push_cleanup": "more_than_one_day_after_event_expiry_without_leased_or_uncertain_deliveries",
+    "photo_erasure_evidence_requirement": "unchanged"
+  },
+  "special_category_consent": {
+    "status": "separate_durable_server_record_and_enforcement_missing",
+    "signup_terms_cover_this": false,
+    "disclosure_enrollment_covers_all_sensitive_processing": false,
+    "proposed_text_only": "texte-consimtamant-ro.json"
+  }
+}

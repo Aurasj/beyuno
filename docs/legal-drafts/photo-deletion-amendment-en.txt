@@ -1,0 +1,8 @@
+DRAFT PRIVACY POLICY AMENDMENT — PHOTO DELETION
+For owner review and integration into the English Privacy Policy. Not approved for publication.
+
+When you request account deletion, Beyuno revokes access to your private gallery and prevents new photo uploads and processing for that account. It then requests deletion of the recorded gallery images, replaced image versions and encrypted temporary upload chunks from Supabase Storage. Photo deletion remains pending while known uploads, processing, uncertain storage operations or cleanup tasks are unresolved.
+
+Beyuno records application-level photo deletion as complete only after the recorded files have been deleted through the provider's authenticated interface, their absence has been checked with authorised access, and known processing and cleanup work has been settled. This describes deletion from the application's accessible storage; it is not an independently verified physical-erasure certificate for every internal copy, backup or storage medium held by the provider. Beyuno relies on the provider's applicable deletion and retention commitments for infrastructure it cannot inspect. It does not promise an unverified deadline for removal of such copies.
+
+If deletion cannot be confirmed, the request stays pending for investigation and follow-up rather than being reported as successful. Minimal deletion records may be retained to demonstrate how the request was handled, in accordance with the policy's stated retention criteria. Other justified retention, such as protected safety evidence, is explained separately. Completion of photo deletion alone does not mean that every stage of account deletion is complete. Beyuno cannot erase copies that another person independently saved outside the service.

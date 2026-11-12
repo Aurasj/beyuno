@@ -10,6 +10,7 @@ const full = { first_name: 'Ana', gender: 'woman', gender_custom: null, city: 'B
 const blank = { first_name: null, gender: null, gender_custom: null, city: null, bio: null, onboarding_completed_at: null }
 const state = JSON.parse(sessionStorage.getItem(storageKey) ?? 'null') ?? {
   profile: mode === 'new' ? blank : full,
+  sensitiveConsent: mode !== 'new', consentRevision: mode === 'new' ? 0 : 1,
   interests: { catalog_version: 'curated-interests-v1', ids: [], revision: 0 },
   preferences: mode === 'new' ? null : { preferred_genders: ['man'], min_age: 25, max_age: 40, relationship_intention: 'long_term' },
   gallery: { revision: 1, photos: [{ slot: 1, position: 1, primary: true }, { slot: 2, position: 2, primary: false }], cleanup_pending: false },
@@ -19,6 +20,7 @@ const second = { ...structuredClone(state), profile: { ...full, first_name: 'Oth
 function own() { return currentId.startsWith('a') ? original : second }
 const calls: { kind: string; step?: number; action?: string }[] = []
 const failures = new Set<string>()
+let uploadRecovery: { id: string; slot: number; state: string; cleanup: string; needsFile: boolean } | null = null
 let releaseSave: (() => void) | null = null, hold = false
 function persist() { sessionStorage.setItem(storageKey, JSON.stringify(own())) }
 async function check(id: string, kind: string) {
@@ -31,6 +33,7 @@ Object.assign(window, { design3Preview: {
   calls, snapshot: () => structuredClone(own()), fail: (kind: string) => failures.add(kind),
   hold: () => { hold = true }, release: () => { hold = false; releaseSave?.() },
   cleanupPending: () => { own().gallery.cleanup_pending = true },
+  uploadPending: (cleanup = false) => { uploadRecovery = { id: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc', slot: 3, state: cleanup ? 'committed' : 'uploading', cleanup: cleanup ? 'uncertain' : 'pending', needsFile: !cleanup } },
   switchAccount: () => { currentId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'; window.dispatchEvent(new Event('preview-account')) },
 } })
 export const user = () => ({ id: currentId, email_confirmed_at: '2026-10-23T00:00:00Z' })
@@ -60,14 +63,26 @@ export function createInterestsService(_client: unknown, id: string) {
       calls.push({ kind: 'interests-save' }); own().interests = { ...own().interests, ids, revision: revision + 1 }; persist(); return structuredClone(own().interests) },
   }
 }
+export function createPreferenceConsentService(_client: unknown,id: string) {
+ return {
+  async load() { await check(id,'consent-load');return {active:own().sensitiveConsent,revision:own().consentRevision,notice_digest:'a'.repeat(64),action:own().consentRevision===0?null:own().sensitiveConsent?'grant':'withdraw',recorded_at:own().consentRevision===0?null:'2026-11-11T12:00:00Z'} },
+  async choose(status: {revision:number},action:string,_request:string,confirm:boolean) {await check(id,'consent-choice');if(!confirm||status.revision!==own().consentRevision)throw Error('consent_conflict');own().sensitiveConsent=action==='grant';own().consentRevision++;if(action==='withdraw')own().preferences=null;calls.push({kind:'preference-consent-'+action});persist();if(failures.delete('consent-lost-ack'))throw Error('uncertain')},
+ }
+}
 export function createPreferencesService(_client: unknown, id: string) {
   return {
-    async load() { await check(id, 'preferences-load'); return structuredClone(own().preferences) },
-    async save(value: unknown) { await check(id, 'preferences-save'); calls.push({ kind: 'preferences-save' }); own().preferences = structuredClone(value); persist(); return structuredClone(value) },
+    async load() { await check(id, 'preferences-load'); return own().sensitiveConsent ? structuredClone(own().preferences) : null },
+    async save(value: unknown) { await check(id, 'preferences-save'); if(!own().sensitiveConsent)throw Error('consent_required'); calls.push({ kind: 'preferences-save' }); own().preferences = structuredClone(value); persist(); return structuredClone(value) },
   }
 }
 export function createPhotoService(_client: unknown, id: string) {
   return {
+    async inspectUpload() { await check(id, 'gallery-inspect'); return uploadRecovery },
+    async resumeUpload(file: File | undefined, _signal: AbortSignal, progress?: (p: { stage: string; confirmed: number; total: number }) => void) {
+      await check(id, 'gallery-resume'); if (uploadRecovery?.needsFile && !file) throw Error('same_file_required')
+      progress?.({ stage: 'uploading', confirmed: file?.size ?? 1, total: file?.size ?? 1 }); uploadRecovery = null; calls.push({ kind: 'gallery-resume' })
+    },
+    async cancelUpload() { await check(id, 'gallery-cancel'); uploadRecovery = null; calls.push({ kind: 'gallery-cancel' }) },
     async gallery() {
       await check(id, 'gallery-load')
       const png = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a6xQAAAAASUVORK5CYII='), c => c.charCodeAt(0))

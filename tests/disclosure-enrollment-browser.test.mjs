@@ -20,11 +20,11 @@ test('informed disclosure notice browser',{skip:process.env.RUN_DISCLOSURE_ONBOA
   const inactive=()=>panel.getByText('Automatic disclosure is off. Your choice is optional.',{exact:true}).waitFor()
   await inactive()
   await t.test('notice precedes optional unselected choice, includes all milestones and an unbundled skip',async()=>{
-   assert.equal(await choice().isChecked(),false);assert.equal(await panel.getByRole('button',{name:'Choose automatic disclosure',exact:true}).isDisabled(),true)
+   assert.equal(await choice().isChecked(),false);assert.equal(await panel.getByRole('button',{name:'Choose automatic profile disclosure',exact:true}).isDisabled(),true)
    const n=panel.getByRole('region',{name:'Disclosure notice',exact:true})
    for(const m of notice.milestones)await n.getByText(`Level ${m.level} · ${m.total} qualifying messages, at least ${m.each} each`,{exact:true}).waitFor()
    for(const p of notice.paragraphs)await n.getByText(p,{exact:true}).waitFor()
-   assert.equal(await panel.getByRole('link',{name:'Skip for now — continue without disclosure',exact:true}).getAttribute('href'),'/app/today')
+   assert.equal(await panel.getByRole('link',{name:'Skip disclosure for now',exact:true}).getAttribute('href'),'/app/today')
    assert.equal(await panel.locator('[data-token],input[type=hidden],img').count(),0)
   })
   await t.test('saved interests appear in the refreshed preview, without changing enrollment',async()=>{
@@ -38,14 +38,14 @@ test('informed disclosure notice browser',{skip:process.env.RUN_DISCLOSURE_ONBOA
    await choice().check();await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await inactive();assert.equal(await choice().isChecked(),false)
   })
   await t.test('explicit affirmative action enrolls once and hides the enrollment control',async()=>{
-   await choice().check();await panel.getByRole('button',{name:'Choose automatic disclosure',exact:true}).dblclick();await active()
+   await choice().check();await panel.getByRole('button',{name:'Choose automatic profile disclosure',exact:true}).dblclick();await active()
    assert.equal(await choice().count(),0);await panel.getByRole('button',{name:'Withdraw disclosure enrollment',exact:true}).waitFor()
   })
   await t.test('ambiguous withdrawal clears cached status; reload shows actual off state and unselected reenrollment',async()=>{
    await page.getByRole('button',{name:'Lose next disclosure response',exact:true}).click();await panel.getByRole('button',{name:'Withdraw disclosure enrollment',exact:true}).click()
    await panel.getByText('Couldn’t confirm your choice. Reload to check before trying again.',{exact:true}).waitFor()
    assert.equal(await panel.getByText('Automatic disclosure is on.',{exact:true}).count(),0);assert.equal(await choice().count(),0)
-   assert.equal(await panel.getByRole('link',{name:'Skip for now — continue without disclosure',exact:true}).count(),0)
+   assert.equal(await panel.getByRole('link',{name:'Skip disclosure for now',exact:true}).count(),0)
    assert.equal(await panel.getByRole('button',{name:'Withdraw disclosure enrollment',exact:true}).count(),0)
    await panel.getByRole('button',{name:'Reload disclosure settings',exact:true}).click();await inactive();assert.equal(await choice().isChecked(),false)
    assert.equal(await panel.getByRole('button',{name:'Enroll again with this notice',exact:true}).isDisabled(),true)

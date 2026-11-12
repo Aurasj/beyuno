@@ -42,7 +42,7 @@ export function TodayView({ status, error, busy, refresh, change }: {
   const primaryAction = !confirmed ? refreshButton
     : info.action === 'chat' && status.conversation_id ? <Link className="beyuno-button" to={`/app/chat/${status.conversation_id}`}>Open conversation</Link>
     : info.action === 'profile' ? <Link className="beyuno-button" to="/app/profile">View your profile</Link>
-    : info.action === 'setup' ? <Link className="beyuno-button" to="/app/disclosure">Review disclosure choices</Link>
+    : info.action === 'setup' ? <Link className="beyuno-button" to="/app/disclosure" lang="en">Review disclosure choices</Link>
     : info.action === 'refresh' ? refreshButton : null
   const unavailable = !online ? <StatusMessage tone="danger"><h2>You’re offline</h2><p>We can’t confirm your current matching status. Reconnect, then refresh. This is not a no-match result.</p></StatusMessage>
     : error ? <StatusMessage tone="danger"><h2>Status unavailable</h2><p>We couldn’t confirm your matching status. Check your connection and session, then refresh. No matching outcome has been confirmed.</p></StatusMessage>
@@ -62,7 +62,7 @@ export function TodayView({ status, error, busy, refresh, change }: {
         refresh, so the native Sheet can restore focus after a save or failure. */}
     <div className="today-actions">{primaryAction}{manageButton}</div>
     {confirmed && status.publication_enabled && status.state !== 'disabled' && <p className="today-schedule"><CalendarDays size={18} aria-hidden="true" /><span>Daily rounds aim for 20:00 · Europe/Bucharest. A compatible match isn’t guaranteed.</span></p>}
-    <nav className="today-links" aria-label="Matching setup and support"><Link to="/app/preferences">Dating preferences</Link><Link to="/app/disclosure">Disclosure choices</Link><Link to="/app/safety">Safety & Support</Link></nav>
+    <nav className="today-links" aria-label="Matching setup and support"><Link to="/app/preferences">Dating preferences</Link><Link to="/app/disclosure" lang="en">Disclosure choices</Link><Link to="/app/safety">Safety & Support</Link></nav>
     <Sheet open={open} onOpenChange={setOpen} title="Manage participation" description="Pause or resume future daily matching. This does not end an existing conversation or change disclosure and photo permissions.">
       <div className="today-sheet">
         {!online || !status || error ? unavailable : <>

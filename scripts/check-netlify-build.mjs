@@ -49,7 +49,7 @@ export function checkOutput(dir) {
   files++
  }
  visit(dir);assert.ok(cloudConfigured,'CLOUD_BUILD_REQUIRED')
- for(const name of ['index.html','sw.js','manifest.webmanifest','favicon.svg','apple-touch-icon.png','pwa-192.png','pwa-512.png','pwa-maskable-512.png','api-unavailable.json'])
+ for(const name of ['index.html','sw.js','manifest.webmanifest','favicon.svg','apple-touch-icon.png','pwa-192.png','pwa-512.png','pwa-maskable-512.png','api-unavailable.json','registration-release.json'])
   assert.ok(lstatSync(join(dir,name)).isFile(),'PUBLIC_ASSET_REQUIRED')
  return {files,inertDependencyDefaults:defaults}
 }

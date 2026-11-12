@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { interestLabel } from './interests'
+import { romanianDisclosureNotice } from './disclosure-notice-ro'
 import type { DisclosureEnrollmentService, DisclosureNoticeBundle } from './disclosure-enrollment-service'
 import '../profile/profile.css'
 import './interests.css'
@@ -11,7 +12,7 @@ export function DisclosureEnrollmentPanel({ service }: { service: DisclosureEnro
  useEffect(()=>{
   const current=++epoch.current
   let relevant=true
-  void service.load().then(value=>{if(relevant&&current===epoch.current&&alive.current)setBundle(value)}).catch(()=>{if(relevant&&current===epoch.current&&alive.current)setError('Disclosure settings are unavailable. Reload to check your current choice.')})
+  void service.load().then(value=>{romanianDisclosureNotice(value);if(relevant&&current===epoch.current&&alive.current)setBundle(value)}).catch(()=>{if(relevant&&current===epoch.current&&alive.current)setError('Disclosure settings are unavailable. Reload to check your current choice.')})
   return()=>{relevant=false}
  },[service,attempt])
  useEffect(()=>{
@@ -36,9 +37,9 @@ export function DisclosureEnrollmentPanel({ service }: { service: DisclosureEnro
    <p className="auth-subtitle">{bundle.enrollment.active?'Automatic disclosure is on.':'Automatic disclosure is off. Your choice is optional.'}</p>
    <section className="profile-section" aria-label="Disclosure notice"><h2>{bundle.notice.title}</h2>
     <div className="disclosure-notice-copy">{bundle.notice.paragraphs.map(text=><p className="auth-copy" key={text}>{text}</p>)}</div>
-    <h3>Conversation milestones</h3>
+    <details lang="ro"><summary>Română — notificarea și alegerea</summary><h3>{romanianDisclosureNotice(bundle).title}</h3>{romanianDisclosureNotice(bundle).paragraphs.map(text=><p key={text}>{text}</p>)}<p>{romanianDisclosureNotice(bundle).choice}</p><p>{romanianDisclosureNotice(bundle).pause}</p></details><h3>Conversation milestones</h3>
     <ol className="disclosure-milestones">{bundle.notice.milestones.map(m=><li key={m.level}><strong>Level {m.level} · {m.total} qualifying messages, at least {m.each} each</strong><p>{m.fields}</p></li>)}</ol>
-    <div className="disclosure-pause"><h3>Pausing and withdrawing are different</h3><p className="auth-hint">{bundle.notice.pause}</p></div><p className="auth-hint">This choice is separate from accepting the Terms of Service and Privacy Policy.</p>
+    <div className="disclosure-pause"><h3>Pausing and withdrawing are different</h3><p className="auth-hint">{bundle.notice.pause}</p></div><p className="auth-hint">This choice is separate from accepting the Terms and reading the Privacy Policy. Sensitive dating-preference consent is also a distinct, purpose-specific choice.</p>
    </section>
    <section className="profile-section" aria-label="Your disclosure preview"><h2>Review what may be shared</h2>
     <p className="auth-hint">You can edit your profile before making this choice.</p>
@@ -53,11 +54,11 @@ export function DisclosureEnrollmentPanel({ service }: { service: DisclosureEnro
     {!bundle.eligible&&<p className="auth-notice">Complete your adult profile before enrolling. If your account is restricted, enrollment is unavailable.</p>}
     <form onSubmit={event=>{event.preventDefault();void act(false)}}><fieldset className="auth-fields" disabled={busy||!bundle.eligible}>
      <label className="disclosure-choice"><input type="checkbox" checked={checked} onChange={event=>setChecked(event.target.checked)} /><span>{bundle.notice.choice}</span></label>
-     <button className="auth-submit" type="submit" disabled={!checked||busy||!bundle.token}>{busy?'Confirming…':bundle.enrollment.revoked_at?'Enroll again with this notice':'Choose automatic disclosure'}</button>
+     <button className="auth-submit" type="submit" disabled={!checked||busy||!bundle.token}>{busy?'Confirming…':bundle.enrollment.revoked_at?'Enroll again with this notice':'Choose automatic profile disclosure'}</button>
     </fieldset></form>
    </>}
   </>}
   {bundle&&!bundle.enrollment.active&&<p className="auth-hint">You can explore Beyuno without enrolling in automatic profile disclosure. You’ll need to complete enrollment before you can take part in daily matching.</p>}
-  {bundle&&!bundle.enrollment.active&&<Link className="auth-back" to="/app/today">Skip for now — continue without disclosure</Link>}
+  {bundle&&!bundle.enrollment.active&&<Link className="auth-back" to="/app/today">Skip disclosure for now</Link>}
  </section>
 }

@@ -20,8 +20,8 @@ export function SettingsPage() {
         <section className="beyuno-surface account-section" aria-labelledby="privacy-safety-heading">
             <h2 id="privacy-safety-heading">Privacy &amp; safety</h2>
             <nav className="settings-links" aria-label="Privacy and safety">
-                <Link to="/account-privacy">Your data &amp; account deletion<span>Export your data, review deletion and check its status.</span></Link>
-                <Link to="/app/disclosure">Automatic profile disclosure<span>Review enrollment or withdraw your choice.</span></Link>
+                <Link lang="en" to="/account-privacy">Your data &amp; account deletion<span>Export your data and check your deletion request.</span></Link>
+                <Link lang="en" to="/app/disclosure">Automatic profile disclosure<span>Review enrollment or withdraw your choice.</span></Link>
                 <Link to="/app/safety">Safety, notices and appeals<span>Report, Block or ask for a review.</span></Link>
             </nav>
         </section>
@@ -30,9 +30,9 @@ export function SettingsPage() {
             <h3>Use Beyuno your way</h3><p>Install optionally from a compatible Android or desktop browser’s menu. On iPhone or iPad, use Safari → Share → Add to Home Screen, then open the installed app to enable notifications.</p>
             <p>You can also keep using the website. Private conversations and photos are not cached for offline viewing.</p>
         </section>
-        <section className="beyuno-surface account-section" aria-labelledby="legal-heading">
+        <section lang="en" className="beyuno-surface account-section" aria-labelledby="legal-heading">
             <h2 id="legal-heading">Legal</h2><nav className="settings-links" aria-label="Legal"><Link to="/terms">Terms of Service</Link><Link to="/privacy">Privacy Policy</Link></nav>
-            <p>Development notices await legal and owner approval. They are not approved public Beta documents.</p>
+            <p>Legal documents await owner review and are not approved for beta admission.</p>
         </section>
     </div>
 }

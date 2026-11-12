@@ -17,15 +17,17 @@ const valid = { email: ' person@example.com ', password: 'LongPassword123', birt
 
 // Isolate the page from React rendering and the network. Exercise its actual
 // submit handler, retaining hook values across renders for loading/error checks.
-function pageHarness({ url = 'http://127.0.0.1:55321', development = true, values = valid, signup = async () => ({ error: null }), auth = { session: null, isLoading: false, error: null } } = {}) {
+function pageHarness({ url = 'http://127.0.0.1:55321', development = true, origin = 'http://localhost:5173', release = null, freshRelease = async () => release, values = valid, signup = async () => ({ error: null }), auth = { session: null, isLoading: false, error: null } } = {}) {
   const states = []
   const refs = []
   const calls = []
   const navigations = []
+  let cleanup
   let stateIndex = 0
   let refIndex = 0
   const mocks = {
     react: {
+      useEffect(effect) { if (!cleanup) cleanup = effect() },
       useState(initial) {
         const index = stateIndex++
         if (!(index in states)) states[index] = index === 0 ? values : initial
@@ -37,6 +39,11 @@ function pageHarness({ url = 'http://127.0.0.1:55321', development = true, value
     '../components/AuthLayout': { AuthLayout: 'main' },
     '../components/AuthResolution': { AuthResolution: 'resolution' },
     '../auth/useAuth': { useAuth: () => auth },
+    '../auth/useRegistrationRelease': { useRegistrationRelease: () => ({ status: release ? 'ready' : 'closed', release }) },
+    '../auth/registration-release': {
+      loadRegistrationRelease: freshRelease,
+      sameRegistrationRelease: (a, b) => a.terms.version === b.terms.version && a.terms.sha256 === b.terms.sha256 && a.privacy.version === b.privacy.version && a.privacy.sha256 === b.privacy.sha256,
+    },
     '../lib/signup': helpers.exports,
     '../lib/supabase': { supabase: { auth: { signUp: async payload => { calls.push(payload); return signup(payload) } } } },
     'lucide-react': { ArrowRight: 'svg', Eye: 'svg', EyeOff: 'svg' },
@@ -44,7 +51,8 @@ function pageHarness({ url = 'http://127.0.0.1:55321', development = true, value
   const exports = {}
   runInNewContext(compile(source.replaceAll('import.meta.env.VITE_SUPABASE_URL', JSON.stringify(url)).replaceAll('import.meta.env.DEV', JSON.stringify(development))), {
     exports,
-    window: { location: { origin: 'http://localhost:5173' } },
+    window: { location: { origin } },
+    AbortController,
     require: name => mocks[name] ?? require(name),
   })
   function render() { stateIndex = 0; refIndex = 0; return exports.SignupPage() }
@@ -57,7 +65,7 @@ function pageHarness({ url = 'http://127.0.0.1:55321', development = true, value
     }
   }
   const submit = () => find(render(), node => node.type === 'form').props.onSubmit({ preventDefault() {}, currentTarget: { elements: { namedItem: () => ({ focus() {} }) } } })
-  return { states, calls, navigations, render, find, submit }
+  return { states, calls, navigations, render, find, submit, unmount: () => cleanup?.() }
 }
 
 test('sends exact metadata and navigates only to email verification', async () => {
@@ -139,4 +147,28 @@ test('password visibility toggle changes input type and accessible label', () =>
   page.find(page.render(), node => node.props?.['aria-label'] === 'Show password').props.onClick()
   assert.equal(page.find(page.render(), node => node.props?.id === 'password').props.type, 'text')
   assert.ok(page.find(page.render(), node => node.props?.['aria-label'] === 'Hide password'))
+})
+const release = { terms: { version: 'beta-2026-11', sha256: 'a'.repeat(64) }, privacy: { version: 'beta-2026-11', sha256: 'b'.repeat(64) } }
+const hosted = { url: 'https://exampleprojectrefabc.supabase.co', origin: 'https://beyuno.example.invalid', development: false, release }
+test('reviewed hosted release revalidates before dispatch and submits its exact Terms version through existing Auth', async () => {
+  const page = pageHarness(hosted); await page.submit()
+  assert.equal(page.calls.length, 1); assert.equal(page.calls[0].options.data.terms_version, 'beta-2026-11')
+  assert.equal(page.calls[0].options.emailRedirectTo, hosted.origin + '/auth/callback'); assert.equal(page.navigations[0][0], '/verify-email')
+})
+test('withdrawn or changed legal release stops signup and clears prior Terms consent', async () => {
+  for (const fresh of [null, { ...release, terms: { ...release.terms, sha256: 'c'.repeat(64) } }, { ...release, privacy: { ...release.privacy, version: 'updated-v2' } }]) {
+    const page = pageHarness({ ...hosted, freshRelease: async () => fresh }); await page.submit()
+    assert.equal(page.calls.length, 0); assert.equal(page.states[0].termsAccepted, false); assert.match(page.states[2], /Reload/)
+  }
+})
+test('registration recheck cannot create accounts after unmount, account switching or Auth recovery', async () => {
+  for (const mode of ['unmount', 'session', 'recovery']) {
+    let finish; const auth = { session: null, isLoading: false, error: null, recovery: 'none' }
+    const page = pageHarness({ ...hosted, auth, freshRelease: () => new Promise(resolve => { finish = resolve }) })
+    const pending = page.submit()
+    if (mode === 'unmount') page.unmount()
+    if (mode === 'session') auth.session = { user: { id: 'other' } }
+    if (mode === 'recovery') auth.recovery = 'active'
+    finish(release); await pending; assert.equal(page.calls.length, 0)
+  }
 })

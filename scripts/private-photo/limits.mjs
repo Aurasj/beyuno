@@ -1,4 +1,5 @@
 export const MAX_BYTES=5_000_000
+export const BUCKET='private-profile-photos'
 export const PHOTO_HOST='127.0.0.1'
 export const PHOTO_PORT=55330
 export const PHOTO_PATH='/api/private-photo/process'

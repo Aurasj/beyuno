@@ -703,7 +703,7 @@ test('failed dispatch stays pending without navigation, clears password and sani
   c.button().props.onClick();await tick()
   assert.equal(c.calls.some(x=>x[0]==='navigate'),false)
   assert.doesNotMatch(JSON.stringify(c.render()),/PRIVATE|test-password/)
-  assert.match(JSON.stringify(c.render()),/Deletion is not confirmed complete/)
+  assert.match(JSON.stringify(c.render()),/Deletion is not confirmed as complete/)
 })
 test('unavailable receipt persistence prevents any deletion submission',async()=>{
   const c=controls({storageFail:true});c.change('password','test-password');c.change('confirmation','DELETE');c.change('checkbox',true)

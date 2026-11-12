@@ -19,7 +19,7 @@ export function PeerDisclosurePanel({ status, disclosure, onRetry, photoSharingA
     {(fields.first_name !== undefined || fields.age !== undefined) && <p className="chat-peer-name">{fields.first_name !== undefined && <span>{fields.first_name}</span>}{fields.first_name !== undefined && fields.age !== undefined && <span aria-hidden="true"> · </span>}{fields.age !== undefined && <span>{fields.age}<span className="sr-only"> years old</span></span>}</p>}
     {fields.bio !== undefined && <details className="chat-peer-bio"><summary>About them</summary><p>{fields.bio}</p></details>}
    </> : <p className="chat-peer-status">{disclosure.unlocked_level === 0 ? 'Anonymous for now. Let the conversation lead.' : disclosure.unlocked_level === 1 ? 'No interests shared yet. Keep getting to know each other here.' : 'No profile details to share yet.'}</p>}
-   <p className="chat-peer-photo">{photoSharingAvailable ? 'Photo sharing is separate and requires both people’s approval.' : 'Photos stay locked. Sharing will need both people’s consent.'}</p>
+   <p lang="en" className="chat-peer-photo">{photoSharingAvailable ? 'Photo sharing is separate and requires both people’s approval.' : 'Photos stay locked. Sharing needs separate approval from both people.'}</p>
   </>}
  </section>
 }

@@ -1,0 +1,12 @@
+{
+  "policy_id": "supabase-provider-managed-photo-deletion-v1",
+  "approved_review_manifest_sha256": "091e6fa461912ed29ff4c49978238bb925ee2cb4662089e531fe5af206e8be4e",
+  "authority": "explicit_owner_instruction_local_implementation_only",
+  "local_implementation_approved": true,
+  "deployment_approved": false,
+  "photo_activation_approved": false,
+  "legal_publication_approved": false,
+  "physical_erasure_claim_authorized": false,
+  "durable_database_integration": "pending_agent_2_review",
+  "runtime_configuration": false
+}

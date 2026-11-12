@@ -1,0 +1,24 @@
+{
+  "consent": "supabase/pending-migrations/20261111160403_sensitive_dating_consent.sql",
+  "retention": "supabase/pending-migrations/20261111160404_bounded_privacy_retention.sql",
+  "approved": false,
+  "installable": false,
+  "pins": {
+    "consent": {
+      "version": "20261111160403",
+      "name": "sensitive_dating_consent",
+      "sha256": "0143cc0f3d44c2715673ab04a4bff2fa5bf732e0c3e3f3d22a0e8f9b1de04b57"
+    },
+    "retention": {
+      "version": "20261111160404",
+      "name": "bounded_privacy_retention",
+      "sha256": "5cd321edbe0a938216972a8fb6e042d0c41c00da728c629a8d8d8f5a464f4973"
+    },
+    "erasure": {
+      "version": "20261111180235",
+      "name": "bounded_history_erasure",
+      "sha256": "40daf4080082dfe4df939b25efe78500b6eb594c00f81a26c342a62a469d1ea8"
+    }
+  },
+  "erasure": "supabase/pending-migrations/20261111180235_bounded_history_erasure.sql"
+}

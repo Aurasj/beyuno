@@ -8,13 +8,15 @@ import {cloudUrl,checkPublicEnvironment,checkArtifactText} from '../scripts/chec
 const config=JSON.parse(execFileSync('python',['-c',"import tomllib,json;print(json.dumps(tomllib.load(open('netlify.toml','rb'))))"],{encoding:'utf8'}))
 const good={VITE_SUPABASE_URL:cloudUrl,VITE_SUPABASE_PUBLISHABLE_KEY:'sb_publishable_OfflineFixtureOnly'}
 test('Netlify builds only dist, with guarded production environment and no activation commands',()=>{
- assert.equal(config.build.publish,'dist');assert.equal(config.build.environment.NODE_VERSION,'26.12.0')
- assert.equal(config.build.command,'node scripts/check-netlify-build.mjs --environment && npm run build && node scripts/check-netlify-build.mjs --output')
+ assert.equal(config.build.publish,'dist');assert.equal(config.build.environment.NODE_VERSION,'24')
+ assert.equal(config.build.command,'node scripts/check-netlify-build.mjs --environment && node scripts/prepare-netlify-compute.mjs && npm run build && node scripts/check-netlify-build.mjs --output')
  assert.doesNotMatch(JSON.stringify(config),/supabase db|linux:dev|linux:fresh|beta_initialize_clean|production_enabled|service_role_key|sb_secret_/)
 })
 test('API errors cannot reach SPA; existing PWA/static assets shadow the non-forced fallback',()=>{
- assert.deepEqual(config.redirects.slice(0,2).map(r=>[r.from,r.to,r.status,r.force]),[
-  ['/api','/api-unavailable.json',404,true],['/api/*','/api-unavailable.json',404,true]])
+ assert.deepEqual(config.redirects.find(r=>r.from==='/api'),{from:'/api',to:'/api-unavailable.json',status:404,force:true})
+ assert.equal(config.redirects.find(r=>r.from==='/api/*').status,404)
+ assert.equal(config.functions.directory,'netlify/compute');assert.equal(config.functions.node_bundler,'nft')
+ assert.match(readFileSync('netlify/functions/api.mjs','utf8'),/path:'\/api\/\*'/)
  assert.deepEqual(config.redirects.at(-1),{from:'/*',to:'/index.html',status:200,force:false})
  for(const from of ['/assets/*','/fonts/*'])assert.deepEqual(config.redirects.find(r=>r.from===from),{from,to:'/not-found.txt',status:404,force:false})
  for(const file of ['sw.js','manifest.webmanifest','favicon.svg','pwa-192.png','pwa-512.png','pwa-maskable-512.png','apple-touch-icon.png'])assert.ok(existsSync('public/'+file))
@@ -37,7 +39,7 @@ test('service worker/manifest revalidate; private application/API responses are 
  for(const path of ['/sw.js','/manifest.webmanifest','/index.html'])assert.match(headers(path)['Cache-Control'],/max-age=0.*must-revalidate/)
  assert.equal(headers('/sw.js')['Service-Worker-Allowed'],'/')
  assert.match(headers('/assets/*')['Cache-Control'],/immutable/)
- for(const path of ['/app/*','/auth/*','/api','/api/*'])assert.equal(headers(path)['Cache-Control'],'no-store')
+ for(const path of ['/app/*','/auth/*','/api','/api/*','/registration-release.json'])assert.equal(headers(path)['Cache-Control'],'no-store')
  assert.doesNotMatch(readFileSync('public/sw.js','utf8'),/caches\.|addEventListener\(['"]fetch/)
 })
 test('public environment rejects local/foreign targets, privileged keys and unknown public variables',()=>{
@@ -99,9 +101,18 @@ test('built Landing and disabled Signup work under the configured CSP without re
   assert.equal(await page.evaluate(()=>document.fonts.check('600 16px Manrope')),true)
   await page.goto(origin+'/signup')
   await page.getByRole('heading',{name:'Create your account'}).waitFor()
-  await page.getByText('Signup is unavailable while private beta registration is being prepared.').waitFor()
+  await page.getByText('Signup is closed while we prepare the invite-only beta.').waitFor()
   assert.equal(await page.getByRole('button',{name:/create account/i}).isDisabled(),true)
   assert.deepEqual(await page.evaluate(()=>window.cspViolations),[])
   assert.deepEqual(errors,[]);assert.deepEqual(remote,[])
  }finally{await browser?.close();await new Promise(resolve=>server.close(resolve))}
+})
+
+test('production compute ships only native image dependencies and exact proxies before API denial',()=>{
+ const files=config.functions['beyuno-photo-process'].included_files
+ for(const dep of ['sharp','@img','detect-libc','semver'])assert.ok(files.includes('node_modules/'+dep+'/**'))
+ assert.doesNotMatch(JSON.stringify(files),/postgres|hosted-matching|hosted-photo|safety-email|credentials|certs/)
+ const denied=config.redirects.findIndex(r=>r.from==='/api/*')
+ assert.equal(config.redirects.filter(r=>r.to.startsWith(cloudUrl+'/functions/v1/')).length,9)
+ for(const [i,r]of config.redirects.entries())if(r.to.startsWith(cloudUrl+'/functions/v1/')){assert.ok(i<denied);assert.equal(r.force,true);assert.equal(r.status,200)}
 })

@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
-export type DeletionStatus = { state: 'queued' | 'retention_review' | 'unknown'; access_closed?: boolean; operational_erasure_verified?: boolean; erasure_complete?: false }
+export type DeletionStatus = { state: 'queued' | 'retention_review' | 'unknown'; access_closed?: boolean; operational_erasure_verified?: boolean; erasure_complete?: false; application_photo_deletion_complete?: boolean; managed_operational_processing_complete?: boolean; physical_erasure_verified?: false }
 const receiptPattern = /^[a-f0-9]{64}$/
 export function newDeletionReceipt() {
   return Array.from(crypto.getRandomValues(new Uint8Array(32)), x => x.toString(16).padStart(2, '0')).join('')
@@ -39,11 +39,11 @@ export function validatePersonalExport(data: unknown, expected: string): Record<
 export function parseDeletionStatus(value: unknown): DeletionStatus {
   if (!value || typeof value !== 'object') throw Error('privacy_response_unconfirmed')
   const v = value as Record<string, unknown>
-  if (!['queued', 'retention_review', 'unknown'].includes(String(v.state)) || v.erasure_complete === true) throw Error('privacy_response_unconfirmed')
-  for (const flag of ['access_closed', 'operational_erasure_verified', 'erasure_complete']) {
+  if (!['queued', 'retention_review', 'unknown'].includes(String(v.state)) || v.erasure_complete === true || (v.physical_erasure_verified !== undefined && v.physical_erasure_verified !== false) || (v.managed_operational_processing_complete === true && v.application_photo_deletion_complete !== true)) throw Error('privacy_response_unconfirmed')
+  for (const flag of ['access_closed', 'operational_erasure_verified', 'erasure_complete', 'application_photo_deletion_complete', 'managed_operational_processing_complete']) {
     if (v[flag] !== undefined && typeof v[flag] !== 'boolean') throw Error('privacy_response_unconfirmed')
   }
-  return { state: v.state as DeletionStatus['state'], access_closed: v.access_closed as boolean | undefined, operational_erasure_verified: v.operational_erasure_verified as boolean | undefined, erasure_complete: v.erasure_complete as false | undefined }
+  return { state: v.state as DeletionStatus['state'], access_closed: v.access_closed as boolean | undefined, operational_erasure_verified: v.operational_erasure_verified as boolean | undefined, erasure_complete: v.erasure_complete as false | undefined, application_photo_deletion_complete: v.application_photo_deletion_complete as boolean | undefined, managed_operational_processing_complete: v.managed_operational_processing_complete as boolean | undefined, physical_erasure_verified: v.physical_erasure_verified as false | undefined }
 }
 export function createPrivacyService(client: SupabaseClient) {
   async function identity(expected: string) {

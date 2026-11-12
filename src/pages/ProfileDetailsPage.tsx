@@ -20,10 +20,10 @@ function Details({ userId, photos }: { userId: string; photos: boolean }) {
   return <div className="profile-design">
     <h1>{photos ? 'My Private Photos' : 'Interests & Disclosure'}</h1>
     {photos ? <PhotoManager service={gallery} /> : <>
-      <p className="auth-subtitle">Saving interests does not enroll you in automatic disclosure.</p>
+      <p lang="en" className="auth-subtitle">Saving interests does not enroll you in automatic disclosure.</p>
       <InterestsEditor service={interests} />
-      <section className="profile-section"><h2>Disclosure choices</h2>
-        <p className="auth-copy">Review the informed notice and choose whether to enroll, or withdraw an existing choice. Photo sharing always needs its own mutual approval.</p>
+      <section lang="en" className="profile-section"><h2>Disclosure choices</h2>
+        <p className="auth-copy">Read the notice and choose whether to enroll or withdraw an existing choice. Photo sharing always requires separate approval from both people.</p>
         <Link className="auth-back" to="/app/disclosure">Review disclosure choices</Link>
       </section>
     </>}

@@ -114,3 +114,16 @@ web-push-vapid.json
 # Owner-reviewed runtime continuity metadata (never historical receipt replacements)
 **/runtime-continuity-candidate.json
 **/beyuno-linux-fresh-continuity.json
+
+# Local Netlify folder
+.netlify
+
+# Owner-private, durable diagnostic bundles and isolated validation evidence
+/.local/beta-readiness/
+# Defensive exclusions for accidental copies of owner PostgreSQL configurations
+**/admin.json
+**/logins.json
+**/beyuno_*_login.json
+
+# Generated credential-free Netlify compute entries
+/netlify/compute/

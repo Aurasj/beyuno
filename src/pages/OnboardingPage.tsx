@@ -13,6 +13,7 @@ import { createPreferencesService } from '../preferences/preferences-service'
 import { MIN_AGE, validatePreferences } from '../preferences/preferences'
 import type { Preferences, PreferenceErrors } from '../preferences/preferences'
 import { PreferenceFields } from './PreferencesPage'
+import { PreferenceConsentPanel } from '../privacy/PreferenceConsentPanel'
 import '../onboarding/onboarding.css'
 import '../profile/profile-design.css'
 
@@ -36,6 +37,7 @@ function OnboardingWizard({ userId }: { userId: string }) {
   const [interestError, setInterestError] = useState(false), [prefError, setPrefError] = useState(false)
   const [loadError, setLoadError] = useState(''), [saveError, setSaveError] = useState(''), [busy, setBusy] = useState(false)
   const [attempt, setAttempt] = useState(0), [saved, setSaved] = useState(false)
+  const [preferenceConsent,setPreferenceConsent]=useState(false)
   const pending = useRef(false), mounted = useRef(true)
   const heading = useRef<HTMLHeadingElement>(null), form = useRef<HTMLFormElement>(null)
   const hasDraft = draft !== null
@@ -76,6 +78,7 @@ function OnboardingWizard({ userId }: { userId: string }) {
   async function submit(event?: FormEvent<HTMLFormElement>, defer = false) {
     event?.preventDefault()
     if (!draft || pending.current) return
+    if (step===2&&!defer&&!preferenceConsent) return
     const validation = step === 0 ? { ...validateStep(draft, 0), ...validateStep(draft, 1), ...validateStep(draft, 2) } : validateStep(draft, step === 1 ? 3 : 4)
     setErrors(validation); setSaveError('')
     if (Object.keys(validation).length) { if (step === 2) setStep(Object.keys(validateStep(draft, 3)).length ? 1 : 0); return }
@@ -152,20 +155,20 @@ function OnboardingWizard({ userId }: { userId: string }) {
           <div><label className="auth-label" htmlFor="bio">A little about you (optional)</label>
             <textarea className="auth-input" id="bio" name="bio" rows={5} value={draft.bio} onChange={e => change('bio', e.target.value)} aria-invalid={!!errors.bio} aria-describedby={`bio-count${errors.bio ? ' bio-error' : ''}`} />
             <p className="auth-hint onboarding-counter" id="bio-count">{characterCount(draft.bio)} / 500 characters</p>{inlineError('bio')}</div>
-          <section aria-label="Your interests"><h2>Interests & hobbies (optional)</h2><p className="auth-hint">Choose up to 8. Saving interests does not accept disclosure.</p>
+          <section aria-label="Your interests"><h2>Interests & hobbies (optional)</h2><p lang="en" className="auth-hint">Choose up to 8 interests. Saving them does not enroll you in automatic disclosure.</p>
             {selection ? <InterestFields ids={ids} change={update => { setIds(update); setSaved(false) }} /> : <p className="auth-hint" role={interestError ? 'alert' : 'status'}>{interestError ? 'Interests are unavailable. Reload saved answers before editing, or continue without changing interests.' : 'Loading interests…'}</p>}
           </section>
         </>}
         {step === 2 && <>
-          <section className="profile-section"><h2>Your introduction</h2><p>{draft.first_name} · {draft.city}</p><p className="profile-bio">{draft.bio || 'No biography added.'}</p><p className="auth-hint">Use Back to edit. Completing your profile does not accept disclosure or unlock photos.</p></section>
-          {pref && !prefError ? <PreferenceFields draft={pref} errors={prefErrors} change={changePreference} /> : <p className="auth-hint" role={prefError ? 'alert' : 'status'}>{prefError ? 'Preferences could not be confirmed. Reload saved answers before editing, or keep the previously saved preferences.' : 'Loading preferences…'}</p>}
+          <section className="profile-section"><h2>Your introduction</h2><p>{draft.first_name} · {draft.city}</p><p className="profile-bio">{draft.bio || 'No biography added.'}</p><p lang="en" className="auth-hint">Use Back to edit. Completing your profile does not enroll you in disclosure or unlock photos.</p></section>
+          <PreferenceConsentPanel userId={userId} onActiveChange={setPreferenceConsent} onWithdrawalConfirmed={()=>{setSavedPref(null);setPref({preferred_genders:[],min_age:MIN_AGE,max_age:99,relationship_intention:'figuring_out'});setPrefErrors({});setSaved(false)}}>{pref && !prefError ? <PreferenceFields draft={pref} errors={prefErrors} change={changePreference} /> : <p className="auth-hint" role={prefError ? 'alert' : 'status'}>{prefError ? 'Preferences could not be confirmed. Reload saved answers before editing, or keep the previously saved preferences.' : 'Loading preferences…'}</p>}</PreferenceConsentPanel>
           <p className="auth-hint">There are no location limits. Preferences are needed for matching, but you can finish your profile without configuring them.</p>
         </>}
         {saveError && <p className="auth-error" role="alert">{saveError} Earlier answers may already be saved.</p>}
         {(saveError || interestError || prefError) && <><button className="profile-secondary" type="button" onClick={reload}>Reload saved answers</button><p className="auth-hint">Reloading discards unsaved edits and checks the persisted state.</p></>}
         <div className="onboarding-nav">
           {step > 0 && <button className="onboarding-secondary" type="button" onClick={back}>Back</button>}
-          <button className="auth-submit" type="submit" disabled={busy || step === 1 && !selection || step === 2 && (!pref || prefError)}>{busy ? 'Saving…' : step === 2 ? 'Complete profile' : 'Continue'}</button>
+          <button className="auth-submit" type="submit" disabled={busy || step === 1 && !selection || step === 2 && (!preferenceConsent || !pref || prefError)}>{busy ? 'Saving…' : step === 2 ? 'Complete profile' : 'Continue'}</button>
         </div>
         {step > 0 && <button className="onboarding-edit" type="button" onClick={() => void submit(undefined, true)}>{step === 1 ? 'Continue without saving interests' : 'Complete profile without saving preferences'}</button>}
       </fieldset>

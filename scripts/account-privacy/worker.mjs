@@ -5,6 +5,13 @@ const key=x=>typeof x==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]
 // Every dispatch is retryable from the durable ledger. A timeout never advances it.
 // SQL serializes access closure before this worker; Storage writes remain fenced.
 async function readyJob(request,{db,physical,onStage=()=>{}}) {
+  const job=await readDeletionJob(request,{db,onStage})
+  if(job.quarantine_debt===true)throw Error('privacy_quarantine_erasure_unconfirmed')
+  onStage('physical_ready');await physical.ready()
+  return job
+}
+// Shared read-only scope validation for local and hosted operator inspection.
+export async function readDeletionJob(request,{db,onStage=()=>{}}) {
   onStage('request_validation')
   assert.ok(uuid(request),'privacy_request_required')
   onStage('job_lookup')
@@ -14,9 +21,9 @@ async function readyJob(request,{db,physical,onStage=()=>{}}) {
   assert.ok(uuid(job.user),'privacy_identity_required')
   assert.ok(['queued','retention_review'].includes(job.state),'privacy_state_rejected')
   assert.ok(Array.isArray(job.objects)&&job.objects.length<=10000,'privacy_objects_rejected')
+  if(Object.hasOwn(job,'quarantine_debt'))assert.equal(typeof job.quarantine_debt,'boolean','privacy_quarantine_scope_rejected')
   assert.equal(new Set(job.objects.map(o=>o.key)).size,job.objects.length,'privacy_objects_rejected')
   for(const object of job.objects)assert.ok(key(object.key)&&typeof object.verified==='boolean','privacy_object_rejected')
-  onStage('physical_ready');await physical.ready()
   return job
 }
 // Same guards as the worker; no Auth/Storage calls, file probes or ledger writes.

@@ -13,6 +13,10 @@
     "matching:scenarios": "node scripts/matching-scenarios.mjs",
     "matching:scalable": "node scripts/matching-scalable.mjs",
     "matching:audit": "node --test tests/matching-audit.test.mjs",
+    "matching:hosted": "node scripts/hosted-matching.mjs",
+    "photo:hosted": "node scripts/hosted-photo.mjs",
+    "privacy:hosted": "node scripts/hosted-privacy.mjs",
+    "test:netlify-proof": "node --test --test-concurrency=1 --test-timeout=60000 tests/netlify-serverless-proof.test.mjs",
     "test:unit": "node scripts/matching-beta-checks.mjs --reviewed-local-checks pure",
     "test:browser": "node scripts/matching-beta-checks.mjs --reviewed-local-checks browser",
     "browser:install": "playwright install chromium",
@@ -37,6 +41,7 @@
     "@supabase/supabase-js": "^2.117.3",
     "@tailwindcss/vite": "^4.3.3",
     "lucide-react": "^1.52.0",
+    "pg": "8.23.1",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-router-dom": "^7.18.4",
@@ -46,6 +51,7 @@
     "zod": "^4.6.5"
   },
   "devDependencies": {
+    "@netlify/zip-it-and-ship-it": "16.6.0",
     "@types/node": "^24.13.3",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",

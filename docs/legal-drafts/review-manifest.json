@@ -1,0 +1,81 @@
+{
+  "schema_version": 2,
+  "primary_language": "en",
+  "translation_languages": [
+    "ro"
+  ],
+  "policy_reference": "beta-legal-policy-20261111-v4",
+  "project": "exampleprojectrefabc",
+  "approval_status": "awaiting_owner_material_decisions",
+  "installable": false,
+  "requires_cloud_ledger": 58,
+  "privacy_acceptance_recorded": false,
+  "proposed_metadata_rows": [
+    {
+      "document_type": "terms",
+      "version": "beyuno-terms-en-beta-v3",
+      "is_active": true
+    },
+    {
+      "document_type": "privacy",
+      "version": "beyuno-privacy-en-beta-v5",
+      "is_active": true
+    }
+  ],
+  "translation_metadata_rows": 0,
+  "publication_blockers": [
+    "owner_confirmation_of_applicable_provider_account_terms_and_transfer_retention_evidence",
+    "documented_Article9_Article10_conditions_and_executable_lawful_disposition",
+    "owner_adoption_of_manual_retention_review_and_exception_procedure",
+    "owner_approval_of_exact_four_texts_and_later_exact_installation_bundle",
+    "controlled_hosted_acceptance_before_admission"
+  ],
+  "legacy_romanian_drafts": {
+    "termeni-utilizare-ro.txt": "35dec126c943139afc98fa5d5e570f79c1333bfe336aaeaff351594d52d40548",
+    "politica-confidentialitate-ro.txt": "3fd2d8b971a171425940110c449dfe7a3bb0e0ceeda476f6694f23567c48b850"
+  },
+  "hashes": {
+    "en/terms-of-service.txt": "a5a399b298751ed7fd76b164cd04289c43514fe23a2297f96a329c89429fe992",
+    "en/privacy-policy.txt": "fa3a61030164810c99576db0c918e5e5a287e40ed91fd5dd83b9eecabc8e2e17",
+    "ro/termeni-utilizare-v2.txt": "02baa2b83d0e1265921cc0427d8b8f35524265b6c97bee46900428f259631172",
+    "ro/politica-confidentialitate-v2.txt": "0f22cf390b093eef18ed23e87692c40317cb833be275f5b4b2932b7523da136f",
+    "legal-review.config.json": "7c09cfa003c39c1de9e4b7324d516d8a0da15acf7e61dc31687d3e5b608d7671",
+    "texte-consimtamant-ro.json": "2a4ffb6f15e0a4eb45d23e5afb9221919bd2229bbb87e87bc60b036af6c24588",
+    "README.md": "c20e9773f1570b705ee401649610900682e27d0f611d993bd11e0755f6822326",
+    "romanian-v1-review.config.json": "6c66461e8bd1f6bcfc8cf8c2c65c0b941bde4786664a1412c80af1d31f063d7f",
+    "contact-attestation.json": "27476ad31384f0273cb61a92e30580effcae8fa3667b11bb0bff767b4e3504bc",
+    "provider-verification-20261111.md": "1ebdea0d12573c1b3d889d56172873a2214c5c65892e3558c97a08ffc69c02a4",
+    "safety-legitimate-interest-assessment.md": "a5afe15034a19c743b192e6771a10f55e985a92b4f778959c8b8815c93d65989",
+    "operator-retention-review.md": "f0f21ba65aeea784e9fce11c2f6e9a791d97cdc4b6231e8ac1db228cec348b6c",
+    "focused-validation-20261111.json": "9555d4370da1a4994f28b2741da1cf256d3777bc0bc8e433548bbb6498e2c482",
+    "final-owner-review-notes.txt": "27911c27b1dc9e03655d58a69a814943b9b6717a37a13bfd1e1d0b6a2768e603"
+  },
+  "source_inputs": {
+    "src/auth/registration-release.ts": "57599bdfa1907d0e650dbbcf93ab0d75b0e6698ad9b7c92439472e800b953635",
+    "src/pages/SignupPage.tsx": "6b779eec2417bc132990fedae52d1c5175d8c8a00ce9afd5ab4195b0fe93aa85",
+    "src/pages/LegalPlaceholderPage.tsx": "edc9ca36c0741f65057a61e5f4cfafc920d1faaa94b1dd9a6eaafdbd74c46e8f",
+    "src/privacy/sensitive-preference-notice.ts": "61621dc34027e58c50c3e3015d08db2a3bbaa2035d44d2c530630d43fac43b4a",
+    "src/privacy/preference-consent-service.ts": "a8e03a046781e85fbae7987d57483cc77b1a8e04c827fa8528da64a0fd49a4fc",
+    "src/privacy/PreferenceConsentPanel.tsx": "12736ba412014e7dc04d38ec0e00d85fc5e62f980961e4e99a2bd92bad45bfe6",
+    "src/preferences/preferences-service.ts": "b636d356352475c2187809b3688ed87f02495cc98bee3a62d58e521e3e08701c",
+    "src/profile/disclosure-notice.ts": "983522a32d481b82447ed263b7b61025f6369399012577905e23186e15c63239",
+    "src/profile/disclosure-notice-ro.ts": "4dee385e37078cc1116e543c166712d966850ba25de70a083b919cdf5d3fb583",
+    "src/profile/DisclosureEnrollmentPanel.tsx": "789f8fed29030d333dbc4cddce064a87d2999028159870d934e5ef6026503af3",
+    "scripts/registration-release.mjs": "238b4f8b89acf71f4e7c60117dec7ce10390cb68d79e35383033f4f119889e7e",
+    "scripts/privacy-release/candidates.json": "67ac037cfd246950099015ea88e43fe1634d4517352c068f8fb3a826efe5a8f7",
+    "scripts/privacy-release/consent-notice.json": "cd565a5d921269b1651b13dddeff92682b9bd67639acca40c544f427e1b182e0",
+    "scripts/privacy-release/consent-inputs.json": "cbc310125991fea8250c376b0ec1712452701dadca56009a8aa9983510a09d90",
+    "scripts/privacy-release/review.mjs": "2a87f4ec6ae48345aefbf176836608a9f76efebcabf784a6c258c66052b80a91",
+    "supabase/pending-migrations/20261111160403_sensitive_dating_consent.sql": "0143cc0f3d44c2715673ab04a4bff2fa5bf732e0c3e3f3d22a0e8f9b1de04b57",
+    "supabase/pending-migrations/20261111160404_bounded_privacy_retention.sql": "5cd321edbe0a938216972a8fb6e042d0c41c00da728c629a8d8d8f5a464f4973",
+    "docs/beyuno-privacy-release-60-61.md": "dd1e3981540e65b5fc357212fe09407588b7a6700ea3aa9e7c30cc7750882851",
+    "supabase/pending-migrations/20261111180235_bounded_history_erasure.sql": "40daf4080082dfe4df939b25efe78500b6eb594c00f81a26c342a62a469d1ea8",
+    "scripts/privacy-release/history-installation.mjs": "6206374e311f6ce90a2c5f9979a0fa4c818576a690717453e52574c9e7206e4b",
+    "tests/fixtures/history-erasure-db.mjs": "ab26cf53c428f8c9ef8e7ad018240eddde2a0004644c784e3b3c622b6f0c86cf",
+    "docs/beyuno-history-erasure-62.md": "762bd7929261091bd56e5e6eb37d2d98d0f359c6443eb220de83e3befab0c6b7"
+  },
+  "approved": false,
+  "contact_status": "owner_attested_operational",
+  "independent_contact_test_performed": false,
+  "operator_information": "verified_private_input_not_for_logs"
+}

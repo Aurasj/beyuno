@@ -70,7 +70,7 @@ export function PeerPhotoPanel({ transport, visible = true, authorized = true }:
  }, [visible, authorized, load, clear])
  if (!authorized) return null
  return <section className="relationship-panel peer-photos" aria-label="Photo sharing" aria-busy={busy}>
-  <h2>Photos, when you both choose</h2>
+  <h2>Photos, when you both choose</h2><details lang="ro"><summary>Română — aprobarea fotografiilor</summary><p>Este necesară aprobarea separată a ambilor participanți pentru galeriile curente. Modificarea galeriei cere o nouă aprobare. Poți retrage aprobarea; accesul viitor se oprește, dar imaginile deja văzute sau salvate nu pot fi recuperate. Alegerea Keep nu partajează fotografiile.</p></details>
   <p>Separate approval from each of you is needed for this conversation. Photo changes require fresh approval. Choosing Keep does not share photos. Already viewed images cannot be taken back.</p>
   <p><Link to="/app/profile/photos">Review your current gallery</Link> before approving.</p>
   {busy ? <p role="status">Checking photo sharing…</p> : error ? <p role="status">Photos are unavailable. Nothing is shared here until access can be checked.</p> : state && !state.eligible ? <p>Photo sharing is not available. Conversation milestones and current disclosure enrollment are required for both of you.</p> : state && <>

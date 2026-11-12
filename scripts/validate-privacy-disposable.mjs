@@ -1,6 +1,6 @@
 // Single-purpose owner command. Imports perform no Docker or database I/O.
 import assert from 'node:assert/strict'
-import {execFileSync} from 'node:child_process'
+import {execFileSync,execFile} from 'node:child_process'
 import {randomBytes,createHash} from 'node:crypto'
 import {readFileSync,writeFileSync,mkdirSync,mkdtempSync,lstatSync,realpathSync,unlinkSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
@@ -8,6 +8,7 @@ import {verifiedMigrations,verifiedInputs} from './linux-fresh/project.mjs'
 import {newScenario,createSql} from './linux-dev/scenario.mjs'
 import {upgradeSql,upgradeOperations} from './disclosure-notice/upgrade.mjs'
 import {validate55} from './push/disposable.mjs'
+import {validate56} from './photo-ingress/disposable.mjs'
 import {validatePushOnce} from './push/one-shot-disposable.mjs'
 import {validate54,validateDump,dumpCommand} from './chat-realtime/disposable.mjs'
 import {operations as realtime54Operations} from './chat-realtime/upgrade.mjs'
@@ -121,14 +122,20 @@ function readManifest(path){
 function client(dir,m){
  const env={PATH:'/usr/bin:/bin',HOME:dir,LANG:'C.UTF-8',LC_ALL:'C.UTF-8'},args=['--config',dir+'/docker','--host',SOCKET]
  const call=(a,input,timeout=120000)=>execFileSync('/usr/bin/docker',args.concat(a),{env,cwd:ROOT,input,encoding:'utf8',timeout,maxBuffer:8*1024*1024,stdio:['pipe','pipe','pipe']}).trim()
+ const callAsync=(a,input)=>new Promise((resolve,reject)=>{
+  const child=execFile('/usr/bin/docker',args.concat(a),{env,cwd:ROOT,encoding:'utf8',timeout:120000,maxBuffer:8*1024*1024},(error,stdout,stderr)=>{
+   if(error){error.stderr=stderr;reject(error)}else resolve(stdout.trim())
+  });child.stdin.end(input)
+ })
  const daemon=()=>assert.equal(call(['info','--format','{{.ID}}']),m.daemon,'P52_DAEMON_CHANGED')
  const resource=(kind,target=m.ids[kind])=>inspectResource(call,kind,target)
  const inspect=kind=>{const result=resource(kind);assert.ok(result,'P52_RESOURCE_MISSING');return result}
  const owned=(kind,running=false)=>{daemon();validateNetwork(inspect('net'),m);return validateContainer(inspect(kind),m,kind,running)}
  const absent=kind=>resource(kind)===null
- return {call,daemon,inspect,owned,absent,resource}
+ return {call,callAsync,daemon,inspect,owned,absent,resource}
 }
-export async function runDisposable({notice53=false,realtime54=false,push55=false,pushOnce=false}={}){
+export async function runDisposable({notice53=false,realtime54=false,push55=false,pushOnce=false,ingress56=false}={}){
+ if(ingress56)push55=true
  if(pushOnce)push55=true
  if(push55)realtime54=true
  rejectEnvironment(process.env);assert.equal(process.platform,'linux');assert.notEqual(process.getuid(),0);assert.equal(process.cwd(),ROOT)
@@ -225,7 +232,14 @@ export async function runDisposable({notice53=false,realtime54=false,push55=fals
   }
   if(push55){m.push55=await validate55({sql,migrations,stage});save()}
   if(pushOnce){m.pushOnce=await validatePushOnce({sql,migrations,stage});save()}
-  console.log(JSON.stringify({status:'disposable_sql_passed',tests:m.tests,candidate:CANDIDATE,...(m.notice53?{notice53:m.notice53}:{}),...(m.realtime54?{realtime54:m.realtime54}:{}),...(m.push55?{push55:m.push55}:{}),...(m.pushOnce?{pushOnce:m.pushOnce}:{}),liveProject:'not_accessed',record:path}))
+  if(ingress56){
+   const parallel=bodies=>Promise.all(bodies.map(body=>{
+    d.owned('db',true);
+    return d.callAsync(['exec','-i','-e','PGAPPNAME=beyuno_disposable_ingress56',m.ids.db,'psql','-X','-h','/var/run/postgresql','-U','postgres','-d','postgres','-v','ON_ERROR_STOP=1','-v','VERBOSITY=verbose','-Atq'],identitySql(m.nonce)+'\n'+body)
+   }));
+   m.ingress56=await validate56({sql,stage,parallel});save()
+  }
+  console.log(JSON.stringify({status:'disposable_sql_passed',tests:m.tests,candidate:CANDIDATE,...(m.notice53?{notice53:m.notice53}:{}),...(m.realtime54?{realtime54:m.realtime54}:{}),...(m.push55?{push55:m.push55}:{}),...(m.pushOnce?{pushOnce:m.pushOnce}:{}),...(m.ingress56?{ingress56:m.ingress56}:{}),liveProject:'not_accessed',record:path}))
  }catch(error){
   m.status='failed';m.sqlstate=error.stderr?.match(/(?:ERROR|FATAL):\s+([A-Z0-9]{5}):/)?.[1]??null
   if(m.stage==='sql-authorization-and-trigger-tests')m.sqlTest=sqlTestDiagnostics(error,tests)
@@ -262,4 +276,4 @@ export function cleanupResources(m,d,save){
  for(const kind of ['auth','storage','realtime','db'])if(m.ids[kind]){d.daemon();if(!d.absent(kind)){d.owned(kind);d.call(['rm','--force',m.ids[kind]]);assert.ok(d.absent(kind),'P52_REMOVAL_UNCONFIRMED')}delete m.ids[kind];save()}
  if(m.ids.net){d.daemon();if(!d.absent('net')){validateNetwork(d.inspect('net'),m);d.call(['network','rm',m.ids.net]);assert.ok(d.absent('net'),'P52_REMOVAL_UNCONFIRMED')}delete m.ids.net;save()}
 }
-if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){try{const args=process.argv.slice(2);if(args.length===1&&args[0]==='--run')await runDisposable();else if(args.length===2&&args[0]==='--run'&&args[1]==='--notice53')await runDisposable({notice53:true});else if(args.length===2&&args[0]==='--run'&&args[1]==='--realtime54')await runDisposable({realtime54:true});else if(args.length===2&&args[0]==='--run'&&args[1]==='--push55')await runDisposable({push55:true});else if(args.length===2&&args[0]==='--run'&&args[1]==='--push-once')await runDisposable({pushOnce:true});else if(args.length===2&&args[0]==='--cleanup')cleanup(args[1]);else throw Error('P52_EXPLICIT_COMMAND_REQUIRED')}catch{console.error('P52_STOPPED: no retry or broad cleanup; inspect the private run record.');process.exitCode=1}}
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){try{const args=process.argv.slice(2);if(args.length===1&&args[0]==='--run')await runDisposable();else if(args.length===2&&args[0]==='--run'&&args[1]==='--notice53')await runDisposable({notice53:true});else if(args.length===2&&args[0]==='--run'&&args[1]==='--realtime54')await runDisposable({realtime54:true});else if(args.length===2&&args[0]==='--run'&&args[1]==='--push55')await runDisposable({push55:true});else if(args.length===2&&args[0]==='--run'&&args[1]==='--ingress56')await runDisposable({ingress56:true});else if(args.length===2&&args[0]==='--run'&&args[1]==='--push-once')await runDisposable({pushOnce:true});else if(args.length===2&&args[0]==='--cleanup')cleanup(args[1]);else throw Error('P52_EXPLICIT_COMMAND_REQUIRED')}catch{console.error('P52_STOPPED: no retry or broad cleanup; inspect the private run record.');process.exitCode=1}}

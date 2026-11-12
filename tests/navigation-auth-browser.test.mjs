@@ -59,7 +59,7 @@ test('Phase 2 responsive navigation, Landing and guarded Auth previews', { skip:
       assert.match(await page.locator('main').innerText(), /Up to one compatible person/)
       await page.getByRole('link', { name: 'Create account', exact: true }).click()
       await page.getByRole('heading', { name: 'Create your account' }).waitFor()
-      assert.equal(await page.getByLabel('I confirm that I am at least 18 years old.').count(), 1)
+      assert.equal(await page.getByLabel('I confirm I am at least 18 years old.').count(), 1)
       assert.match(await page.locator('#signup-environment').innerText(), /Local development only/)
       await screenshot('signup-mobile')
       await page.getByRole('link', { name: 'Beyuno home' }).click()
@@ -100,6 +100,35 @@ test('Phase 2 responsive navigation, Landing and guarded Auth previews', { skip:
       for (const [path, heading] of [['/app/chat/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa?mode=complete', 'Chat sentinel'], ['/app/match/example?mode=complete', 'Match sentinel'], ['/onboarding?mode=incomplete', 'Onboarding sentinel'], ['/app/settings?mode=complete', 'Settings sentinel']]) {
         await go(path); await page.getByRole('heading', { name: heading, exact: true }).waitFor()
         assert.equal(await nav().count(), 0)
+      }
+    })
+    await t.test('touch navigation works at Android and iPhone-sized viewports without overflow',async()=>{
+      // Chromium touch/viewport emulation, not Safari or real mobile OS evidence.
+      for(const [width,height]of [[360,640],[390,844]]){
+        const touch=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,serviceWorkers:'block',reducedMotion:'reduce'})
+        try{
+          await touch.route('**/*',route=>{
+            const url=new URL(route.request().url())
+            if(url.origin!==origin||/^\/(?:api|rest|storage|auth\/v1)\//.test(url.pathname)){remote.push(url.pathname);return route.abort()}
+            return route.continue()
+          })
+          const mobile=await touch.newPage();mobile.setDefaultTimeout(8000)
+          await mobile.goto(origin+'/app/today?mode=complete')
+          const navigation=mobile.getByRole('navigation',{name:'Main navigation',exact:true})
+          await navigation.waitFor()
+          for(const name of ['Connections','Profile','Today']){
+            const link=navigation.getByRole('link',{name,exact:true});await link.tap()
+            await mobile.getByRole('heading',{name,exact:true}).waitFor()
+            assert.equal(await link.getAttribute('aria-current'),'page')
+            assert.ok(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+            const box=await navigation.boundingBox();assert.ok(box.y>=0&&box.y+box.height<=height+1)
+          }
+          await navigation.getByRole('link',{name:'Profile',exact:true}).tap()
+          await mobile.getByRole('link',{name:'Settings',exact:true}).tap()
+          await mobile.getByRole('heading',{name:'Settings sentinel',exact:true}).waitFor()
+          assert.equal(await navigation.count(),0)
+          await mobile.getByRole('link',{name:'Back to Profile',exact:true}).tap();await navigation.waitFor()
+        }finally{await touch.close()}
       }
     })
     await t.test('pending, unverified and incomplete sessions never expose protected page bodies or primary navigation', async () => {

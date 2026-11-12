@@ -1,0 +1,32 @@
+{
+  "policy_id": "supabase-provider-managed-photo-deletion-proposal-v1",
+  "approved": false,
+  "installable": false,
+  "replaces_existing_standard": "only_after_explicit_owner_approval_and_reviewed_implementation",
+  "proposed_completion_scope": "application_controlled_photo_deletion_with_provider_managed_retention",
+  "physical_erasure_claim": "not_independently_verified",
+  "account_erasure_complete_authorised": false,
+  "requirements": [
+    "immediate_access_revocation_and_new_write_barrier",
+    "complete_unique_inventory_including_retired_processed_and_quarantine_objects",
+    "stable_authoritative_revision_and_settled_late_writes",
+    "exact_scope_authenticated_storage_api_deletion",
+    "typed_not_found_with_verified_server_authority_and_positive_control",
+    "no_unresolved_known_processing_or_cleanup_debt",
+    "recorded_provider_terms_and_retention_coverage_assessment",
+    "distinct_truthful_receipts_and_minimal_auditable_retention",
+    "tested_recovery_and_restore_without_resurrection"
+  ],
+  "proposed_operational_escalation_hours": 24,
+  "escalation_is_not_physical_erasure_deadline": true,
+  "must_preserve": [
+    "authentication_and_session_checks",
+    "bilateral_photo_permissions",
+    "gallery_revision_and_deletion_fences",
+    "encrypted_quarantine_and_private_storage",
+    "uncertain_operation_journals",
+    "existing_physical_verification_fields_until_new_contract_is_approved"
+  ],
+  "crypto_erasure_recommended_for_this_release": false,
+  "live_photo_activation_authorised": false
+}

@@ -9,7 +9,7 @@ function Appeal({sanction,service,onSaved}: {sanction:CenterData['sanctions'][nu
  return <article className="safety-case"><h3>{durationLabels[sanction.kind]}</h3><p>Status: {sanction.state}{sanction.expires_at?` · Ends ${when(sanction.expires_at)}`:''}</p>
   {sanction.appealed?<p>Your ordinary appeal has been submitted. Review remains available after a suspension expires.</p>:<form onSubmit={e=>{e.preventDefault();void action.run([sanction.id,explanation],(id,s)=>service.appeal(sanction.id,explanation,id,s)).then(ok=>{if(ok)onSaved()})}}>
    <label>Your appeal<textarea rows={3} minLength={10} maxLength={2000} required value={explanation} disabled={action.busy} onChange={e=>setExplanation(e.target.value)}/></label>
-   <p className="auth-hint">Explain why you would like this decision reviewed. One ordinary appeal is available for each decision, including a permanent ban.</p><button type="submit" disabled={action.busy||explanation.trim().length<10}>{action.busy?'Sending appeal…':'Send appeal'}</button>
+   <p className="auth-hint">Explain why you would like this decision reviewed, using only the details needed for your appeal. Leave out unrelated sensitive information about yourself or other people. One ordinary appeal is available for each decision, including a permanent ban.</p><button type="submit" disabled={action.busy||explanation.trim().length<10}>{action.busy?'Sending appeal…':'Send appeal'}</button>
    {action.failed&&<p role="alert">We couldn’t confirm your appeal. Refresh to check before retrying.</p>}
   </form>}
  </article>

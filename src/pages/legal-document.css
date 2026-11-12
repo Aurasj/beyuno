@@ -1,0 +1,6 @@
+.legal-approved-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.75;
+  color: var(--text-primary, #f6f3fc);
+}

@@ -1,7 +1,7 @@
 export const DEVELOPMENT_TERMS_VERSION = 'dev-0.1'
 export const LOCAL_SIGNUP_NOTICE = import.meta.env?.PROD
-  ? 'Signup is unavailable while private beta registration is being prepared.'
-  : 'Signup is unavailable: development Terms require a development build and local Supabase at http://127.0.0.1:55321 or http://127.0.0.1:56321.'
+  ? 'Signup is closed while we prepare the invite-only beta.'
+  : 'Local signup requires a development build and local Supabase at http://127.0.0.1:55321 or http://127.0.0.1:56321.'
 
 // Fail closed: never send development legal acceptance to a hosted project.
 export function allowsDevelopmentSignup(url: string | undefined, development = true): boolean {
@@ -52,11 +52,11 @@ export function validateSignup(values: SignupValues, today = new Date()): Signup
   return errors
 }
 
-export function signupErrorMessage(error: { message?: string; code?: string }): string {
+export function signupErrorMessage(error: { message?: string; code?: string }, hosted = false): string {
   const message = error.message?.toLowerCase() ?? ''
-  if (/terms|legal/.test(message)) return 'The server could not accept these Terms. The active local Terms version must be dev-0.1. Please contact the app developer.'
-  if (/age confirmation/.test(message)) return 'Please confirm that you are at least 18 years old.'
-  if (/birth|18 years|adult/.test(message)) return 'The server could not verify your age. Check your date of birth; you must be at least 18.'
+  if (/terms|legal/.test(message)) return hosted ? 'The server did not accept this Terms version. Reload and review the current documents before continuing.' : 'The server did not accept the Terms. The active local version must be dev-0.1. Contact the developer.'
+  if (/age confirmation/.test(message)) return 'Confirm that you are at least 18 years old.'
+  if (/birth|18 years|adult/.test(message)) return 'The server could not verify your age. Check your birth date; you must be at least 18.'
   if (error.code === 'weak_password') return 'Choose a stronger password that meets the requirements below.'
   if (error.code === 'email_address_invalid') return 'The server could not accept this email address. Check it and try again.'
   if (error.code === 'user_already_exists') return 'An account already exists with this email. Please log in.'

@@ -1,0 +1,13 @@
+{
+  "approved": false,
+  "terms": {
+    "version": "beyuno-terms-ro-beta-v1",
+    "path": "termeni-utilizare-ro.txt",
+    "sha256": "35dec126c943139afc98fa5d5e570f79c1333bfe336aaeaff351594d52d40548"
+  },
+  "privacy": {
+    "version": "beyuno-privacy-ro-beta-v1",
+    "path": "politica-confidentialitate-ro.txt",
+    "sha256": "3fd2d8b971a171425940110c449dfe7a3bb0e0ceeda476f6694f23567c48b850"
+  }
+}

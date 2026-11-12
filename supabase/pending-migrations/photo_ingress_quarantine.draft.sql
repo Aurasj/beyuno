@@ -1,0 +1,3 @@
+-- Superseded local design draft; no executable SQL.
+-- Review candidate 56: 20261030162412_photo_ingress_quarantine.sql.
+-- No installation or Cloud activation is authorized by this file.

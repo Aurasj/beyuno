@@ -1,0 +1,52 @@
+BEYUNO — TERMENI DE UTILIZARE
+PROIECT NEAPROBAT — PENTRU REVIZUIREA PROPRIETARULUI, NU PENTRU PUBLICARE
+Actualizat la 11 noiembrie 2026. Identificator propus pentru versiunea aprobată: beyuno-terms-ro-beta-v1.
+
+1. Despre aplicație și operator
+Beyuno este un proiect personal de portofoliu: o aplicație de întâlniri dezvoltată și operată de o persoană fizică din România, la https://beyuno.example.invalid.
+Operator: [NUMELE COMPLET AL OPERATORULUI].
+Contact pentru asistență, reclamații și cereri privind datele: [ADRESĂ DE EMAIL CU PRIMIRE VERIFICATĂ].
+Beta inițială este gratuită, numai pe bază de invitație, pentru un grup restrâns de prieteni. Nu include publicitate, monetizare, abonamente sau plăți.
+Beta va fi revizuită aproximativ la trei luni de la lansarea reală. Aceasta este o revizuire a serviciului și a necesității păstrării datelor, nu o dată automată de ștergere sau închidere a conturilor.
+
+Starea actuală: interfața este publicată, dar înscrierile și serviciile de producție nu sunt încă activate pentru utilizatori. Descrierile de mai jos privesc funcționalitatea implementată, care va putea fi folosită numai după verificarea și activarea ei. Acest document este un proiect, nu o invitație de a crea un cont și nu o aprobare a lansării.
+
+2. Cine poate participa
+Trebuie să ai cel puțin 18 ani, o invitație valabilă și o adresă de email pe care o controlezi. La înscriere furnizezi data reală a nașterii, confirmi că ai minimum 18 ani și accepți versiunea afișată a termenilor. Emailul trebuie verificat înainte de accesul la funcțiile protejate.
+Folosește informații corecte și fotografii pentru care ai dreptul de utilizare. Nu crea conturi în numele altora și nu divulga parola. Dacă bănuiești un acces neautorizat, schimbă parola și contactează operatorul. Verificarea emailului nu este o verificare oficială a identității unei persoane.
+
+3. Profil, preferințe și potriviri
+Îți completezi profilul și preferințele de întâlnire în limitele acceptate de aplicație. Câmpurile opționale rămân opționale. Data nașterii furnizată la înscriere nu este un câmp editabil obișnuit; pentru o eroare poți solicita verificarea și rectificarea prin contactul indicat mai sus.
+Potrivirea folosește eligibilitatea, preferințele compatibile, istoricul și regulile de echitate și siguranță. Nu garantează o potrivire zilnică, un anumit partener sau un rezultat relațional.
+Pentru o rundă activată, condițiile de participare trebuie îndeplinite înainte de 19:55, ora României, fusul Europe/Bucharest. Publicarea este permisă începând cu 20:00 și înainte de 22:00. Eligibilitatea și termenele afișate provin de la server. Un serviciu dezactivat nu reprezintă o potrivire programată pentru tine.
+Poți întrerupe participarea la potriviri viitoare. Această alegere nu retrage automat divulgarea dintr-o conversație deja autorizată și nu închide singură conversațiile existente.
+
+4. Conversații și continuarea legăturii
+Conversația zilnică este disponibilă până la termenul autorizat, în mod normal în ziua calendaristică următoare la 20:00. Alegerile de a continua sau de a lăsa conversația să se încheie sunt private. În condițiile și până la termenul acceptate de server, îți poți modifica alegerea; o cerere în curs sau incertă trebuie verificată înainte de a fi repetată.
+O legătură permanentă rezultă din alegerile finale reciproce de continuare, după finalizarea autorizată a conversației zilnice. Alegerea celeilalte persoane nu este afișată anticipat. O legătură permanentă poate fi încheiată prin acțiunea disponibilă, iar raportarea și blocarea rămân accesibile.
+Expirarea sau închiderea unei conversații înseamnă închiderea accesului obișnuit, nu ștergerea fizică a mesajelor ori a întregului istoric. Păstrarea datelor este explicată separat în Politica de confidențialitate.
+
+5. Dezvăluirea treptată și fotografiile
+Acceptarea acestor termeni, informarea privind confidențialitatea, înscrierea în divulgarea automată și aprobarea fotografiilor sunt acțiuni distincte. Acceptarea termenilor nu constituie un consimțământ general pentru orice prelucrare de date.
+Înainte de înscrierea în divulgarea automată, consultă notificarea și previzualizarea propriului profil. Detaliile eligibile sunt dezvăluite automat la nivelurile autorizate, fără o nouă confirmare la fiecare prag. Poți retrage această înscriere prin controlul dedicat.
+Fotografiile sunt private implicit. Atingerea nivelului 4 nu le dezvăluie automat. Este necesară eligibilitatea conversației și aprobarea separată a ambilor participanți pentru versiunea autorizată a galeriei. Poți retrage aprobarea în conversație; permisiunile nu se presupun transferate automat într-o legătură permanentă.
+Retragerea oprește accesul sau divulgarea viitoare în condițiile aplicației, dar nu poate recupera ceea ce altcineva a văzut, reținut ori salvat. Aplicația nu împiedică în mod garantat capturile de ecran. Nu publica adrese precise, date de contact sau informații sensibile inutile în profil ori conversații.
+Încărcarea fotografiilor și ștergerea conturilor cu fotografii nu sunt încă disponibile pentru beta în Cloud: activarea lor rămâne condiționată de verificarea procesării găzduite și de rezolvarea cerinței de dovadă a ștergerii.
+
+6. Conduită, raportare și contestații
+Sunt interzise hărțuirea, amenințările, frauda, exploatarea, conținutul ilegal și distribuirea fără drept a datelor sau imaginilor altora. Nu încerca să ocolești restricțiile de acces, consimțământul, limitele de utilizare sau măsurile de siguranță.
+Raportarea semnalează o situație pentru verificare; blocarea este o acțiune separată care limitează interacțiunea potrivit regulilor aplicației. Un raport nu presupune automat o sancțiune. Operatorul sau persoanele autorizate pot examina dovezile relevante, aplica restricții și închide conversații pentru siguranță.
+Deciziile și căile de contestație disponibile sunt prezentate în centrul de siguranță. Pentru o sancțiune există contestația obișnuită prevăzută de aplicație, inclusiv în cazul unei interdicții permanente. Nu este garantat un termen de moderare sau un anumit rezultat. Contactul operatorului rămâne disponibil pentru cereri legitime, inclusiv privind datele, chiar dacă accesul la cont este restricționat.
+Într-o urgență apelează serviciile competente. Raportarea în aplicație nu este un serviciu de intervenție de urgență și nu garantează siguranța unei întâlniri.
+
+7. Notificări, disponibilitate și închiderea contului
+Emailurile pentru confirmare, recuperarea parolei și actualizările operaționale sunt legate de funcționarea și siguranța contului; nu sunt mesaje publicitare. Livrarea lor depinde de configurarea și verificarea canalului de email.
+Notificările pe dispozitiv sunt opționale, necesită acțiunea ta și permisiunea browserului și pot fi oprite. O abonare nu garantează livrarea fiecărei notificări. Instalarea aplicației este opțională; anumite funcții de notificare pot depinde de dispozitiv și de modul de instalare.
+Beta poate avea întreruperi sau funcții indisponibile. Operatorul poate opri accesul pentru remedierea unor probleme ori pentru siguranță, fără a transforma această limitare într-o derogare de la drepturile tale.
+Poți solicita exportul sau ștergerea contului prin controalele disponibile și prin contactul operatorului. O cerere de ștergere acceptată închide accesul obișnuit și inițiază etapele de procesare; nu dovedește ștergerea completă. Confirmările, autentificarea suplimentară și limitele descrise în Politica de confidențialitate se păstrează.
+
+8. Versiuni și drepturi
+Versiunea aplicabilă este afișată la înscriere. Implementarea reverifică documentele înainte de trimitere; dacă s-au schimbat, trebuie să le recitești și să reiei acceptarea. Modificările nu vor fi considerate acceptate printr-o bifă pusă înainte de afișarea lor. Pentru schimbări care necesită un nou acord, simpla folosire a aplicației nu îl înlocuiește.
+Acești termeni nu limitează drepturile obligatorii prevăzute de legislația aplicabilă. Faptul că beta este gratuită, personală și restrânsă nu este prezentat ca o scutire generală de obligațiile privind protecția datelor.
+
+NOTĂ PENTRU REVIZUIRE: trebuie completate identitatea și contactul, finalizate informațiile de confidențialitate și aprobate textele exacte înainte de publicare. Starea funcțiilor va trebui actualizată la activarea efectivă, fără promisiuni despre servicii încă neverificate.

@@ -7,12 +7,13 @@ import { GENDERS } from '../onboarding/profile'
 import { INTENTIONS, MIN_AGE, MAX_AGE, validatePreferences } from '../preferences/preferences'
 import type { Preferences, PreferenceErrors } from '../preferences/preferences'
 import { createPreferencesService } from '../preferences/preferences-service'
+import { PreferenceConsentPanel } from '../privacy/PreferenceConsentPanel'
 import '../preferences/preferences.css'
 
 export function PreferencesPage({ summary = false }: { summary?: boolean }) {
   const { user, isLoading, error, recovery } = useAuth()
   if (!user || isLoading || error || recovery === 'active' || recovery === 'blocked') return <p role="status">Checking your session…</p>
-  return <PreferencesContent key={user.id} userId={user.id} summary={summary} />
+  return <PreferenceConsentPanel key={user.id} userId={user.id}><PreferencesContent userId={user.id} summary={summary} /></PreferenceConsentPanel>
 }
 
 function PreferencesContent({ userId, summary }: { userId: string; summary: boolean }) {
@@ -71,7 +72,7 @@ function PreferencesContent({ userId, summary }: { userId: string; summary: bool
       <fieldset className="auth-fields" disabled={busy}><legend className="sr-only">Dating preferences</legend>
         <PreferenceFields draft={draft} errors={errors} change={change} />
         {saveError && <p className="auth-error" role="alert">We couldn’t save your preferences. Your edits are still here. Check your connection and try saving again. If your session expired, log in again.</p>}
-        <p className="auth-hint">Preferences apply to future rounds, not existing conversations. When matching is available, admitted accounts with completed setup participate automatically. Manage participation on Today; disclosure enrollment is a separate choice.</p>
+        <p lang="en" className="auth-hint">Preferences apply to future rounds, not existing conversations. Manage participation on Today. Sensitive-preference consent, disclosure enrollment and photo approval are separate choices.</p>
         <button className="auth-submit" type="submit">{busy ? 'Saving…' : 'Save preferences'}</button>
       </fieldset>
       <p className="auth-hint" role="status">{busy ? 'Saving your preferences…' : saved ? 'Your preferences have been saved.' : ''}</p>

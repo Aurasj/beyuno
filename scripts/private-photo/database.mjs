@@ -1,6 +1,6 @@
 // Local backend only. Never imported by React. No arbitrary SQL/API input.
 import {assertLocalDocker,psql,sqlLiteral as q} from '../matching-worker-local-db.mjs'
-export const BUCKET='private-profile-photos'
+export {BUCKET} from './limits.mjs'
 export function createPhotoDatabase(query){
  return async function photoDb(name,...args){
   const types={photo_status:1,photo_read:1,photo_prepare:7,photo_apply:2,photo_abort:2,photo_debt:2,photo_deleted:3,photo_finish:2,photo_recovery_list:0,photo_gallery_status:1,photo_gallery_read:2,photo_gallery_prepare:8,photo_peer_gallery:2,photo_peer_read:3}

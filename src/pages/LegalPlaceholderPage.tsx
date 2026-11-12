@@ -1,27 +1,29 @@
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { AuthLayout } from '../components/AuthLayout'
+import { useRegistrationRelease } from '../auth/useRegistrationRelease'
+import './legal-document.css'
 
 export function LegalPlaceholderPage({ document }: { document: 'terms' | 'privacy' }) {
-  return (
-    <AuthLayout variant="entry">
-      <article className="legal-document">
-      <h1>{document === 'terms' ? 'Terms of Service' : 'Privacy Policy'}</h1>
+  const [params]=useSearchParams(),romanian=params.get('lang')==='ro'
+  const registration=useRegistrationRelease({origin:window.location.origin,supabaseUrl:import.meta.env.VITE_SUPABASE_URL,production:import.meta.env.DEV===false})
+  const published=romanian?registration.release?.translations?.ro[document]:registration.release?.[document]
+  return <AuthLayout variant="entry"><article className="legal-document" lang={romanian?'ro':'en'}>
+    <h1>{romanian?(document==='terms'?'Termeni de utilizare':'Politică de confidențialitate'):(document==='terms'?'Terms of Service':'Privacy Policy')}</h1>
+    <nav aria-label="Legal document language"><Link to={`/${document}`}>English</Link> · <Link to={`/${document}?lang=ro`} lang="ro">Română</Link></nav>
+    {published?<><p className="auth-hint">{romanian?'Versiunea':'Version'} {published.version}</p><div className="legal-approved-text">{published.text}</div></>:romanian?<>
+      <div className="auth-notice"><strong>Document în curs de revizuire, neaprobat pentru beta.</strong></div>
+      <p>Beyuno este o beta personală gratuită, pe bază de invitație, pentru adulți. Identitatea operatorului, contactul verificat, temeiurile și păstrarea trebuie aprobate înainte de admitere. Traducerile sunt în curs de revizuire și nu sunt publicate automat.</p>
+      <p>Acceptarea termenilor, consimțământul pentru preferințe sensibile, divulgarea și aprobarea foto sunt alegeri distincte. Expirarea unei conversații sau acceptarea ștergerii nu dovedește eliminarea fizică a istoricului. Revizuirea beta la aproximativ trei luni nu șterge automat conturile.</p>
+      <p>Fotografiile și ștergerea conturilor cu fotografii rămân blocate până la verificarea procesării și a dovezilor necesare. Pentru acces, rectificare, ștergere sau opoziție este necesar un contact verificat, încă neconfirmat.</p>
+    </>:<>
       <div className="auth-notice"><strong>Draft development notice — not approved for public Beta.</strong></div>
-      <p className="auth-copy">The controller identity, contact and lawful processing and retention decisions require owner and legal review. These technical controls do not establish GDPR compliance. Public launch is blocked until these details and an effective rights-request channel are published.</p>
-      {document === 'terms' && <p className="auth-copy">Version <strong>dev-0.1</strong> is used only to test the local signup and acceptance flow. It must not be submitted to a remote or production Supabase project.</p>}
-      {document === 'terms' ? <>
-        <h2>Local development use</h2><p className="auth-copy">Beyuno currently supports adult test accounts, profile and preference editing, matching, private conversations, progressive disclosure, optional bilateral photo sharing, reporting and blocking. Do not upload another person’s photographs or confidential information. Reporting and blocking are available through Safety and conversations. Public service terms, eligibility, enforcement, liability and dispute provisions are awaiting review.</p>
-        <p className="auth-copy">Account deletion requests close application access and sharing before a server worker verifies operational erasure. Retained evidence requires a separate review. This draft does not promise immediate complete erasure or a production matching service.</p>
-      </> : <>
-        <h2>Information and purposes</h2><p className="auth-copy">Account email and authentication information support account access and recovery. Birth date, gender, city, biography, interests, dating preferences and matching consent support adult eligibility, profile presentation and compatibility. Matching history, messages, disclosure choices and photo approvals support conversations and safety. Reports, blocks, appeals, moderation decisions and security records support abuse prevention and review.</p>
-        <h2>Access and photo sharing</h2><p className="auth-copy">Database authorization restricts personal records to authorized users and services. Private photographs use a private Storage bucket and an authenticated processing service. Photo access requires an eligible conversation and current bilateral approval. Automatic profile disclosure requires informed enrollment; it can be withdrawn in Settings. Revocation stops future authorized access, but cannot erase copies another person has already seen or saved.</p>
-        <h2>Export, deletion and retention</h2><p className="auth-copy">Settings offers a structured export of your own account, profile, preferences, consents and sent messages after the privacy migration is installed. Photo files are accessed separately through your gallery. Third-party information and restricted evidence require individual access review. Deletion requires password authentication and deliberate confirmation. Accepted requests stop application access, matching and sharing. Profile and preference records, photo files and credentials are erased by a separately operated server worker; the remaining Auth identifier is a restricted tombstone for historical foreign keys.</p>
-        <p className="auth-copy">Messages, matching snapshots, consent history, reports, moderation material, security logs, backups and mail copies are not covered by a completed retention policy. These can contain personal data; they are not anonymous merely because login and profile data are removed. Requests remain pending retention review and are never labeled fully completed. Retention purposes, lawful bases, deadlines, exception reviews, backup expiry and recipient notifications require approval before public use.</p>
-        <h2>Your rights and unresolved contacts</h2><p className="auth-copy">Access, correction, erasure, restriction, objection, consent withdrawal and portability requests need an effective contact and handling procedure. Controller identity, privacy contact, supervisory authority information, service providers, hosting locations and international transfer safeguards have not been approved. No contact address has been invented. Do not use this development service as a public Beta.</p>
-      </>}
-      <p><Link to="/account-privacy">Account privacy and data requests</Link></p>
-      <Link className="auth-back" to="/signup">Back to signup</Link>
-      </article>
-    </AuthLayout>
-  )
+      <p>Beyuno is a free, invitation-only personal beta for adults aged 18 or older. Operator identity, a verified receiving contact, legal bases and enforceable retention must be approved before admission. Draft text and local tests are not publication approval.</p>
+      <p>Terms acceptance, sensitive-preference consent, automatic disclosure, photo approvals and notifications are separate choices. The new preference-consent and bounded-retention implementations are local migration candidates, not active Cloud protections.</p>
+      <p>Conversation expiry closes access; it does not erase stored history. Accepted account deletion is staged and currently ends at retention review, not complete erasure. The three-month beta review does not automatically delete accounts. Immutable safety and fairness evidence cannot be silently removed.</p>
+      <p>Photo upload and photo-bearing account deletion remain blocked pending hosted processing and unchanged erasure-evidence requirements. Export has limits, and access/correction/deletion/objection requests need a verified operator contact, still awaiting confirmation.</p>
+      {document==='terms'&&<p>Version <strong>dev-0.1</strong> is for local development only and must never be submitted to a hosted Supabase project.</p>}
+    </>}
+    <p><Link to="/account-privacy">{romanian?'Confidențialitatea contului și cereri privind datele':'Account privacy and data requests'}</Link></p>
+    <Link className="auth-back" to="/signup">{romanian?'Înapoi la înscriere':'Back to signup'}</Link>
+  </article></AuthLayout>
 }

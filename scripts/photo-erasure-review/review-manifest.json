@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "scope": "photo_erasure_owner_review_only",
+  "approved": false,
+  "installable": false,
+  "runtime_authority": false,
+  "existing_evidence_contract": "unchanged",
+  "hashes": {
+    "docs/beyuno-photo-erasure-owner-proposal.md": "7565f447c2e6bd31c170f74e2adeeaf75d3c422b22b8b7476f4feaf3f84fc8e9",
+    "scripts/photo-erasure-review/observations.mjs": "41303525ea12c7a98e2109cc1ee1f60b9b892c696e00d9e40fd8bdd33adedcfa",
+    "scripts/photo-erasure-review/owner-policy-proposal.json": "d3a87e95c240ad259c12284b5dd331cac8aeb670eef86831d0fbf3b6134f7815",
+    "scripts/photo-erasure-review/provider-evidence.json": "dd00e2b69973a8494b422f579908b9059aaccc7f01985bf6411a50b3b6fe8021",
+    "tests/photo-erasure-review.test.mjs": "3450660eb261f6b147d00db178e700bb640c4c0ffdae4265d6b993f3d6037f0a"
+  }
+}

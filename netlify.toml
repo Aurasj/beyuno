@@ -1,13 +1,75 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
 # Separate site: beyuno (team developer). No site ID, deployment or backend activation.
 [build]
-  command = "node scripts/check-netlify-build.mjs --environment && npm run build && node scripts/check-netlify-build.mjs --output"
+  command = "node scripts/check-netlify-build.mjs --environment && node scripts/prepare-netlify-compute.mjs && npm run build && node scripts/check-netlify-build.mjs --output"
   publish = "dist"
 
 [build.environment]
-  NODE_VERSION = "26.12.0"
+  NODE_VERSION = "24"
 
-# No hosted photo adapter exists yet. Never turn API failures into SPA success.
-# Replace only the six reviewed photo routes with a fixed authenticated proxy later.
+[functions]
+  directory = "netlify/compute"
+  node_bundler = "nft"
+
+[functions."beyuno-photo-process"]
+  included_files = ["scripts/serverless/photo-compute.mjs", "scripts/private-photo/{processor,decoder-child,normalize,limits}.mjs", "scripts/photo-ingress/{crypto,processing-contract}.mjs", "node_modules/sharp/**", "node_modules/@img/**", "node_modules/detect-libc/**", "node_modules/semver/**"]
+
+# Only exact browser photo routes reach Supabase. Unknown APIs fail closed.
+# Component enable flags are absent by default; deploying sources activates no data path.
+[[redirects]]
+  from = "/api/private-photo/status"
+  to = "https://exampleprojectrefabc.supabase.co/functions/v1/beyuno-gallery/api/private-photo/status"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/private-photo/gallery"
+  to = "https://exampleprojectrefabc.supabase.co/functions/v1/beyuno-gallery/api/private-photo/gallery"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/private-photo/self"
+  to = "https://exampleprojectrefabc.supabase.co/functions/v1/beyuno-gallery/api/private-photo/self"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/private-photo/peer"
+  to = "https://exampleprojectrefabc.supabase.co/functions/v1/beyuno-gallery/api/private-photo/peer"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/private-photo/peer-gallery"
+  to = "https://exampleprojectrefabc.supabase.co/functions/v1/beyuno-gallery/api/private-photo/peer-gallery"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/private-photo/ingress/reserve"
+  to = "https://exampleprojectrefabc.supabase.co/functions/v1/beyuno-photo-ingress/api/private-photo/ingress/reserve"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/private-photo/ingress/:id/complete"
+  to = "https://exampleprojectrefabc.supabase.co/functions/v1/beyuno-photo-ingress/api/private-photo/ingress/:id/complete"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/private-photo/ingress/:id/chunks/:index"
+  to = "https://exampleprojectrefabc.supabase.co/functions/v1/beyuno-photo-ingress/api/private-photo/ingress/:id/chunks/:index"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/private-photo/ingress/:id"
+  to = "https://exampleprojectrefabc.supabase.co/functions/v1/beyuno-photo-ingress/api/private-photo/ingress/:id"
+  status = 200
+  force = true
+
 [[redirects]]
   from = "/api"
   to = "/api-unavailable.json"
@@ -72,6 +134,12 @@
   for = "/index.html"
   [headers.values]
     Cache-Control = "no-cache, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/registration-release.json"
+  [headers.values]
+    Cache-Control = "no-store"
+    Content-Type = "application/json; charset=utf-8"
 
 [[headers]]
   for = "/app/*"

@@ -181,8 +181,16 @@ test('Phase 5 compact chats, persistent choices, private photos and Connections'
       await page.locator('.chat-message').first().waitFor(); await page.locator('.chat-discover progress').waitFor()
       for (const [width, height] of [[320,640],[390,420],[1280,900]]) {
         await page.setViewportSize({ width, height }); await page.getByLabel('Your message', { exact: true }).focus()
+        // setViewportSize can resolve before visualViewport's resize listener
+        // updates the shell. Wait for that observable layout boundary.
+        await page.waitForFunction(({width,height})=>{
+          const shell=document.querySelector('.chat-shell'),viewport=window.visualViewport
+          return shell&&viewport&&innerWidth===width&&innerHeight===height&&
+            Math.abs(parseFloat(getComputedStyle(shell).getPropertyValue('--chat-visible-height'))-viewport.height)<1&&
+            Math.abs(shell.getBoundingClientRect().height-viewport.height)<1
+        },{width,height})
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
-        const box = await page.locator('.chat-composer').boundingBox(); assert.ok(box.y >= 0 && box.y + box.height <= height + 1)
+        const box = await page.locator('.chat-composer').boundingBox(); assert.ok(box.y >= 0 && box.y + box.height <= height + 1, JSON.stringify({width,height,box,viewport:await page.evaluate(()=>({height:visualViewport?.height,shell:document.querySelector('.chat-shell')?.getBoundingClientRect().height}))}))
       }
       await screenshot('daily-chat-desktop')
     })

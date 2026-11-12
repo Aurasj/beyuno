@@ -1,0 +1,17 @@
+{
+  "reviewed_on": "2026-11-11",
+  "source_type": "official_public_provider_documentation",
+  "private_provider_assurance_obtained": false,
+  "per_object_physical_attestation_available": "not_found_in_supported_public_interfaces",
+  "free_plan_physical_erasure_feature_verified": false,
+  "provider_contract_applicability_to_owner_verified": false,
+  "sources": [
+    {"url":"https://supabase.com/docs/guides/storage/management/delete-objects","supports":"Storage API deletion; permanent/unrecoverable service semantics; no SQL-only deletion"},
+    {"url":"https://supabase.com/kb/troubleshooting/storage-clean-up-partial-files-from-failed-or-aborted-uploads","supports":"automatic backend partial-file cleanup; customer cannot inspect backend; escalate anomalies","maximum_cleanup_interval":"not_stated"},
+    {"url":"https://supabase.com/docs/guides/platform/backups","supports":"database backups exclude Storage bytes","does_not_establish":"absence of all object-store internal copies"},
+    {"url":"https://supabase.com/legal/customer-resources/data-processing-addendum","version":"Version1 August1 2026","supports":"service-function deletion, processor assistance and documentation/audit rights","does_not_establish":"per-object physical completion or30-day object-delete SLA"},
+    {"url":"https://supabase.com/docs/guides/storage/cdn/smart-cdn","supports":"Pro+ Smart CDN invalidation distinct from browser copies","free_plan_physical_guarantee":false},
+    {"url":"https://csrc.nist.gov/pubs/sp/800/88/r2/final","supports":"media sanitisation and cryptographic erase reference; not certification of Beyuno"},
+    {"url":"https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng","supports":"GDPR erasure, accountability and processor guarantees; no blanket app compliance conclusion"}
+  ]
+}

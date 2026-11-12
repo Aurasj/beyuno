@@ -29,20 +29,25 @@ export function authVerifier(key,request=fetch,target=legacyPhotoTarget) {
 }
 // Dependency injection is for synthetic tests only; the CLI always uses real Auth.
 export function createPhotoService({verify,process=processPhoto,now=Date.now,management,ready=()=>true}) {
+  return createPhotoTransport({verify,process,now,management,ready},{createServer:http.createServer,admit:req=>{
+    let allowedOrigin=ORIGINS.has(req.headers.origin)
+    if(!req.headers.origin&&req.method==='GET'&&req.headers['sec-fetch-site']==='same-origin'){
+      try{allowedOrigin=ORIGINS.has(new URL(req.headers.referer).origin)}catch{/* deny */}
+    }
+    return req.socket.remoteAddress===PHOTO_HOST&&req.headers.host===`${PHOTO_HOST}:${PHOTO_PORT}`&&allowedOrigin
+  }})
+}
+// Same route/processing/authorization handler for explicitly constructed server
+// transports. The local CLI above retains its fixed loopback admission policy.
+export function createPhotoTransport({verify,process=processPhoto,now=Date.now,management,ready=()=>true,onUnconfirmed=()=>{}},{createServer,admit}) {
   let active=false,windowStart=now(),attempts=0,writes=0
-  const server=http.createServer({maxHeaderSize:8192,requestTimeout:15000,headersTimeout:10000},async(req,res)=>{
+  const server=createServer({maxHeaderSize:8192,requestTimeout:15000,headersTimeout:10000},async(req,res)=>{
     res.setHeader('Cache-Control','no-store, private, max-age=0')
     res.setHeader('X-Content-Type-Options','nosniff')
     res.setHeader('Cross-Origin-Resource-Policy','same-origin')
     res.setHeader('Content-Security-Policy',"default-src 'none'; sandbox")
     const fail=status=>{if(!res.destroyed&&!res.writableEnded){res.writeHead(status,{'Content-Type':'application/json','Connection':'close'});res.end('{"error":"photo_request_denied"}',()=>req.destroy())}}
-    let allowedOrigin=ORIGINS.has(req.headers.origin)
-    // Same-origin browser GET fetches omit Origin. Require both Fetch Metadata
-    // and an allowlisted Referer; mutation requests still require Origin itself.
-    if(!req.headers.origin&&req.method==='GET'&&req.headers['sec-fetch-site']==='same-origin'){
-      try{allowedOrigin=ORIGINS.has(new URL(req.headers.referer).origin)}catch{/* deny */}
-    }
-    if(req.socket.remoteAddress!==PHOTO_HOST||req.headers.host!==`${PHOTO_HOST}:${PHOTO_PORT}`||!allowedOrigin)return fail(403)
+    if(!admit(req))return fail(403)
     const preview=management&&req.url==='/api/private-photo/self'&&req.method==='GET'
     const status=management&&req.url==='/api/private-photo/status'&&req.method==='GET'
     const galleryList=management&&req.url==='/api/private-photo/gallery'&&req.method==='GET'
@@ -129,7 +134,10 @@ export function createPhotoService({verify,process=processPhoto,now=Date.now,man
       res.end(output)
     }catch(error){
       // Only fixed categories reach clients; SQL/storage/native error text is never returned.
-      if(mutation&&error.message!=='processing_failed'&&!['database_PT409','database_22023','database_42501','photo_conflict'].includes(error.message))console.warn('private_photo_operation_unconfirmed',/^database_[A-Z0-9]{5}$/.test(error.message)?error.message:'backend_failure')
+      if(mutation&&error.message!=='processing_failed'&&!['database_PT409','database_22023','database_42501','photo_conflict'].includes(error.message)){
+        onUnconfirmed()
+        console.warn('private_photo_operation_unconfirmed',/^database_[A-Z0-9]{5}$/.test(error.message)?error.message:'backend_failure')
+      }
       fail(error.message==='database_42501'?403:error.message==='database_PT409'||error.message==='photo_conflict'?409:error.message==='database_22023'?400:error.message==='processing_failed'?422:(mutation||preview||status||galleryList||peerRequest)?503:422)
     }finally{
       clearTimeout(deadline);active=false;input?.fill(0);for(const chunk of chunks)chunk.fill(0)

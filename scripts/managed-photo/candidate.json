@@ -1,0 +1,9 @@
+{
+  "version": "20261111190358",
+  "name": "provider_managed_photo_deletion",
+  "path": "supabase/pending-migrations/20261111190358_provider_managed_photo_deletion.sql",
+  "sha256": "f6ef749e6362ee1b543202228b23c9a4f60b902f6d4e1b4fa44d022ef7850610",
+  "ledger": 63,
+  "approved": false,
+  "installable": false
+}

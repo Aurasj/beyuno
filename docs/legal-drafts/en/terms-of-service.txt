@@ -1,0 +1,24 @@
+BEYUNO — TERMS OF SERVICE
+Version: beyuno-terms-en-beta-v3 | 11 November 2026
+
+1. The service and your account
+Beyuno is a free, invitation-only dating beta for adults, operated in Romania by Beyuno Demo. Contact: contact@example.invalid. There are no advertisements, subscriptions or payments.
+You must be at least 18, provide your actual birth date, verify an email address you control and have a valid invitation. Email verification is not identity verification. Keep your credentials private and your information accurate; contact us about corrections or unauthorised access.
+
+2. Matching and conversations
+Matching considers mutual preferences, eligibility, safety restrictions, previous matches and fairness. No match or relationship outcome is guaranteed. Eligibility for a matching day closes at 19:55, Bucharest time; available matches appear from 20:00 until before 22:00. You can pause future participation.
+A daily conversation normally expires at 20:00 the following calendar day. Keep/Let go choices are private until the outcome. A permanent Connection requires both final Keep choices. Ending a Connection, reporting and blocking are separate actions. Ending access does not itself erase history.
+
+3. Your separate choices
+Accepting these Terms is not consent to sensitive dating preferences, automatic profile disclosure, photo sharing or notifications. These have separate controls. Refusing or withdrawing sensitive-preference consent stops preference-based matching without removing ordinary account access or privacy rights.
+Automatic disclosure progressively reveals interests, first name/computed age and biography as both people contribute qualifying messages. Read the separate notice and profile preview before enrolling. Pausing matching does not withdraw disclosure.
+Photo eligibility alone does not permit sharing: both participants must approve the current gallery. Gallery changes require fresh approval; Connections do not inherit old photo permissions. You can withdraw approval. Sensitive-preference withdrawal also revokes automatic disclosure and dependent photo access. Revocation cannot recover information already seen or saved, or prevent screenshots.
+
+4. Conduct, safety and availability
+Do not harass, threaten, exploit, defraud, impersonate, share unlawful or unauthorised content, or bypass consent and security controls. Share only content you may lawfully use; avoid unnecessary sensitive information and other people's private data.
+Reports request review; they do not automatically block someone. Authorised moderators may review relevant evidence and restrict access for safety or misuse. Notices and available appeals appear in Safety & Support. Reporting is not emergency assistance or a guarantee of safety.
+The beta may have interruptions or unavailable features. Installation and device notifications are optional; notification delivery is not guaranteed. Necessary account and operational emails are not marketing. Nothing excludes liability or rights that cannot lawfully be excluded.
+
+5. Leaving and changes
+Use privacy controls or contact us for access, correction, export or deletion, including after account restrictions. Deletion closes ordinary access and starts staged processing; acceptance is not complete erasure. The Privacy Policy explains provider-managed photo deletion and retained information. Never email passwords, tokens or intimate images.
+We plan to review the beta about three months after launch; this does not automatically delete accounts. Material changes will be communicated, with renewed agreement or consent where required. English and Romanian describe the same terms. Romanian and applicable EU law apply, without reducing mandatory protections available to you.

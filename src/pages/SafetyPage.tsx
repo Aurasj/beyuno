@@ -27,5 +27,5 @@ export function SafetyPage({moderation=false}: {moderation?:boolean}){
  const service=useMemo(()=>auth.user?createSafetyService(supabase,auth.user.id):null,[auth.user])
  if(!service)return null
  return <><Link className="account-back" to="/app/profile">Back to Profile</Link>{moderation?<ModerationPanel service={service}/>:<><h1>Safety and support</h1><p className="auth-subtitle">You can ask for help without continuing a conversation.</p>{conversation&&isUuid(conversation)&&<SafetyActions key={conversation} service={service} conversation={conversation}/>}<SafetyCenter service={service}/></>}
- <nav className="safety-links" aria-label="Related privacy and settings"><Link to="/account-privacy">Account privacy</Link><Link to="/app/disclosure">Disclosure choices</Link><Link to="/app/settings">Settings</Link>{moderation&&<Link to="/app/safety">My safety notices</Link>}</nav></>
+ <nav className="safety-links" aria-label="Related privacy and settings"><Link to="/account-privacy" lang="en">Account privacy</Link><Link to="/app/disclosure" lang="en">Disclosure choices</Link><Link to="/app/settings">Settings</Link>{moderation&&<Link to="/app/safety">My safety notices</Link>}</nav></>
 }

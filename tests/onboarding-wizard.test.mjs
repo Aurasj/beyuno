@@ -19,7 +19,7 @@ const tick = () => new Promise(resolve => setImmediate(resolve))
 
 function find(node, predicate) {
   if (!node || typeof node !== 'object') return undefined
-  if (typeof node.type === 'function' && ['PreferenceFields','InterestFields'].includes(node.type.name)) return find(node.type(node.props),predicate)
+  if (typeof node.type === 'function' && ['PreferenceFields','InterestFields','PreferenceConsentPanel'].includes(node.type.name)) return find(node.type(node.props),predicate)
   if (predicate(node)) return node
   for (const child of [node.props?.children].flat(Infinity)) {
     const result = find(child, predicate)
@@ -68,6 +68,7 @@ function harness(initial = empty, options = {}) {
     'react-router-dom': { Link: 'a', useNavigate: () => navigate },
     '../auth/useAuth': { useAuth: () => auth },
     '../lib/supabase': { supabase: {} },
+    '../privacy/PreferenceConsentPanel': {PreferenceConsentPanel:({children,onActiveChange})=>{onActiveChange?.(true);return children}},
     '../onboarding/profile': profile,
     '../onboarding/profile-service': { createProfileService: (_client, userId) => { assert.equal(userId, 'current-user'); return service } },
     '../onboarding/onboarding.css': {},
@@ -89,7 +90,10 @@ function harness(initial = empty, options = {}) {
     const wrapper = exports.OnboardingPage()
     if (!auth.user) return wrapper
     assert.equal(wrapper.key, auth.user.id)
-    const result = wrapper.type(wrapper.props)
+    let result = wrapper.type(wrapper.props)
+    // This form harness starts with consent already verified; the real gate has dedicated tests.
+    find(result,n=>n.type?.name==='PreferenceConsentPanel')
+    stateIndex=0;refIndex=0;effectIndex=0;result=wrapper.type(wrapper.props)
     for (const entry of effects) if (entry.run) { entry.cleanup = entry.run(); delete entry.run }
     return result
   }

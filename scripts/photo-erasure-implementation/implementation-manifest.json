@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "scope": "provider_managed_photo_deletion_local_implementation",
+  "policy_id": "supabase-provider-managed-photo-deletion-v1",
+  "approved_review_manifest_sha256": "091e6fa461912ed29ff4c49978238bb925ee2cb4662089e531fe5af206e8be4e",
+  "local_implementation_authorised": true,
+  "deployment_authorised": false,
+  "photo_activation_authorised": false,
+  "legal_publication_approved": false,
+  "durable_sql_integration": "pending_agent_2",
+  "verification": {
+    "focused_tests": 206,
+    "failures": 0,
+    "network_database_storage_operations": "none",
+    "syntax_and_targeted_lint": "passed"
+  },
+  "hashes": {
+    "scripts/photo-erasure-implementation/coordinator.mjs": "add114625fec01fb7ddc8e46fade6f31fd4402c226efa32e19db4730be41ade7",
+    "scripts/photo-erasure-implementation/storage.mjs": "2c8af5e4a3346aaf4ded80d5032a1b654d9d0899f12bce7ce6914206dd478702",
+    "scripts/photo-erasure-implementation/local-approval.json": "b7dc006a01d6c9fb544d69541ed6ad4294ae047ccd12f3d590ff3d724004a22f",
+    "tests/provider-managed-photo-deletion.test.mjs": "ef57cc22990c058bd2378cd4b41911e5d8781a4ac30a501b8d410583477a2cd6",
+    "docs/beyuno-provider-managed-photo-integration.md": "ac5424f490fe09a7bdd77050b552af34222a1415e70487e91e1968aba83b3149",
+    "docs/legal-drafts/photo-deletion-amendment-en.txt": "a168d6b65eff73266dfb19a999222d6e35bc0526f870c1b85842b2f1da28dc0d",
+    "docs/legal-drafts/photo-deletion-amendment-ro.txt": "aaea5b0a56005eb950f395fd4b956323b466373146d809b32ba4a34325f79778"
+  }
+}

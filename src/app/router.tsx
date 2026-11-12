@@ -1,4 +1,5 @@
 import { createBrowserRouter } from 'react-router-dom'
+import { InstallLayout } from '../pwa/InstallExperience'
 
 import { LandingPage } from '../pages/LandingPage'
 import { LoginPage } from '../pages/LoginPage'
@@ -27,7 +28,7 @@ import { NotFoundPage } from '../pages/NotFoundPage'
 import { RouteErrorPage } from '../pages/RouteErrorPage'
 import { SafetyAccess, SafetyPage } from '../pages/SafetyPage'
 
-export const router = createBrowserRouter([
+export const router = createBrowserRouter([{element: <InstallLayout />, children: [
   { path: '/account-deletion', element: <AccountDeletionPage /> },
   { path: '/account-privacy', element: <AccountPrivacyPage /> },
   ...(import.meta.env.DEV?[{path:'/__dev/safety',lazy:()=>import('../safety/demo/SafetyDemoPage')}]:[]),
@@ -92,4 +93,4 @@ export const router = createBrowserRouter([
     ],
   },
   { path: '*', element: <NotFoundPage /> },
-].map(route => ({ ...route, errorElement: <RouteErrorPage /> })))
+].map(route => ({ ...route, errorElement: <RouteErrorPage /> }))}])

@@ -1,0 +1,12 @@
+{
+  "private.matching_current_facts(uuid)": {
+    "source": "supabase/migrations/20261020010000_safety_reporting_moderation.sql",
+    "prosrc_sha256": "b13a5d32cd012014d44d6dcf9a2808ee8e7e630bc82d584f1382a5c301785aa0",
+    "body": "\ndeclare f jsonb;begin\n f:=private.safety_legacy_matching_facts(u);\n -- State remains stable until the gated expiry transaction captures a new version.\n if exists(select 1 from private.safety_sanctions where user_id=u and state='active') then f:=jsonb_set(f,'{restricted}','true');end if;return f;\nend"
+  },
+  "private.production_release_enabled()": {
+    "source": "supabase/pending-migrations/20261110212246_matching_beta_release.sql",
+    "prosrc_sha256": "7289592ee5fc68774088600221dea10d185f14984a38932d336d72142cd45395",
+    "body": "\n select coalesce((select true from private.production_round_permits p\n where p.round_date=(clock_timestamp() at time zone 'Europe/Bucharest')::date and p.revoked_at is null\n and clock_timestamp()<(p.round_date+time '22:00') at time zone 'Europe/Bucharest'\n and exists(select 1 from private.operational_boundary where singleton and not production_enabled)\n and exists(select 1 from private.beta_environment where singleton and clean_initialized)\n and p.cohort=array(select a.user_id from private.beta_admissions a where a.scope_id is null and a.revoked_at is null order by a.user_id)\n ),false)\n"
+  }
+}

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { ArrowRight, Eye, EyeOff } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -8,17 +8,29 @@ import { useAuth } from '../auth/useAuth'
 import { supabase } from '../lib/supabase'
 import { allowsDevelopmentSignup, DEVELOPMENT_TERMS_VERSION, LOCAL_SIGNUP_NOTICE, signupErrorMessage, validateSignup } from '../lib/signup'
 import type { SignupErrors, SignupValues } from '../lib/signup'
+import { useRegistrationRelease } from '../auth/useRegistrationRelease'
+import { loadRegistrationRelease, sameRegistrationRelease } from '../auth/registration-release'
 
 export function SignupPage() {
   const auth = useAuth()
   const navigate = useNavigate()
   const pending = useRef(false)
+  const active = useRef(true)
+  const currentAuth = useRef(auth)
+  const releaseRequest = useRef<AbortController | null>(null)
+  useEffect(() => { currentAuth.current = auth }, [auth])
+  useEffect(() => {
+    active.current = true
+    return () => { active.current = false; releaseRequest.current?.abort() }
+  }, [])
   const [values, setValues] = useState<SignupValues>({ email: '', password: '', birthDate: '', ageConfirmed: false, termsAccepted: false })
   const [errors, setErrors] = useState<SignupErrors>({})
   const [serverError, setServerError] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const localSignup = allowsDevelopmentSignup(import.meta.env.VITE_SUPABASE_URL, import.meta.env.DEV)
+  const registrationContext = { origin: window.location.origin, supabaseUrl: import.meta.env.VITE_SUPABASE_URL, production: import.meta.env.DEV === false }
+  const registration = useRegistrationRelease(registrationContext)
   const resolving = auth.isLoading || !!auth.error || !!auth.session || auth.recovery === 'active' || auth.recovery === 'blocked'
 
   function update<K extends keyof SignupValues>(field: K, value: SignupValues[K]) {
@@ -39,13 +51,28 @@ export function SignupPage() {
       return
     }
     // Recheck immediately before the request, independently of button state.
-    if (!allowsDevelopmentSignup(import.meta.env.VITE_SUPABASE_URL, import.meta.env.DEV)) {
+    if (!localSignup && !registration.release) {
       setServerError(LOCAL_SIGNUP_NOTICE)
       return
     }
     pending.current = true
     setSubmitting(true)
     try {
+      let termsVersion = DEVELOPMENT_TERMS_VERSION
+      if (!localSignup) {
+        // Re-fetch before dispatch. A changed or withdrawn document requires
+        // renewed consent, never silently accepting the new version.
+        releaseRequest.current = new AbortController()
+        const current = await loadRegistrationRelease(registrationContext, { signal: releaseRequest.current.signal })
+        const latest = currentAuth.current
+        if (!active.current || latest.isLoading || latest.error || latest.session || latest.recovery === 'active' || latest.recovery === 'blocked') return
+        if (!current || !registration.release || !sameRegistrationRelease(current, registration.release)) {
+          setValues(previous => ({ ...previous, termsAccepted: false }))
+          setServerError('The documents or signup availability changed. Reload and review them before continuing.')
+          return
+        }
+        termsVersion = current.terms.version
+      }
       const { error } = await supabase.auth.signUp({
         email: values.email.trim(),
         password: values.password,
@@ -53,17 +80,19 @@ export function SignupPage() {
           birth_date: values.birthDate,
           age_confirmed: values.ageConfirmed,
           terms_accepted: values.termsAccepted,
-          terms_version: DEVELOPMENT_TERMS_VERSION,
+          terms_version: termsVersion,
         } },
       })
-      if (error) { setServerError(signupErrorMessage(error)); return }
+      if (!active.current) return
+      if (error) { setServerError(signupErrorMessage(error, !localSignup)); return }
       // Signup success is not proof of email confirmation. Never enter the app here.
       navigate('/verify-email', { replace: true })
     } catch {
-      setServerError('We couldn’t connect. Check your connection and try again.')
+      if (active.current) setServerError('We couldn’t connect. Check your connection and try again.')
     } finally {
       pending.current = false
-      setSubmitting(false)
+      releaseRequest.current = null
+      if (active.current) setSubmitting(false)
     }
   }
 
@@ -77,9 +106,10 @@ export function SignupPage() {
     <AuthLayout variant="entry">
       <h1>Create your account</h1>
       <p className="auth-subtitle">One person. One day. No swiping.</p>
-      <div className="auth-notice" id="signup-environment">
-        <strong>Local development only.</strong> Legal documents are not yet drafted or approved.
-        {!localSignup && <p className="mt-2">{LOCAL_SIGNUP_NOTICE}</p>}
+      <div className="auth-notice" id="signup-environment" lang="en">
+        {localSignup ? <><strong>Local development only.</strong> Legal documents remain under review and unapproved.</> :
+          registration.release ? <>Read the Terms of Service and Privacy Policy before creating an account. Signup remains subject to server checks.</> :
+            <>{registration.status === 'loading' ? 'Checking signup availability…' : LOCAL_SIGNUP_NOTICE}</>}
       </div>
       <form className="auth-form" noValidate onSubmit={handleSubmit} aria-busy={submitting}>
         <fieldset className="auth-fields" disabled={submitting}>
@@ -103,34 +133,34 @@ export function SignupPage() {
           <div>
             <label className="auth-label" htmlFor="birthDate">Date of birth</label>
             <input className="auth-input" id="birthDate" name="birthDate" type="date" autoComplete="bday" required value={values.birthDate} onChange={e => update('birthDate', e.target.value)} aria-invalid={!!errors.birthDate} aria-describedby={`birthDate-hint${errors.birthDate ? ' birthDate-error' : ''}`} />
-            <p className="auth-hint" id="birthDate-hint">You must be 18 or older to join.</p>
+            <p className="auth-hint" id="birthDate-hint">You must be at least 18 to participate.</p>
             {fieldError('birthDate')}
           </div>
-          <div className="auth-confirmations">
+          <div className="auth-confirmations" lang="en">
             <div>
               <div className="auth-check-row">
                 <input id="ageConfirmed" name="ageConfirmed" type="checkbox" required checked={values.ageConfirmed} onChange={e => update('ageConfirmed', e.target.checked)} aria-invalid={!!errors.ageConfirmed} aria-describedby={errors.ageConfirmed ? 'ageConfirmed-error' : undefined} />
-                <label htmlFor="ageConfirmed">I confirm that I am at least 18 years old.</label>
+                <label htmlFor="ageConfirmed">I confirm I am at least 18 years old.</label>
               </div>
               {fieldError('ageConfirmed')}
             </div>
             <div>
               <div className="auth-check-row">
                 <input id="termsAccepted" name="termsAccepted" type="checkbox" required checked={values.termsAccepted} onChange={e => update('termsAccepted', e.target.checked)} aria-invalid={!!errors.termsAccepted} aria-describedby={errors.termsAccepted ? 'termsAccepted-error' : undefined} />
-                <label htmlFor="termsAccepted">I agree to the <Link to="/terms" target="_blank" rel="noopener noreferrer">Terms of Service</Link>.</label>
+                <label htmlFor="termsAccepted">Accept <Link to="/terms" target="_blank" rel="noopener noreferrer">Terms of Service</Link>.</label>
               </div>
               {fieldError('termsAccepted')}
             </div>
           </div>
           {serverError && <p className="auth-error" role="alert">{serverError}</p>}
-          <button className="auth-submit" type="submit" disabled={submitting || !localSignup} aria-describedby="signup-environment">
+          <button className="auth-submit" type="submit" disabled={submitting || (!localSignup && !registration.release)} aria-describedby="signup-environment">
             {submitting ? 'Creating account…' : 'Create account'}
             {!submitting && <ArrowRight size={17} aria-hidden="true" />}
           </button>
         </fieldset>
         <span className="sr-only" role="status">{submitting ? 'Creating your account. Please wait.' : ''}</span>
       </form>
-      <p className="auth-privacy"><Link to="/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</Link></p>
+      <p className="auth-privacy"><Link to="/terms?lang=ro" target="_blank" rel="noopener noreferrer" lang="ro">Termeni în română</Link> · <Link to="/privacy?lang=ro" target="_blank" rel="noopener noreferrer" lang="ro">Confidențialitate în română</Link> · <Link to="/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</Link></p>
       <p className="auth-login">Already have an account? <Link to="/login">Log in</Link></p>
     </AuthLayout>
   )

@@ -56,6 +56,7 @@ function harness(initial = full, options = {}) {
     'react-router-dom': { Link: 'a' },
     '../auth/useAuth': { useAuth: () => auth },
     '../lib/supabase': { supabase: {} },
+    '../privacy/PreferenceConsentPanel': {PreferenceConsentPanel:({children})=>children.type(children.props)},
     '../onboarding/profile': profile,
     '../preferences/preferences-service': { createPreferencesService: (_client, userId) => { assert.equal(userId, 'current-user'); return service } },
     '../preferences/preferences.css': {},

@@ -10,7 +10,7 @@ import tailwindcss from '@tailwindcss/vite'
 test('Phase 3 onboarding, owner profile and gallery previews', { skip: process.env.RUN_PROFILE_DESIGN_BROWSER !== '1', timeout: 120000 }, async t => {
   const { chromium } = await import('playwright')
   const server = await createServer({ configFile: false, envDir: false, appType: 'custom', plugins: [react(), tailwindcss()], logLevel: 'silent',
-    resolve: { alias: [{ find: /^(?:\.\.\/)+(?:lib\/supabase|onboarding\/profile-service|profile\/(?:profile-service|interests-service|photo-service|disclosure-enrollment-service)|preferences\/preferences-service)$/, replacement: resolve('tests/fixtures/profile-design-services.ts') }] },
+    resolve: { alias: [{ find: './preference-consent-service', replacement: resolve('tests/fixtures/profile-design-services.ts') },{ find: /^(?:\.\.\/)+(?:lib\/supabase|onboarding\/profile-service|profile\/(?:profile-service|interests-service|photo-service|disclosure-enrollment-service)|preferences\/preferences-service|privacy\/preference-consent-service)$/, replacement: resolve('tests/fixtures/profile-design-services.ts') }] },
     server: { host: '127.0.0.1', port: 0, strictPort: true, hmr: false, proxy: {} } })
   const template = '<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Offline Profile preview</title></head><body><div id="root"></div><script type="module" src="/tests/fixtures/profile-design.tsx"></script></body></html>'
   server.middlewares.use((req, res, next) => {
@@ -60,14 +60,16 @@ test('Phase 3 onboarding, owner profile and gallery previews', { skip: process.e
       await page.reload(); await page.getByRole('heading', { name: 'Dating Preferences', exact: true }).waitFor()
       assert.equal((await snapshot()).profile.bio, 'Books, music and long walks.')
       assert.deepEqual((await snapshot()).interests.ids, ['reading'])
+      const sensitiveChoice=page.getByRole('checkbox',{name:/I explicitly consent to Beyuno/});await sensitiveChoice.waitFor();assert.equal(await sensitiveChoice.isChecked(),false);await sensitiveChoice.check();await page.getByRole('button',{name:'Give explicit preference consent',exact:true}).click()
       await page.getByRole('checkbox', { name: 'Woman', exact: true }).check()
       await page.getByLabel('Minimum age', { exact: true }).fill('25'); await page.getByLabel('Maximum age', { exact: true }).fill('40')
       await page.getByRole('radio', { name: /Long-term relationship/ }).check(); await screenshot('onboarding-preferences')
+      await page.getByRole('button',{name:'Withdraw preference consent and remove current preferences',exact:true}).click();await sensitiveChoice.waitFor();assert.equal(await sensitiveChoice.isChecked(),false);await sensitiveChoice.check();await page.getByRole('button',{name:'Give explicit preference consent',exact:true}).click();await page.getByLabel('Maximum age',{exact:true}).waitFor();assert.equal(await page.getByLabel('Maximum age',{exact:true}).inputValue(),'99');assert.equal(await page.getByRole('checkbox',{name:'Woman',exact:true}).isChecked(),false);await page.getByRole('checkbox',{name:'Woman',exact:true}).check();await page.getByLabel('Minimum age',{exact:true}).fill('25');await page.getByLabel('Maximum age',{exact:true}).fill('40');await page.getByRole('radio',{name:/Long-term relationship/}).check()
       await page.getByRole('button', { name: 'Complete profile', exact: true }).click()
       await page.getByRole('heading', { name: 'Getting to know each other', exact: true }).waitFor()
       assert.ok((await snapshot()).profile.onboarding_completed_at)
       assert.equal(await page.locator('.disclosure-choice input').isChecked(), false)
-      assert.equal(await page.getByRole('button', { name: 'Choose automatic disclosure', exact: true }).isDisabled(), true)
+      assert.equal(await page.getByRole('button', { name: 'Choose automatic profile disclosure', exact: true }).isDisabled(), true)
     })
     await check('partial saves and Back preserve input; a reload resumes the correct incomplete group', async () => {
       await go('/onboarding?mode=new'); await page.getByLabel('First name', { exact: true }).fill('Ana')
@@ -136,6 +138,22 @@ test('Phase 3 onboarding, owner profile and gallery previews', { skip: process.e
       await page.locator('.disclosure-choice input').waitFor(); assert.equal(await page.locator('.disclosure-choice input').isChecked(), false)
       await screenshot('disclosure-mobile')
     })
+    await check('persisted upload recovery blocks new actions and supports reselection, resume and uncertain cleanup', async () => {
+      await go('/app/profile/photos'); await page.locator('.private-photo-preview').first().waitFor()
+      await page.evaluate(() => window.design3Preview.uploadPending()); await page.getByRole('button', { name: 'Reload gallery', exact: true }).click()
+      await page.getByRole('button', { name: 'Resume same upload', exact: true }).waitFor()
+      assert.equal(await page.getByRole('button', { name: 'Add photo 3', exact: true }).isDisabled(), true)
+      assert.equal(await page.locator('#private-photo-3').isDisabled(), false)
+      await page.locator('#private-photo-3').setInputFiles({ name: 'original.png', mimeType: 'image/png', buffer: Buffer.from('controlled original') })
+      await page.getByRole('button', { name: 'Resume same upload', exact: true }).click()
+      await page.waitForFunction(() => !document.body.textContent.includes('Resume same upload'))
+      assert.ok((await page.evaluate(() => window.design3Preview.calls)).some(c => c.kind === 'gallery-resume'))
+      await page.evaluate(() => { window.design3Preview.uploadPending(true); window.design3Preview.fail('gallery-cancel') })
+      await page.getByRole('button', { name: 'Reload gallery', exact: true }).click()
+      await page.getByRole('button', { name: 'Cancel upload', exact: true }).click(); await page.getByRole('alert').waitFor()
+      assert.equal(await page.locator('.private-photo-preview').count(), 0)
+      assert.equal(await page.getByRole('button', { name: 'Cancel upload', exact: true }).isVisible(), true)
+    })
     await check('owner gallery keeps upload, ordering, primary, removal and fail-closed preview behavior', async () => {
       await go('/app/profile/photos'); await page.locator('.private-photo-preview').first().waitFor()
       assert.equal(await page.locator('.private-photo-preview').count(), 2)
@@ -152,8 +170,18 @@ test('Phase 3 onboarding, owner profile and gallery previews', { skip: process.e
       await page.getByRole('alert').waitFor(); assert.equal(await page.locator('.private-photo-preview').count(), 0)
       assert.equal(await page.getByRole('button', { name: 'Add photo 3', exact: true }).isDisabled(), true)
       await page.evaluate(() => window.design3Preview.cleanupPending()); await page.getByRole('button', { name: 'Reload gallery', exact: true }).click()
-      await page.getByText('Photo cleanup is pending. Reload after the local service has recovered.', { exact: true }).waitFor()
+      await page.getByText('Photo cleanup is pending. Reload after the service has recovered.', { exact: true }).waitFor()
       assert.equal(await page.locator('#private-photo-3').isDisabled(), true)
+    })
+    await check('sensitive preference consent is separate, reversible, and refresh preserves drafts', async () => {
+      await go('/app/preferences');await page.getByLabel('Maximum age',{exact:true}).fill('48')
+      await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await page.getByLabel('Maximum age',{exact:true}).waitFor();assert.equal(await page.getByLabel('Maximum age',{exact:true}).inputValue(),'48')
+      await page.getByRole('button',{name:'Withdraw preference consent and remove current preferences',exact:true}).click()
+      const choice=page.getByRole('checkbox',{name:/I explicitly consent to Beyuno/});await choice.waitFor();assert.equal(await choice.isChecked(),false);assert.equal(await page.getByLabel('Maximum age',{exact:true}).count(),0);assert.equal((await snapshot()).preferences,null)
+      await page.evaluate(()=>window.design3Preview.fail('consent-lost-ack'));await choice.check();await page.getByRole('button',{name:'Give explicit preference consent',exact:true}).click();await page.getByRole('alert').filter({hasText:'Your choice is not confirmed.'}).waitFor()
+      assert.equal(await page.getByLabel('Maximum age',{exact:true}).isVisible(),false)
+      await page.getByRole('button',{name:'Reload preference consent',exact:true}).click();await page.getByLabel('Maximum age',{exact:true}).waitFor();assert.equal(await page.getByLabel('Maximum age',{exact:true}).inputValue(),'99')
+      const calls=await page.evaluate(()=>window.design3Preview.calls);assert.equal(calls.filter(c=>c.kind==='preference-consent-grant').length,1)
     })
     await check('every new child route retains Login return and onboarding guards', async () => {
       for (const path of ['/app/profile/edit', '/app/profile/interests', '/app/profile/photos']) {

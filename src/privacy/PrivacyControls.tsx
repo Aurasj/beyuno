@@ -28,7 +28,7 @@ export function PrivacyControls() {
       const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }))
       const a = document.createElement('a'); a.href = url; a.download = 'beyuno-personal-data.json'; a.click()
       setTimeout(() => URL.revokeObjectURL(url), 1000)
-    } catch { if (active.current === id) setError('Export is unavailable. No file was downloaded. The privacy migration may not be installed, or your session needs renewal.') }
+    } catch { if (active.current === id) setError('Export is unavailable. No file was downloaded. Check your session and the privacy service availability.') }
     finally { if (active.current === id) setBusy(false) }
   }
   async function remove() {
@@ -42,12 +42,12 @@ export function PrivacyControls() {
       // the receipt page after our own logout, but never navigate another user.
       const current = await supabase.auth.getSession()
       if (!current.data.session || current.data.session.user.id === id) window.location.assign('/account-deletion')
-    } catch { if (active.current === id) setError('Deletion is not confirmed complete. Check deletion status before retrying. An unavailable privacy backend, unresolved photo operation or failed reauthentication can prevent the request.') }
+    } catch { if (active.current === id) setError('Deletion is not confirmed as complete. Check status before repeating the request. Service availability, unresolved photo operations or failed reauthentication can prevent the request.') }
     finally { setPassword(''); if (active.current === id) setBusy(false) }
   }
   return <section className="account-design privacy-design" aria-label="Privacy and account deletion">
     <Surface as="section" className="account-section">
-    <h2>Export your data</h2>
+    <h2>Export your data</h2><p><Link to="/privacy?lang=ro" lang="ro">Informații despre date și ștergere în română</Link></p>
     <p className="auth-copy">Edit personal information in My Profile and Dating Preferences. Withdraw automatic disclosure in Disclosure settings. Revoke photograph sharing in each conversation. Previously viewed or saved information cannot be recalled.</p>
     <Button variant="secondary" loading={busy} onClick={() => void exportData()}>Download my personal data</Button>
     <h3>What’s included and what needs a review</h3>

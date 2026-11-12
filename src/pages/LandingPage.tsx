@@ -48,7 +48,7 @@ export function LandingPage() {
         </div>
         <footer className="landing-footer">
           <p>Local development · 18+ · Legal documents are pending owner approval.</p>
-          <div><Link to="/terms">Terms of Service</Link><Link to="/privacy">Privacy Policy</Link></div>
+          <div lang="en"><Link to="/terms">Terms of Service</Link><Link to="/privacy">Privacy Policy</Link></div>
         </footer>
       </div>
     </main>

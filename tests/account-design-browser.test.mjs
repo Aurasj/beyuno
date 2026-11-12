@@ -75,7 +75,7 @@ test('Phase 6 Settings, device state, Privacy, Safety and exceptional pages', {s
    for(const path of ['/account-privacy','/app/safety']){
     await go(path+'?auth=incomplete');await page.getByRole('heading',{name:path==='/account-privacy'?'Account privacy':'Safety and support',exact:true}).waitFor()
     await go(path+'?auth=anonymous');await page.getByRole('heading',{name:'Login destination'}).waitFor()
-    await go(path+'?auth=loading');await page.getByText('Checking your session…',{exact:true}).waitFor();assert.equal(await page.getByRole('button',{name:'Request account deletion'}).count(),0)
+    await go(path+'?auth=loading');await page.getByText(path==='/account-privacy'?'Checking your session…':'Checking your session…',{exact:true}).waitFor();assert.equal(await page.getByRole('button',{name:'Request account deletion'}).count(),0)
     await go(path+'?auth=error');await page.getByRole('alert').waitFor();assert.equal(await page.getByRole('button',{name:'Request account deletion'}).count(),0)
     await go(path+'?auth=recovery');await page.getByRole('heading',{name:'Recovery destination'}).waitFor()
    }
@@ -102,7 +102,7 @@ test('Phase 6 Settings, device state, Privacy, Safety and exceptional pages', {s
     await page.setViewportSize({width,height})
     for(const path of ['/app/settings','/account-privacy','/app/safety']){
      await go(path);await page.locator('h1').waitFor()
-     assert.equal(await page.getByRole('link',{name:'Back to Profile',exact:true}).count(),1)
+     assert.equal(await page.getByRole('link',{name:path==='/account-privacy'?'Back to Profile':'Back to Profile',exact:true}).count(),1)
      for(const size of ['16px','32px']){
       await page.evaluate(size=>{document.documentElement.style.fontSize=size},size);await noOverflow()
      }

@@ -1,4 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { createEncryptedUpload } from './photo-ingress-client'
+import type { UploadProgress, UploadRecovery } from './photo-ingress-client'
 export type PhotoStatus = { revision: number; has_photo: boolean; cleanup_pending: boolean }
 export type PhotoRequest = { id: string; revision: number; file: File | null }
 export type GalleryPhoto = { slot: number; position: number; primary: boolean }
@@ -8,7 +10,10 @@ export type PhotoService = {
   load(signal: AbortSignal): Promise<{ status: PhotoStatus; blob: Blob | null }>
   save(request: PhotoRequest, signal: AbortSignal): Promise<void>
   gallery(signal: AbortSignal): Promise<{ status: GalleryStatus; blobs: { slot: number; blob: Blob }[] }>
-  change(request: GalleryRequest, signal: AbortSignal): Promise<void>
+  change(request: GalleryRequest, signal: AbortSignal, progress?: (p: UploadProgress) => void): Promise<void>
+  inspectUpload?(signal: AbortSignal): Promise<UploadRecovery | null>
+  resumeUpload?(file: File | undefined, signal: AbortSignal, progress?: (p: UploadProgress) => void): Promise<void>
+  cancelUpload?(signal: AbortSignal): Promise<void>
 }
 export function readGallery(value: unknown): GalleryStatus {
   const v = value as Partial<GalleryStatus> | null
@@ -31,7 +36,12 @@ function readStatus(value: unknown): PhotoStatus {
   if (!v || !Number.isSafeInteger(v.revision) || v.revision! < 0 || typeof v.has_photo !== 'boolean' || typeof v.cleanup_pending !== 'boolean') throw Error('Photo unavailable.')
   return { revision: v.revision!, has_photo: v.has_photo, cleanup_pending: v.cleanup_pending }
 }
-export function createPhotoService(client: SupabaseClient, userId: string, request = fetch): PhotoService {
+export function createPhotoService(client: SupabaseClient, userId: string, request = fetch,
+  options: { encrypted?: boolean; storage?: Storage } = {}): PhotoService {
+  // Production never sends a 5 MB original through the buffered single-body route.
+  // Server-side activation remains separately gated and disabled by default.
+  const encrypted = options.encrypted ?? import.meta.env?.PROD === true
+  const upload = encrypted ? createEncryptedUpload(client, userId, request, options.storage) : null
   async function verified(signal: AbortSignal) {
     const { data, error } = await abortable(() => client.auth.getUser(), signal)
     if (error || data.user?.id !== userId) throw Error('Photo unavailable.')
@@ -46,6 +56,8 @@ export function createPhotoService(client: SupabaseClient, userId: string, reque
     return response
   }
   return {
+    ...(upload ? { inspectUpload: upload.inspect, cancelUpload: upload.cancel,
+      async resumeUpload(file: File | undefined, signal: AbortSignal, progress?: (p: UploadProgress) => void) { readGallery(await upload.resume(file, signal, progress)) } } : {}),
     async gallery(signal) {
       const status = readGallery(await (await call('gallery', signal)).json())
       const blobs: { slot: number; blob: Blob }[] = []
@@ -61,11 +73,15 @@ export function createPhotoService(client: SupabaseClient, userId: string, reque
       await verified(signal)
       return { status, blobs }
     },
-    async change(operation, signal) {
+    async change(operation, signal, progress) {
       const file = operation.file
       if (file && (!file.size || file.size > 5_000_000)) throw Error('Choose an image up to 5 MB.')
       const binary = operation.action === 'add' || operation.action === 'replace'
       if (binary && !file) throw Error('Choose an image.')
+      if (binary && upload) {
+        readGallery(await upload.upload({ id: operation.id, revision: operation.revision, action: operation.action as 'add' | 'replace', slot: operation.slot! }, file!, signal, progress))
+        return
+      }
       const metadata = operation.action === 'primary' || operation.action === 'reorder'
       const details = operation.action === 'reorder' ? { order: operation.order } : { slot: operation.slot }
       const response = await call('self', signal, {
@@ -93,6 +109,7 @@ export function createPhotoService(client: SupabaseClient, userId: string, reque
       return { status, blob }
     },
     async save(operation, signal) {
+      if (encrypted && operation.file) throw Error('Use a gallery slot to upload a private photo.')
       if (operation.file && (operation.file.size < 1 || operation.file.size > 5_000_000)) throw Error('Choose an image up to 5 MB.')
       const response = await call('self', signal, {
         method: operation.file ? 'PUT' : 'DELETE',
