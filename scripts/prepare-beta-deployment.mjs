@@ -37,8 +37,8 @@ export async function prepareBetaDeployment(output,{frontendDirectory=resolve('d
  checkReleaseFrontend(resolve(frontendDirectory),publicEnvironment)
  await mkdir(root,{recursive:true,mode:0o700})
  const put=async(p,b)=>{await mkdir(join(root,p,'..'),{recursive:true,mode:0o700});await writeFile(join(root,p),b,{mode:0o600,flag:'wx'})}
- const disabled=await buildEdgeCandidate(join(root,'disabled'),{includeEmail:true})
- const readiness=await buildEdgeCandidate(join(root,'readiness'),{mode:'readiness',includeEmail:true})
+ const disabled=await buildEdgeCandidate(join(root,'disabled'),{includeEmail:true,expectedLedger:68})
+ const readiness=await buildEdgeCandidate(join(root,'readiness'),{mode:'readiness',includeEmail:true,expectedLedger:68})
  const photos=await buildPhotoCandidate(join(root,'photos'))
  const payload=async(candidate,kind)=>{
   const manifest=JSON.parse(await readFile(join(candidate.root,'manifest.json'))),prefix='supabase/functions/',name='beyuno-'+kind
