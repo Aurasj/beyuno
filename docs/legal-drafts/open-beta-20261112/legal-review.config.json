@@ -1,0 +1,32 @@
+{
+  "approved": false,
+  "installable": false,
+  "terms": {
+    "version": "beyuno-terms-en-open-beta-v1",
+    "path": "terms-of-service-en.txt",
+    "sha256": "6587295a9c100345c4c168738d392638d9562d6940e9b0b4568fce7bcd6c48a4",
+    "bytes": 4718
+  },
+  "privacy": {
+    "version": "beyuno-privacy-en-open-beta-v1",
+    "path": "privacy-policy-en.txt",
+    "sha256": "8cad1cc5f79d9e2a17452685df0402fe5ac64ee818692a6d2205473484a39a2e",
+    "bytes": 9172
+  },
+  "translations": {
+    "ro": {
+      "terms": {
+        "version": "beyuno-terms-ro-open-beta-v1",
+        "path": "termeni-utilizare-ro.txt",
+        "sha256": "f2a116c2874329e3d31746e5455bb5873b49f3e0c56ed23859869a72983fec6b",
+        "bytes": 5646
+      },
+      "privacy": {
+        "version": "beyuno-privacy-ro-open-beta-v1",
+        "path": "politica-confidentialitate-ro.txt",
+        "sha256": "8a90996ad75be2930d8bf4e2decf4a9d96742e1f6577c32b7316493c1ced8677",
+        "bytes": 11062
+      }
+    }
+  }
+}

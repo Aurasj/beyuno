@@ -2,6 +2,7 @@
 export const previewMode = new URLSearchParams(window.location.search).get('mode') ?? 'anonymous'
 export const previewUser = { id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', email_confirmed_at: '2026-10-23T00:00:00Z' }
 export const supabase = {
+  rpc(name:string) { return {abortSignal:async()=>({data:name==='get_public_registration_policy'?{mode:'public_open_beta',enabled:false,google_enabled:false}:{state:'complete',provider:'email',registration_open:false},error:null})} },
   auth: {
     async getUser() {
       if (previewMode === 'loading') return new Promise(() => {})

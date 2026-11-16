@@ -2,6 +2,7 @@ import {privacyReleaseLedgers} from '../scripts/serverless/ledger.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {EventEmitter} from 'node:events'
+import {TLSSocket} from 'node:tls'
 import {readFile} from 'node:fs/promises'
 import {databaseEndpoint,databaseTrust,sessionHost,project,scramClientClass} from '../scripts/serverless/postgres.mjs'
 import {hostedConfig} from '../scripts/hosted-matching/transport.mjs'
@@ -35,18 +36,24 @@ for(const [name,configure,user] of [['matching',hostedConfig,users[0]],['gallery
  for(const patch of [{PGOPTIONS:'-c role=postgres'},{NODE_EXTRA_CA_CERTS:'/untrusted'},{HTTPS_PROXY:'https://untrusted'}])await assert.rejects(configure({...env,...patch}))
 })
 class Raw extends EventEmitter{
- constructor(config){super();this.config=config;this.connection=new EventEmitter();this.connection.stream={encrypted:true,authorized:true,servername:sessionHost,destroy(){}}}
+ constructor(config){super();this.config=config;this.connection=new EventEmitter();this.connection.stream=Object.assign(Object.create(TLSSocket.prototype),{encrypted:true,authorized:true,servername:sessionHost,destroy(){}})}
  connect(callback){this.connection.emit('authenticationSASL',{mechanisms:['SCRAM-SHA-256']});this.password().then(()=>{this.connection.emit('authenticationSASLFinal');callback()}).catch(callback)}
 }
+const strictConfig={host:sessionHost,password:'fake-only',ssl:{ca,rejectUnauthorized:true,servername:sessionHost}}
 test('SCRAM client supports Promise and pool callback paths without weakening TLS',async()=>{
  const Client=scramClientClass(Raw)
- await new Client({host:sessionHost,password:'fake-only'}).connect()
- await new Promise((resolve,reject)=>new Client({host:sessionHost,password:'fake-only'}).connect(e=>e?reject(e):resolve()))
- const c=new Client({host:sessionHost,password:'fake-only'});c.connection.stream.authorized=false;await assert.rejects(c.connect())
+ await new Client(strictConfig).connect()
+ await new Promise((resolve,reject)=>new Client(strictConfig).connect(e=>e?reject(e):resolve()))
+ const c=new Client(strictConfig);c.connection.stream.authorized=false;await assert.rejects(c.connect())
+ const d=new Client(strictConfig);d.connection.stream.servername=null;await d.connect()
 })
 for(const auth of ['authenticationMD5Password','authenticationCleartextPassword','trust'])test(`SCRAM never releases password or accepts ${auth}`,async()=>{
  class Downgrade extends Raw{connect(callback){this.connection.emit(auth,{});if(auth==='trust')callback();else this.password().then(()=>callback(),callback)}}
- const Client=scramClientClass(Downgrade);await assert.rejects(new Client({host:sessionHost,password:'fake-only'}).connect())
+ const Client=scramClientClass(Downgrade);await assert.rejects(new Client(strictConfig).connect())
+})
+test('strict TLS configuration cannot be replaced by the informational servername property',()=>{
+ const Client=scramClientClass(Raw)
+ for(const ssl of [undefined,true,{...strictConfig.ssl,rejectUnauthorized:false},{...strictConfig.ssl,servername:'wrong.invalid'},{...strictConfig.ssl,ca:''},{...strictConfig.ssl,checkServerIdentity:()=>{}},{...strictConfig.ssl,secureContext:{}}])assert.throws(()=>new Client({...strictConfig,ssl}),/DATABASE_STRICT_TLS_REQUIRED/)
 })
 function tickDeps(iterate){
  class Fake extends EventEmitter{async connect(){}async end(){}async query(sql){if(sql.startsWith('select version,name,')){

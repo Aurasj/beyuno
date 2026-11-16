@@ -43,7 +43,7 @@ function ActiveConnections({ userId }: { userId: string }) {
    : error ? <StatusMessage tone="danger">Connections are unavailable. Please retry.</StatusMessage>
    : rows.length ? <ul className="connection-tiles">{rows.map((c, i) => <li key={c.conversation_id}><Surface>
       <Link className="connection-open" to={`/app/chat/${c.conversation_id}`}><Heart size={22} aria-hidden="true"/><span>Connection {i + 1}<small>Open conversation</small></span><ChevronRight size={20} aria-hidden="true"/></Link>
-      <div className="connection-safety"><Link to={`/app/safety?conversation=${encodeURIComponent(c.conversation_id)}`}>Report</Link><Link to={`/app/safety?conversation=${encodeURIComponent(c.conversation_id)}`}>Block</Link></div>
+      <div className="connection-safety"><Link to={`/app/safety?conversation=${encodeURIComponent(c.conversation_id)}`}>Block</Link></div>
     </Surface></li>)}</ul>
    : <Surface className="connections-empty"><Heart size={28} aria-hidden="true"/><h2>No active Connections on this page yet</h2><p>Mutual final Keep choices can turn a daily conversation into a lasting Connection.</p></Surface>}
   <div className="connections-actions"><Button variant="secondary" disabled={busy || !online} onClick={() => void load()}>Refresh Connections</Button>

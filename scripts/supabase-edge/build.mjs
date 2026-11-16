@@ -7,8 +7,9 @@ import {createHash} from 'node:crypto'
 import {pathToFileURL} from 'node:url'
 export const edgeKinds=['matching','gallery','cleanup','push','privacy']
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex')
-export async function buildEdgeCandidate(output,{mode='disabled',activationReview,includeEmail=false,solverEndpoint='https://beyuno.example.invalid/.netlify/functions/beyuno-solver',solverAllowDrafts=false,managedPhotoActivationReview}={}){
+export async function buildEdgeCandidate(output,{mode='disabled',activationReview,includeEmail=false,solverEndpoint='https://beyuno.example.invalid/.netlify/functions/beyuno-solver',solverAllowDrafts=false,managedPhotoActivationReview,expectedLedger=66}={}){
  if(!['disabled','readiness','active'].includes(mode)||mode==='active'&&activationReview!=='separate-owner-approved-activation')throw Error('EDGE_BUILD_MODE_REJECTED')
+ if(![66,67,68].includes(expectedLedger))throw Error('EDGE_EXPECTED_LEDGER_REJECTED')
  if(typeof includeEmail!=='boolean')throw Error('EDGE_BUILD_COMPONENT_REJECTED')
  const components=includeEmail?[...edgeKinds,'email']:edgeKinds
  if(solverEndpoint!=='https://beyuno.example.invalid/.netlify/functions/beyuno-solver'&&!/^https:\/\/[a-f0-9]{24}--beyuno\.netlify\.invalid\/\.netlify\/functions\/beyuno-solver$/.test(solverEndpoint))throw Error('EDGE_SOLVER_ENDPOINT_REJECTED')
@@ -51,14 +52,14 @@ export async function buildEdgeCandidate(output,{mode='disabled',activationRevie
   // Avoid legacy gateway JWT/API-key assumptions: handlers independently validate
   // operator tokens or call Auth+session RPCs. Gateway bypass never bypasses those.
   config+=`\n[functions.${name}]\nverify_jwt = false\n`
-  const code=`import {createEdgeHandler} from '../_shared/handlers.js';\nimport {createDelegatedSolver} from '../_shared/delegated-solver.js';\nconst ca=${JSON.stringify(ca)};\nconst get=(key:string)=>Deno.env.get(key);\nconst handler=createEdgeHandler(${JSON.stringify(kind)},{get,ca,deployment:{project:'exampleprojectrefabc',component:${JSON.stringify(kind)}},dispatchAllowed:${mode==='active'},readinessAllowed:${mode==='readiness'},expectedLedger:63,managedDispatchAllowed:${mode==='active'&&managedPhotoActivationReview==='separate-owner-approved-managed-photos'},runtime:()=>Deno.version,solve:createDelegatedSolver(get,${JSON.stringify(computeVersion)},{endpoint:${JSON.stringify(solverEndpoint)}}),identity:async()=>${JSON.stringify(identity)}+':'+Deno.version.deno+':'+Deno.version.v8});\nDeno.serve(handler);\n`
+  const code=`import {createEdgeHandler} from '../_shared/handlers.js';\nimport {createDelegatedSolver} from '../_shared/delegated-solver.js';\nconst ca=${JSON.stringify(ca)};\nconst get=(key:string)=>Deno.env.get(key);\nconst handler=createEdgeHandler(${JSON.stringify(kind)},{get,ca,deployment:{project:'exampleprojectrefabc',component:${JSON.stringify(kind)}},dispatchAllowed:${mode==='active'},readinessAllowed:${mode==='readiness'},expectedLedger:${expectedLedger},managedDispatchAllowed:${mode==='active'&&managedPhotoActivationReview==='separate-owner-approved-managed-photos'},runtime:()=>Deno.version,solve:createDelegatedSolver(get,${JSON.stringify(computeVersion)},{endpoint:${JSON.stringify(solverEndpoint)}}),identity:async()=>${JSON.stringify(identity)}+':'+Deno.version.deno+':'+Deno.version.v8});\nDeno.serve(handler);\n`
   await put('supabase/functions/'+name+'/index.ts',code)
   await put('supabase/functions/'+name+'/deno.json',JSON.stringify({imports:{pg:'npm:pg@8.23.1','web-push':'npm:web-push@3.6.7'},nodeModulesDir:'none',lock:'../deno.lock'},null,2)+'\n')
  }
  await put('supabase/config.toml',config)
  const inputs=[...new Set([...Object.keys(source.metafile.inputs),...Object.keys(compute.metafile.inputs)].filter(p=>!p.startsWith('edge-denied:'))),'scripts/supabase-edge/build.mjs','deployment/supabase-edge/deno.lock','netlify/certs/supabase-prod-ca.pem','netlify.toml']
  await put('source-inputs.json',JSON.stringify(Object.fromEntries(await Promise.all(inputs.sort().map(async p=>[p,digest(await readFile(p))]))),null,2)+'\n')
- const manifest=JSON.stringify({runtime:'supabase-edge-deno2-candidate',project:'exampleprojectrefabc',activation:mode==='active'?'separate-activation-approval-required':'disabled',mode,functions:components,computeVersion,hashes},null,2)+'\n'
+ const manifest=JSON.stringify({runtime:'supabase-edge-deno2-candidate',project:'exampleprojectrefabc',activation:mode==='active'?'separate-activation-approval-required':'disabled',mode,expectedLedger,functions:components,computeVersion,hashes},null,2)+'\n'
  await writeFile(join(root,'manifest.json'),manifest,{mode:0o600})
  return {root,manifestSha256:digest(manifest),functions:components,bytes:source.outputFiles.reduce((n,f)=>n+f.contents.length,0)}
 }

@@ -1,6 +1,6 @@
 export const DEVELOPMENT_TERMS_VERSION = 'dev-0.1'
 export const LOCAL_SIGNUP_NOTICE = import.meta.env?.PROD
-  ? 'Signup is closed while we prepare the invite-only beta.'
+  ? 'Registration is currently closed while we prepare the free public Open Beta.'
   : 'Local signup requires a development build and local Supabase at http://127.0.0.1:55321 or http://127.0.0.1:56321.'
 
 // Fail closed: never send development legal acceptance to a hosted project.
@@ -15,6 +15,7 @@ export interface SignupValues {
   birthDate: string
   ageConfirmed: boolean
   termsAccepted: boolean
+  privacyAcknowledged: boolean
 }
 export type SignupErrors = Partial<Record<keyof SignupValues, string>>
 
@@ -49,6 +50,7 @@ export function validateSignup(values: SignupValues, today = new Date()): Signup
   }
   if (!values.ageConfirmed) errors.ageConfirmed = 'Confirm that you are at least 18 years old.'
   if (!values.termsAccepted) errors.termsAccepted = 'Accept the Terms of Service to continue.'
+  if (!values.privacyAcknowledged) errors.privacyAcknowledged = 'Acknowledge the Privacy Policy to continue.'
   return errors
 }
 

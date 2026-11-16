@@ -22,7 +22,7 @@ export function SettingsPage() {
             <nav className="settings-links" aria-label="Privacy and safety">
                 <Link lang="en" to="/account-privacy">Your data &amp; account deletion<span>Export your data and check your deletion request.</span></Link>
                 <Link lang="en" to="/app/disclosure">Automatic profile disclosure<span>Review enrollment or withdraw your choice.</span></Link>
-                <Link to="/app/safety">Safety, notices and appeals<span>Report, Block or ask for a review.</span></Link>
+                <Link to="/app/safety">Safety<span>Block a person and view account notices.</span></Link>
             </nav>
         </section>
         <section className="beyuno-surface account-section" aria-labelledby="help-heading">

@@ -1,9 +1,9 @@
 // Pure preparation. No SQL or scheduler is executed. No UTC offset hardcoding:
 // existing SQL still owns Bucharest cutoff, eligibility, release and finalization.
 const cloud='https://exampleprojectrefabc.supabase.co'
-export function edgeSchedulePlan({matching=false,cleanup=false,push=false,email=false}={}){
- const selected=Object.entries({matching,cleanup,push,email}).filter(([,enabled])=>enabled)
- if([matching,cleanup,push,email].some(x=>typeof x!=='boolean'))throw Error('EDGE_SCHEDULE_REJECTED')
+export function edgeSchedulePlan({matching=false,cleanup=false,privacy=false,push=false,email=false}={}){
+ const selected=Object.entries({matching,cleanup,privacy,push,email}).filter(([,enabled])=>enabled)
+ if([matching,cleanup,privacy,push,email].some(x=>typeof x!=='boolean'))throw Error('EDGE_SCHEDULE_REJECTED')
  return {activation:'not_authorized',maxMonthlyTicks:selected.reduce((n,[kind])=>n+(kind==='email'?8928:44640),0),
   jobs:selected.map(([kind])=>({name:'beyuno-edge-'+kind,schedule:kind==='email'?'*/5 * * * *':'* * * * *',
    url:cloud+'/functions/v1/beyuno-'+kind,method:'POST',body:'{}',

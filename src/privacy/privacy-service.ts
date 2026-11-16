@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { googleDeletionSession, clearGoogleReauthIntent } from './google-reauth'
 
 export type DeletionStatus = { state: 'queued' | 'retention_review' | 'unknown'; access_closed?: boolean; operational_erasure_verified?: boolean; erasure_complete?: false; application_photo_deletion_complete?: boolean; managed_operational_processing_complete?: boolean; physical_erasure_verified?: false }
 const receiptPattern = /^[a-f0-9]{64}$/
@@ -51,6 +52,19 @@ export function createPrivacyService(client: SupabaseClient) {
     if (error || data.user?.id !== expected || !data.user.email || !data.user.email_confirmed_at || data.user.is_anonymous) throw Error('privacy_identity_changed')
     return data.user
   }
+  async function submitDeletion(expected: string, token: string, confirmation: string, receipt: string) {
+      const { data, error } = await client.rpc('request_my_account_deletion', { p_confirmation: confirmation, p_receipt: receipt }).setHeader('Authorization', `Bearer ${token}`)
+      if (error) throw Error('privacy_request_unconfirmed')
+      const result = parseDeletionStatus(data)
+      if (result.state === 'unknown') throw Error('privacy_request_unconfirmed')
+      // Server uses only auth.uid(); it never accepts a browser-supplied owner UUID.
+      // Signout failure cannot reverse accepted closure or imply erasure failed.
+      try {
+        const current = await client.auth.getSession()
+        if (current.data.session?.user.id === expected) await client.auth.signOut({ scope: 'local' })
+      } catch { /* durable request remains pending; worker revokes all server sessions */ }
+      return result
+  }
   return {
     async exportData(expected: string) {
       await identity(expected)
@@ -70,16 +84,16 @@ export function createPrivacyService(client: SupabaseClient) {
       const token = reauth.session?.access_token
       if (!token || reauth.session?.user.id !== expected) throw Error('privacy_reauthentication_required')
       await identity(expected)
-      const { data, error } = await client.rpc('request_my_account_deletion', { p_confirmation: confirmation, p_receipt: receipt }).setHeader('Authorization', `Bearer ${token}`)
-      if (error) throw Error('privacy_request_unconfirmed')
-      const result = parseDeletionStatus(data)
-      if (result.state === 'unknown') throw Error('privacy_request_unconfirmed')
-      // Server uses only auth.uid(); it never accepts a browser-supplied owner UUID.
-      // Signout failure cannot reverse accepted closure or imply erasure failed.
-      try {
-        const current = await client.auth.getSession()
-        if (current.data.session?.user.id === expected) await client.auth.signOut({ scope: 'local' })
-      } catch { /* durable request remains pending; worker revokes all server sessions */ }
+      return submitDeletion(expected, token, confirmation, receipt)
+    },
+    async requestDeletionWithGoogle(expected: string, confirmation: string, receipt: string,
+      options: {storage?: Pick<Storage,'getItem'|'setItem'|'removeItem'>;now?:()=>number} = {}) {
+      if (confirmation !== 'DELETE' || !validReceipt(receipt)) throw Error('privacy_confirmation_required')
+      const session = await googleDeletionSession(client, expected, options)
+      // The SQL RPC independently requires live-session fresh OAuth AMR and a
+      // completed registration; a browser intent never authorizes deletion.
+      const result = await submitDeletion(expected, session.access_token, confirmation, receipt)
+      clearGoogleReauthIntent(options.storage)
       return result
     },
     async status(receipt: string) {

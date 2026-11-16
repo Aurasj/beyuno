@@ -7,11 +7,14 @@ import { loginErrorMessage, validateLogin } from '../auth/login'
 import type { LoginErrors } from '../auth/login'
 import { AuthLayout } from '../components/AuthLayout'
 import { AuthResolution } from '../components/AuthResolution'
+import { continueWithGoogle } from '../auth/google-oauth'
+import { usePublicRegistrationPolicy } from '../auth/usePublicRegistrationPolicy'
 import { supabase } from '../lib/supabase'
 
 export function LoginPage() {
   const auth = useAuth()
   const location = useLocation()
+  const policy = usePublicRegistrationPolicy()
   const routeState: unknown = location.state
   const returnTo = routeState && typeof routeState === 'object' && 'returnTo' in routeState ? routeState.returnTo : undefined
   const [email, setEmail] = useState('')
@@ -52,12 +55,21 @@ export function LoginPage() {
     }
   }
 
+  async function google() {
+    if (pending.current || auth.isLoading || auth.session) return
+    pending.current=true;setSubmitting(true);setServerError('')
+    try {await continueWithGoogle(supabase,{origin:window.location.origin,supabaseUrl:import.meta.env.VITE_SUPABASE_URL,development:import.meta.env.DEV},'login',url=>window.location.assign(url))}
+    catch {if(mounted.current)setServerError('Google sign-in was cancelled or could not be started. Please try again later.')}
+    finally {pending.current=false;if(mounted.current)setSubmitting(false)}
+  }
+
   if (auth.isLoading || auth.error || (auth.session && !submitting)) return <AuthResolution returnTo={returnTo} />
 
   return (
     <AuthLayout variant="entry">
       <h1>Welcome back</h1>
       <p className="auth-subtitle">One person. One day. No swiping.</p>
+      <button className="auth-submit mt-6" type="button" disabled={submitting || policy?.google_enabled!==true} onClick={google}>Continue with Google</button>
       <form className="auth-form" noValidate onSubmit={handleSubmit} aria-busy={submitting}>
         <fieldset className="auth-fields" disabled={submitting}>
           <legend className="sr-only">Login details</legend>

@@ -7,11 +7,13 @@ const cloud='https://exampleprojectrefabc.supabase.co'
 const uuid=v=>typeof v==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(v)
 const objectKey=v=>typeof v==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}\.jpg$/.test(v)
 const signatures=['private.privacy_job(uuid)','private.privacy_object_verified(uuid,text)','private.privacy_finish_operational(uuid)']
-export const privacyRpcSignatures=ledger=>ledger===63?[...signatures,'private.managed_photo_command(text,uuid,uuid,bigint,jsonb)','private.managed_photo_finish_account(uuid,uuid,bigint)']:signatures
+const managedSignatures=['private.managed_photo_command(text,uuid,uuid,bigint,jsonb)','private.managed_photo_finish_account(uuid,uuid,bigint)']
+const queueSignatures=['private.privacy_claim_next()','private.privacy_queue_renew(uuid,uuid,bigint)','private.privacy_queue_job(uuid,uuid,bigint)','private.privacy_queue_object_verified(uuid,text,uuid,bigint)','private.privacy_queue_finish_operational(uuid,uuid,bigint)','private.privacy_queue_complete(uuid,uuid,bigint)','private.privacy_queue_fail(uuid,uuid,bigint,text,text)','private.privacy_queue_status()']
+export const privacyRpcSignatures=ledger=>[67,68].includes(ledger)?[...queueSignatures,...managedSignatures]:[63,64,66].includes(ledger)?[...signatures,...managedSignatures]:[]
 export async function cloudPrivacyConfig(env,mode,read=readFile){
   let endpoint
   try{endpoint=databaseEndpoint({host:env.BEYUNO_PRIVACY_DB_HOST,user:env.BEYUNO_PRIVACY_DB_USER,mode:env.BEYUNO_PRIVACY_DB_CONNECTION_MODE,port:env.BEYUNO_PRIVACY_DB_PORT},'beyuno_privacy_login')}catch{throw Error('CLOUD_PRIVACY_CONFIGURATION_REJECTED')}
-  if(!['--inspect','--process'].includes(mode)||typeof env.BEYUNO_PRIVACY_DB_PASSWORD!=='string'
+  if(!['--inspect','--process','--process-queue'].includes(mode)||typeof env.BEYUNO_PRIVACY_DB_PASSWORD!=='string'
    ||env.BEYUNO_PRIVACY_DB_PASSWORD.length<20||!isAbsolute(databaseCaPath(env.BEYUNO_PRIVACY_DB_CONNECTION_MODE,env.BEYUNO_PRIVACY_DB_CA_FILE)??'')
    ||Object.keys(env).some(k=>/^PG|^(https?|all|no)_proxy$/i.test(k))
    ||env.NODE_TLS_REJECT_UNAUTHORIZED==='0'||env.NODE_USE_ENV_PROXY||env.NODE_EXTRA_CA_CERTS)throw Error('CLOUD_PRIVACY_CONFIGURATION_REJECTED')
@@ -49,9 +51,9 @@ const identitySql=`select current_database()='postgres' and current_user=$1 and 
   and 'search_path=""'=any(p.proconfig) and has_function_privilege($2,p.oid,'EXECUTE'))
   from unnest($3::text[]) s join pg_proc p on p.oid=to_regprocedure(s)) as verified`
 
-export function createCloudPrivacyDatabase(client,request){
-  if(!uuid(request))throw Error('CLOUD_PRIVACY_REQUEST_REQUIRED')
-  let checked=false,locked=false,uncertain=false,active=false,job,ledger,managedScope
+export function createCloudPrivacyDatabase(client,requestValue){
+  if(requestValue!==undefined&&!uuid(requestValue))throw Error('CLOUD_PRIVACY_REQUEST_REQUIRED')
+  let request=requestValue,checked=false,locked=false,uncertain=false,active=false,job,ledger,managedScope,queueClaim
   client.on('error',()=>{uncertain=true})
   async function transaction(work,readOnly=true){
     if(uncertain||active)throw Error('CLOUD_PRIVACY_DATABASE_UNCONFIRMED')
@@ -75,7 +77,7 @@ export function createCloudPrivacyDatabase(client,request){
     get job(){return job},
     get managedScope(){return managedScope},
     async managed(op,rid,cid,f,p,signal){
-      if(!checked||!locked||ledger!==63||rid!==request||signal?.aborted||!['claim','current','record','finish','pending','authority_config','authority_record','auth_ready'].includes(op))throw Error('PMD_DATABASE_SCOPE')
+      if(!checked||!locked||![63,64,66,67,68].includes(ledger)||rid!==request||signal?.aborted||!['claim','current','record','finish','pending','authority_config','authority_record','auth_ready'].includes(op))throw Error('PMD_DATABASE_SCOPE')
       const value=await transaction(async c=>{
         if(signal?.aborted)throw Error('PMD_ABORTED')
         await c.query("SET LOCAL statement_timeout='5s';SET LOCAL lock_timeout='2s';SET LOCAL transaction_timeout='5s'")
@@ -88,7 +90,7 @@ export function createCloudPrivacyDatabase(client,request){
       return value
     },
     async managedFinish(rid,cid,f){
-      if(!checked||!locked||ledger!==63||rid!==request||cid!==managedScope?.claim||f!==managedScope?.fence)throw Error('PMD_DATABASE_SCOPE')
+      if(!checked||!locked||![63,64,66,67,68].includes(ledger)||rid!==request||cid!==managedScope?.claim||f!==managedScope?.fence)throw Error('PMD_DATABASE_SCOPE')
       return transaction(async c=>{await c.query("SET LOCAL statement_timeout='5s';SET LOCAL lock_timeout='2s';SET LOCAL transaction_timeout='5s'");await c.query('SET LOCAL ROLE account_privacy_backend');const r=await c.query('select private.managed_photo_finish_account($1::uuid,$2::uuid,$3::bigint) as value',[rid,cid,f]);if(r.rows?.length!==1)throw Error('PMD_DATABASE_UNCONFIRMED');return r.rows[0].value},false)
     },
     async check(){
@@ -105,12 +107,44 @@ export function createCloudPrivacyDatabase(client,request){
       if(r.rows?.length!==1||r.rows[0].locked!==true)throw Error('CLOUD_PRIVACY_REQUEST_BUSY')
       locked=true // Session lock lasts across external calls; client.end releases it.
     },
+    async claimNext(){
+      if(!checked||![67,68].includes(ledger)||request!==undefined||uncertain)throw Error('CLOUD_PRIVACY_QUEUE_SCOPE_REJECTED')
+      const result=await transaction(async c=>{await c.query('SET LOCAL ROLE account_privacy_backend');const r=await c.query('select private.privacy_claim_next() as value');if(r.rows?.length!==1)throw Error('claim');return r.rows[0].value},false)
+      if(result===null)return null
+      if(!result||!uuid(result.request)||!uuid(result.claim)||!Number.isSafeInteger(result.fence)||result.fence<1||!Number.isInteger(result.attempt)||result.attempt<1||result.attempt>8)throw Error('CLOUD_PRIVACY_CLAIM_REJECTED')
+      request=result.request;queueClaim={claim:result.claim,fence:result.fence};return result
+    },
+    async renewLease(){
+      if(!checked||![67,68].includes(ledger)||!request||!queueClaim||uncertain)throw Error('CLOUD_PRIVACY_QUEUE_SCOPE_REJECTED')
+      return transaction(async c=>{await c.query('SET LOCAL ROLE account_privacy_backend');const r=await c.query('select private.privacy_queue_renew($1::uuid,$2::uuid,$3::bigint) as value',[request,queueClaim.claim,queueClaim.fence]);return r.rows?.[0]?.value===true},false)
+    },
+    async queueComplete(){
+      if(!checked||![67,68].includes(ledger)||!locked||!request||!queueClaim||uncertain||!job)throw Error('CLOUD_PRIVACY_QUEUE_SCOPE_REJECTED')
+      return transaction(async c=>{await c.query('SET LOCAL ROLE account_privacy_backend');const r=await c.query('select private.privacy_queue_complete($1::uuid,$2::uuid,$3::bigint) as value',[request,queueClaim.claim,queueClaim.fence]);if(r.rows?.length!==1)throw Error('complete');return r.rows[0].value},false)
+    },
+    async queueFail({stage,failure}){
+      if(!checked||![67,68].includes(ledger)||!request||!queueClaim||uncertain)throw Error('CLOUD_PRIVACY_QUEUE_SCOPE_REJECTED')
+      const allowedStages=['request_validation','job_lookup','auth_soft_delete','storage_remove','physical_absence','object_verification','finish_operational']
+      const allowedFailures=['dependency_unavailable','operation_unconfirmed','evidence_unconfirmed','database_unconfirmed']
+      if(!allowedStages.includes(stage)||!allowedFailures.includes(failure))throw Error('CLOUD_PRIVACY_FAILURE_CODE_REJECTED')
+      return transaction(async c=>{await c.query('SET LOCAL ROLE account_privacy_backend');const r=await c.query('select private.privacy_queue_fail($1::uuid,$2::uuid,$3::bigint,$4::text,$5::text) as value',[request,queueClaim.claim,queueClaim.fence,stage,failure]);if(r.rows?.length!==1)throw Error('failure');return r.rows[0].value},false)
+    },
+    async queueStatus(){
+      if(!checked||![67,68].includes(ledger)||uncertain)throw Error('CLOUD_PRIVACY_QUEUE_SCOPE_REJECTED')
+      return transaction(async c=>{await c.query('SET LOCAL ROLE account_privacy_backend');const r=await c.query('select private.privacy_queue_status() as value');if(r.rows?.length!==1)throw Error('status');return r.rows[0].value})
+    },
     async call(name,...args){
-      if(!checked||uncertain||args[0]!==request||args.length!==1||!['privacy_job','privacy_finish_operational'].includes(name))throw Error('CLOUD_PRIVACY_SCOPE_REJECTED')
-      if(name==='privacy_finish_operational'&&(!locked||!job||job.objects.length!==0||job.quarantine_debt===true))throw Error('CLOUD_ERASURE_EVIDENCE_UNAVAILABLE')
+      const arities={privacy_job:1,privacy_object_verified:2,privacy_finish_operational:1}
+      if(!checked||uncertain||args[0]!==request||!Object.hasOwn(arities,name)||args.length!==arities[name])throw Error('CLOUD_PRIVACY_SCOPE_REJECTED')
+      if(name==='privacy_finish_operational'&&(!locked||!job||job.quarantine_debt===true))throw Error('CLOUD_ERASURE_EVIDENCE_UNAVAILABLE')
+      if([67,68].includes(ledger)&&!queueClaim)throw Error('CLOUD_PRIVACY_QUEUE_SCOPE_REJECTED')
+      if(![67,68].includes(ledger)&&name!=='privacy_job'&&name!=='privacy_finish_operational')throw Error('CLOUD_PRIVACY_SCOPE_REJECTED')
       const value=await transaction(async c=>{
         await c.query('SET LOCAL ROLE account_privacy_backend')
-        const r=await c.query(`select private.${name}($1::uuid) as value`,[request])
+        const fn=[67,68].includes(ledger)?({privacy_job:'privacy_queue_job',privacy_object_verified:'privacy_queue_object_verified',privacy_finish_operational:'privacy_queue_finish_operational'})[name]:name
+        const values=[67,68].includes(ledger)?name==='privacy_object_verified'?[request,args[1],queueClaim.claim,queueClaim.fence]:[request,queueClaim.claim,queueClaim.fence]:[request]
+        const casts=[67,68].includes(ledger)?name==='privacy_object_verified'?'$1::uuid,$2::text,$3::uuid,$4::bigint':'$1::uuid,$2::uuid,$3::bigint':name==='privacy_object_verified'?'$1::uuid,$2::text':'$1::uuid'
+        const r=await c.query(`select private.${fn}(${casts}) as value`,values)
         if(r.rows?.length!==1)throw Error('result')
         return r.rows[0].value
       },name==='privacy_job')

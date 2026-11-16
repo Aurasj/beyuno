@@ -14,7 +14,7 @@ const returnPaths = {}
 const returnSource = await readFile(new URL('../src/auth/return-path.ts', import.meta.url), 'utf8')
 runInNewContext(ts.transpileModule(returnSource, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, { exports: returnPaths })
 
-function harness(resolve = async () => ({ destination: '/onboarding' }), props = { callback: true }) {
+function harness(resolve = async () => ({ destination: '/onboarding' }), props = { callback: true }, callbackReturn=null) {
   const auth = { session: null, isLoading: true, error: null, callbackError: null }
   const states = []
   const effects = []
@@ -44,6 +44,7 @@ function harness(resolve = async () => ({ destination: '/onboarding' }), props =
       createDestinationResolver: () => (...args) => { calls.resolve++; return resolve(...args) },
     },
     '../lib/supabase': { supabase: {} },
+    '../privacy/google-reauth':{consumeGoogleReauthReturn:async()=>callbackReturn},
     './AuthLayout': { AuthLayout: 'main' },
     './LogoutButton': { LogoutButton: 'logout' },
     '../auth/return-path': returnPaths,
@@ -312,4 +313,11 @@ test('only exact Profile child returns are admitted and none bypass onboarding',
   assert.equal(destinationWithReturnPath('/app/today',path),path)
   for(const bad of [path+'?next=/app/today',path+'#fragment',path+'/extra',path.replace('/profile/','/profile%2f/'),'https://attacker.invalid'+path,'//attacker.invalid'+path])assert.equal(safeReturnPath(bad),null)
  }
+})
+
+test('completed Google reauthentication returns only to account privacy and never submits deletion',async()=>{
+ const h=harness(async()=>({destination:'/app/today'}),{callback:true},'/account-privacy');h.auth.session=session;h.auth.isLoading=false;h.render();await tick();const node=h.render();assert.equal(node.type,'navigate');assert.equal(node.props.to,'/account-privacy')
+})
+test('pending registration cannot use a reauthentication return to bypass completion',async()=>{
+ const h=harness(async()=>({destination:'/signup'}),{callback:true},'/account-privacy');h.auth.session=session;h.auth.isLoading=false;h.render();await tick();assert.equal(h.render().props.to,'/signup')
 })

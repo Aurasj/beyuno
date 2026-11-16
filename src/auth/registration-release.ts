@@ -1,5 +1,5 @@
 // Public deployment material only. This is a UI release gate, never Auth,
-// invitation, age, matching or database authorization.
+// admission, age, matching or database authorization.
 export const registrationOrigin = 'https://beyuno.example.invalid'
 export const registrationProject = 'https://exampleprojectrefabc.supabase.co'
 export interface LegalDocument { version: string; sha256: string; text: string }

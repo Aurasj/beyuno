@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "scope": "public_open_beta_google_legal_owner_review",
+  "project": "exampleprojectrefabc",
+  "baseline_ledger": 63,
+  "approved": false,
+  "installable": false,
+  "publication_authorized": false,
+  "primary_language": "en",
+  "translation_languages": [
+    "ro"
+  ],
+  "documents": {
+    "terms.en": {
+      "version": "beyuno-terms-en-open-beta-v1",
+      "path": "terms-of-service-en.txt",
+      "sha256": "6587295a9c100345c4c168738d392638d9562d6940e9b0b4568fce7bcd6c48a4",
+      "bytes": 4718
+    },
+    "terms.ro": {
+      "version": "beyuno-terms-ro-open-beta-v1",
+      "path": "termeni-utilizare-ro.txt",
+      "sha256": "f2a116c2874329e3d31746e5455bb5873b49f3e0c56ed23859869a72983fec6b",
+      "bytes": 5646
+    },
+    "privacy.en": {
+      "version": "beyuno-privacy-en-open-beta-v1",
+      "path": "privacy-policy-en.txt",
+      "sha256": "8cad1cc5f79d9e2a17452685df0402fe5ac64ee818692a6d2205473484a39a2e",
+      "bytes": 9172
+    },
+    "privacy.ro": {
+      "version": "beyuno-privacy-ro-open-beta-v1",
+      "path": "politica-confidentialitate-ro.txt",
+      "sha256": "8a90996ad75be2930d8bf4e2decf4a9d96742e1f6577c32b7316493c1ced8677",
+      "bytes": 11062
+    }
+  },
+  "preserved_sources": {
+    "docs/legal-drafts/en/terms-of-service.txt": "a5a399b298751ed7fd76b164cd04289c43514fe23a2297f96a329c89429fe992",
+    "docs/legal-drafts/en/privacy-policy.txt": "fa3a61030164810c99576db0c918e5e5a287e40ed91fd5dd83b9eecabc8e2e17",
+    "docs/legal-drafts/ro/termeni-utilizare-v2.txt": "02baa2b83d0e1265921cc0427d8b8f35524265b6c97bee46900428f259631172",
+    "docs/legal-drafts/ro/politica-confidentialitate-v2.txt": "0f22cf390b093eef18ed23e87692c40317cb833be275f5b4b2932b7523da136f"
+  },
+  "changes": [
+    "Free public18+ Open Beta; ordinary public registration requires no invitation when server gate is open.",
+    "Email/password plus optional Google authentication; Google verified email does not need redundant Beyuno email confirmation.",
+    "Google authentication identity may remain registration-pending without profile, admission or application access.",
+    "Actual adult birth date, current Terms acceptance and Privacy acknowledgment required before application registration completion.",
+    "Google basic identity information, optional provider metadata and international processing disclosed; no Contacts/Gmail/Drive/Photos library scopes or automatic gallery import.",
+    "Unfinished Google registrations added to existing7-day review target; no unconditional deletion deadline promised."
+  ],
+  "preserved_policy": [
+    "Separate sensitive-preference consent and withdrawal.",
+    "Canonical progressive disclosure and mutual gallery consent.",
+    "Fairness and time rules.",
+    "Article9/10 limitations and unresolved launch decisions.",
+    "Safety, retention exceptions and protected evidence.",
+    "Provider-managed application photo deletion is not independent physical-erasure proof."
+  ],
+  "blocking_owner_review": [
+    "Exact final EN/RO documents.",
+    "Article9/10 processing conditions and moderation scope.",
+    "Applicable provider-account and transfer arrangements.",
+    "Retention operations and pending-identity cleanup implementation/hosted qualification."
+  ],
+  "implementation_dependency": "Draft descriptions require the separately reviewed public-registration/OAuth migration and backend implementation. No hosted behavior is asserted as verified.",
+  "review_artifacts": {
+    "validate.mjs": "490eec72f3cbc07ced4215d8d828cb3e19d88978f68aecb4d497ceedbcdcefdd",
+    "legal-review.config.json": "2e6b2eb186691204357a89c877c80af361bd04005583cfb59e3507c1e8389e52",
+    "REVIEW.md": "48e7222a41052f05eb85f1a8cad79dd4427d0e2a8b4c9f9e056aae077a62b17d"
+  },
+  "offline_verification": {
+    "checks": 50,
+    "failed": 0,
+    "sources_preserved": 4,
+    "translation_review": "manual_clause_alignment_not_certified",
+    "cloud_access": "none"
+  }
+}

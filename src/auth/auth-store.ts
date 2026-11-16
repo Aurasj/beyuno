@@ -14,7 +14,7 @@ export interface AuthState {
 const INITIAL_STATE: AuthState = { session: null, isLoading: true, error: null, callbackError: null,
   recovery: 'none', isResetting: false, passwordUpdated: false }
 const SESSION_ERROR = 'We couldn’t restore your session. Please check your connection and reload the page.'
-const CALLBACK_ERROR = 'This confirmation link is invalid or has expired. Please return to signup or open your latest confirmation email.'
+const CALLBACK_ERROR = 'Sign-in was cancelled, or this link is invalid or expired. Return to login or request a new email link.'
 
 // One store for the existing client. Only Supabase persists credentials.
 export function createAuthStore(client: SupabaseClient, options: {
@@ -86,7 +86,7 @@ export function createAuthStore(client: SupabaseClient, options: {
         if (!active) return
         const beforeRead = revision
         const { data, error } = await client.auth.getSession()
-        // The implicit SDK schedules PASSWORD_RECOVERY after initialization.
+        // The SDK schedules PASSWORD_RECOVERY after initialization.
         // Let that queued event run before allowing any normal destination routing.
         if (options.recoveryCallback) await new Promise(resolve => setTimeout(resolve, 0))
         if (!active) return

@@ -673,12 +673,13 @@ for(const name of ['Button','Field','Surface']) {
 }
 function controls(options={}) {
   const states=[],refs=[],calls=[];let i=0,j=0
-  const auth={user:identity}
-  const service={async requestDeletion(...args){calls.push(['request',...args]);if(options.fail)throw Error('PRIVATE');return {state:'queued'}},async exportData(){calls.push(['export']);return personal()}}
+  const auth={user:options.googleOnly?{...identity,identities:[{provider:'google'}]}:identity}
+  const service={async requestDeletionWithGoogle(...args){calls.push(['google_request',...args]);return {state:'queued'}},async requestDeletion(...args){calls.push(['request',...args]);if(options.fail)throw Error('PRIVATE');return {state:'queued'}},async exportData(){calls.push(['export']);return personal()}}
   const mocks={
     react:{useState(initial){const n=i++;if(!(n in states))states[n]=initial;return [states[n],v=>states[n]=v]},useRef(initial){return refs[j++]??=( {current:initial} )},useEffect(f){f()}},
     '../components/ui/Button':{Button:privacyUi.Button},'../components/ui/Field':{Field:privacyUi.Field},'../components/ui/Surface':{Surface:privacyUi.Surface},'../styles/account-design.css':{},
     'react-router-dom':{Link:'a'},'../auth/useAuth':{useAuth:()=>auth},'../lib/supabase':{supabase:{auth:{getSession:async()=>({data:{session:options.otherSession?{user:{id:other}}:null}})}}},
+    './google-reauth':{hasReturnedGoogleReauth:()=>options.googleReturned===true,async googleDeletionSession(){calls.push(['google_verified']);return {}},async beginGoogleDeletionReauthentication(){calls.push(['google_start'])},googleReauthContext:()=>({})},
     './privacy-service':{createPrivacyService:()=>service},'./privacy-receipt':{prepareDeletionReceipt(){calls.push(['receipt']);if(options.storageFail)throw Error('denied');return 'a'.repeat(64)}},
   }
   const exports={}
@@ -687,7 +688,7 @@ function controls(options={}) {
   function find(tree,predicate){if(!tree||typeof tree!=='object')return;if(Object.values(privacyUi).includes(tree.type))return find(tree.type(tree.props),predicate);if(predicate(tree))return tree;for(const c of [tree.props?.children].flat(Infinity)){const v=find(c,predicate);if(v)return v}}
   const button=()=>find(render(),n=>n.type==='button'&&n.props.children==='Request account deletion')
   function change(type,value){find(render(),n=>n.type==='input'&&(type==='confirmation'?!n.props.type:n.props.type===type)).props.onChange({target:type==='checkbox'?{checked:value}:{value}})}
-  return {render,calls,change,button}
+  return {render,calls,change,button,googleButton:()=>find(render(),n=>n.type==='button'&&n.props.children==='Confirm with Google')}
 }
 const tick=()=>new Promise(r=>setImmediate(r))
 test('Settings deletion requires password, exact text and deliberate checkbox; receipt precedes mutation',async()=>{
@@ -712,4 +713,11 @@ test('unavailable receipt persistence prevents any deletion submission',async()=
 test('accepted self logout still reaches status while another current identity is not redirected',async()=>{
   const c=controls({otherSession:true});c.change('password','test-password');c.change('confirmation','DELETE');c.change('checkbox',true)
   c.button().props.onClick();await tick();assert.equal(c.calls.some(x=>x[0]==='navigate'),false)
+})
+
+test('Google-only deletion UI requires reauthentication and never asks for a nonexistent password',async()=>{
+ const c=controls({googleOnly:true});assert.equal(c.button().props.disabled,true);assert.ok(!JSON.stringify(c.render()).includes('Current password'));c.googleButton().props.onClick();await tick();assert.deepEqual(c.calls.map(v=>v[0]),['google_start']);assert.equal(c.button().props.disabled,true)
+})
+test('Google return never auto-submits deletion; explicit DELETE and checkbox still required',async()=>{
+ const c=controls({googleOnly:true,googleReturned:true});c.render();await tick();assert.ok(!c.calls.some(v=>v[0]==='google_request'));assert.equal(c.button().props.disabled,true);c.change('confirmation','DELETE');c.change('checkbox',true);await tick();assert.equal(c.button().props.disabled,false);c.button().props.onClick();await tick();assert.equal(c.calls.filter(v=>v[0]==='google_request').length,1);assert.ok(!c.calls.some(v=>v[0]==='request'))
 })

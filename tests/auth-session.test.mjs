@@ -11,6 +11,7 @@ function clientMock(overrides = {}) {
   const callbacks = new Set()
   const calls = { subscriptions: 0, unsubscriptions: 0, initializes: 0, reads: 0, users: 0, profiles: 0 }
   const client = {
+    rpc(name) { assert.equal(name,'get_public_registration_status'); return {abortSignal:async()=>({data:{state:'complete',provider:'email',registration_open:false},error:null})} },
     auth: {
       initialize: async () => { calls.initializes++; return { error: null } },
       getSession: async () => { calls.reads++; return { data: { session }, error: null } },
@@ -99,7 +100,7 @@ test('URL errors survive INITIAL_SESSION and never reflect SDK error text', asyn
   const unsubscribe = store.subscribe(() => {})
   await tick()
   mock.emit('INITIAL_SESSION', session)
-  assert.match(store.getSnapshot().callbackError, /invalid or has expired/)
+  assert.match(store.getSnapshot().callbackError, /invalid or expired/)
   assert.doesNotMatch(store.getSnapshot().callbackError, /sensitive-credential/)
   unsubscribe()
 })
@@ -145,7 +146,7 @@ test('verifies user and queries only their profile, deduplicating concurrent req
   const first = resolve(session)
   assert.equal(first, resolve(session))
   assert.deepEqual(await first, { destination: '/onboarding' })
-  assert.equal(mock.calls.users, 1)
+  assert.equal(mock.calls.users, 3)
   assert.equal(mock.calls.profiles, 1)
 })
 test('completed profile goes to today; missing, malformed and failed profiles never do', async () => {

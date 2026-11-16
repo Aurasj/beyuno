@@ -56,7 +56,10 @@ export async function checkHttpOnce(stage,{token,request=fetch,record,now=Date.n
   const ok=response.status===status&&metadata.content_type==='json'&&contract(stage,value)
   const codes=new Set(['EDGE_HANDLER_READY','EDGE_READINESS_DENIED','EDGE_DISABLED','EDGE_READINESS_DISABLED','EDGE_CONNECTION_READONLY_VERIFIED','EDGE_READINESS_ASSERTION_FAILED','EDGE_READINESS_INPUT_REJECTED','EDGE_READINESS_UNCONFIRMED'])
   const failures=Array.isArray(value?.failed_assertions)&&value.failed_assertions.length<=15&&value.failed_assertions.every(x=>assertionCodes.has(x))?value.failed_assertions:undefined
-  result={code:ok?'MATCHING_HTTP_VERIFIED':'HTTP_CONTRACT_REJECTED',verified:ok,...(codes.has(value?.code)?{response_code:value.code}:{}),...(failures?{failed_assertions:failures}:{}),...(ok&&stage==='authenticated_readiness'?{login:value.login,capability:value.capability,read_only:true,business_dispatch:'not_reached'}:{})}
+  const failureStage=['configuration','dns','connectivity','tls','authentication','transaction','identity','ledger','capability','role','rollback','disconnect'].includes(value?.failure_stage)?value.failure_stage:undefined
+  const cleanup=['complete','unconfirmed','not_required'].includes(value?.cleanup)?value.cleanup:undefined
+  const capabilityCheck=['query','result_shape','contract'].includes(value?.capability_check)?value.capability_check:undefined
+  result={code:ok?'MATCHING_HTTP_VERIFIED':'HTTP_CONTRACT_REJECTED',verified:ok,...(codes.has(value?.code)?{response_code:value.code}:{}),...(failures?{failed_assertions:failures}:{}),...(failureStage?{failure_stage:failureStage}:{}),...(cleanup?{cleanup}:{}),...(capabilityCheck?{capability_check:capabilityCheck}:{}),...(ok&&stage==='authenticated_readiness'?{login:value.login,capability:value.capability,read_only:true,business_dispatch:'not_reached'}:{})}
  }catch(error){
   const code=phase==='response_json'?'HTTP_JSON_INVALID':phase==='response_body'&&error?.message==='HTTP_BODY_TOO_LARGE'?'HTTP_BODY_TOO_LARGE':failureKind(error,signal)
   result={code,verified:false}

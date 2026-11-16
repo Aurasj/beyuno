@@ -49,7 +49,11 @@ test('email and password validation match the required rules', () => {
 test('only a non-secret recovery hint on an expected callback path is recognized', () => {
   assert.equal(isRecoveryCallback({ pathname: '/reset-password', hash: '#type=recovery', search: '' }), true)
   assert.equal(isRecoveryCallback({ pathname: '/auth/callback', hash: '#type=recovery', search: '' }), true)
+  assert.equal(isRecoveryCallback({pathname:'/reset-password',hash:'',search:'?code=synthetic-pkce'}),true)
   for (const location of [
+    {pathname:'/reset-password',hash:'',search:'?code=a&code=b'},
+    {pathname:'/reset-password',hash:'',search:'?type=signup&code=a'},
+    {pathname:'/auth/callback',hash:'',search:'?code=a'},
     { pathname: '/reset-password', hash: '#type=signup', search: '' },
     { pathname: '/reset-password', hash: '#type=recovery&type=signup', search: '' },
     { pathname: '/reset-password', hash: '', search: '' },

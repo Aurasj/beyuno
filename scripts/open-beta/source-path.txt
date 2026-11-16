@@ -1,0 +1,1 @@
+supabase/pending-migrations/20261112223115_public_open_beta_registration.sql

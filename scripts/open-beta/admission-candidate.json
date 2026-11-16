@@ -1,0 +1,20 @@
+{
+  "requiresLedger": 64,
+  "installsLedger": 66,
+  "approved": false,
+  "installable": false,
+  "migrations": [
+    {
+      "version": "20261116101357",
+      "name": "defer_beta_admission_until_onboarding",
+      "path": "supabase/pending-migrations/20261116101357_defer_beta_admission_until_onboarding.sql",
+      "sha256": "144fc7659ed39b5361ba64b3a5dbb038e2ca8ae62409667ca255c0460527a4f2"
+    },
+    {
+      "version": "20261116121022",
+      "name": "require_preferences_for_beta_admission",
+      "path": "supabase/pending-migrations/20261116121022_require_preferences_for_beta_admission.sql",
+      "sha256": "9674919820601d14798450b0c5dd49c1a81d251e154e315c562155d66e0cff41"
+    }
+  ]
+}

@@ -31,6 +31,30 @@ async function abortable<T>(work: () => Promise<T>, signal: AbortSignal): Promis
   const canceled = new Promise<never>((_resolve, reject) => { stop = () => reject(Error('Photo unavailable.')); signal.addEventListener('abort', stop, { once: true }) })
   try { return await Promise.race([work(), canceled]) } finally { signal.removeEventListener('abort', stop) }
 }
+async function isDisabledResponse(response: Response): Promise<boolean> {
+  if (response.status !== 503 || response.headers.get('content-type')?.split(';', 1)[0].trim().toLowerCase() !== 'application/json') return false
+  const reader = response.clone().body?.getReader()
+  if (!reader) return false
+  const parts: Uint8Array[] = []
+  let size = 0
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      size += value.byteLength
+      if (size > 512) { await reader.cancel(); return false }
+      parts.push(value)
+    }
+    const body = JSON.parse(new TextDecoder().decode(concatBytes(parts))) as { code?: unknown }
+    return body.code === 'PHOTO_EDGE_DISABLED'
+  } catch { return false }
+}
+function concatBytes(parts: Uint8Array[]): Uint8Array {
+  const result = new Uint8Array(parts.reduce((total, part) => total + part.byteLength, 0))
+  let offset = 0
+  for (const part of parts) { result.set(part, offset); offset += part.byteLength }
+  return result
+}
 function readStatus(value: unknown): PhotoStatus {
   const v = value as Partial<PhotoStatus> | null
   if (!v || !Number.isSafeInteger(v.revision) || v.revision! < 0 || typeof v.has_photo !== 'boolean' || typeof v.cleanup_pending !== 'boolean') throw Error('Photo unavailable.')
@@ -51,7 +75,10 @@ export function createPhotoService(client: SupabaseClient, userId: string, reque
     const { data, error } = await abortable(() => client.auth.getSession(), signal)
     if (error || data.session?.user.id !== userId || signal.aborted) throw Error('Photo unavailable.')
     const response = await request(`/api/private-photo/${path}`, { ...options, signal, cache: 'no-store', credentials: 'omit', redirect: 'error', headers: { ...options.headers, Authorization: `Bearer ${data.session.access_token}` } })
-    if (!response.ok || signal.aborted) throw Error('Photo unavailable.')
+    if (!response.ok || signal.aborted) {
+      if (!signal.aborted && await isDisabledResponse(response)) throw Error('PHOTO_FEATURE_UNAVAILABLE')
+      throw Error('Photo unavailable.')
+    }
     await verified(signal)
     return response
   }

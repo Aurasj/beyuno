@@ -44,6 +44,13 @@ test('owner gallery uses sequential slot headers, exact paths and final revision
 test('mid-load revision change or one denied image returns no partial gallery',async()=>{
  for(const change of [f=>f.change(),f=>f.deny(2)]){const f=fixture();change(f);await assert.rejects(f.service.gallery(signal()))}
 })
+test('intentional photo-disabled response is identified without exposing backend details',async()=>{
+ const client={auth:{async getUser(){return{data:{user:{id:'self'}}}},async getSession(){return{data:{session:{user:{id:'self'},access_token:'synthetic'}}}}}}
+ const disabled=createPhotoService(client,'self',async()=>new Response(JSON.stringify({code:'PHOTO_EDGE_DISABLED',business_dispatch:'not_reached',physical_erasure_verified:false}),{status:503,headers:{'Content-Type':'application/json'}}))
+ await assert.rejects(disabled.gallery(signal()),error=>error.message==='PHOTO_FEATURE_UNAVAILABLE')
+ const unrelated=createPhotoService(client,'self',async()=>new Response(JSON.stringify({code:'DATABASE_ERROR',detail:'private'}),{status:503,headers:{'Content-Type':'application/json'}}))
+ await assert.rejects(unrelated.gallery(signal()),error=>error.message==='Photo unavailable.')
+})
 test('account switch and stale canceled responses fail closed',async()=>{
  for(const action of ['account','cancel']){
   const f=fixture(),c=new AbortController();let release;f.wait(new Promise(r=>{release=r}))

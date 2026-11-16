@@ -6,7 +6,7 @@ export function safeReturnPath(value: unknown): string | null {
   // oxlint-disable-next-line no-control-regex
   if (typeof value !== 'string' || /[\u0000-\u0020\u007f]/.test(value)) return null
   if (['/onboarding', '/app/today', '/app/chat', '/app/connections', '/app/profile', '/app/settings', '/app/preferences', '/app/disclosure', '/app/safety', '/app/moderation', '/account-privacy'].includes(value)) return value
-  if (['/app/profile/edit', '/app/profile/interests', '/app/profile/photos'].includes(value)) return value
+  if (['/app/profile/edit', '/app/profile/interests'].includes(value)) return value
   // Only this exact query shape is supported. Do not decode or normalize input:
   // duplicate/extra parameters, fragments and encoded redirects remain rejected.
   if (/^\/app\/safety\?conversation=[\da-fA-F]{8}-[\da-fA-F]{4}-[\da-fA-F]{4}-[\da-fA-F]{4}-[\da-fA-F]{12}$/.test(value)) return value

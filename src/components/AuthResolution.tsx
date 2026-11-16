@@ -5,6 +5,7 @@ import { Link, Navigate } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { cleanCallbackUrl, createDestinationResolver } from '../auth/auth-destination'
 import type { AuthDestination, DestinationResult } from '../auth/auth-destination'
+import { consumeGoogleReauthReturn } from '../privacy/google-reauth'
 import { supabase } from '../lib/supabase'
 import { AuthLayout } from './AuthLayout'
 import { LogoutButton } from './LogoutButton'
@@ -21,7 +22,7 @@ export function AuthResolution({ callback = false, requiredDestination, returnTo
   const { session, isLoading, error, callbackError, recovery } = useAuth()
   const recovering = recovery === 'active' || recovery === 'blocked'
   const [attempt, setAttempt] = useState(0)
-  const [result, setResult] = useState<{ session: Session; attempt: number; scope: AuthDestination | undefined; value: DestinationResult } | null>(null)
+  const [result, setResult] = useState<{ session: Session; attempt: number; scope: AuthDestination | undefined; value: DestinationResult; callbackReturnTo: '/account-privacy' | null } | null>(null)
   const authError = error || (callback ? callbackError : null)
 
   useEffect(() => {
@@ -31,8 +32,9 @@ export function AuthResolution({ callback = false, requiredDestination, returnTo
     if (callback) cleanCallbackUrl(window)
     if (!session || authError || recovering) return
     let active = true
-    void resolveDestination(session).then(value => {
-      if (active) setResult({ session, attempt, scope: requiredDestination, value })
+    void resolveDestination(session).then(async value => {
+      const callbackReturnTo=callback && value.destination && value.destination!=='/signup' ? await consumeGoogleReauthReturn(supabase,session) : null
+      if (active) setResult({ session, attempt, scope: requiredDestination, value, callbackReturnTo })
     })
     return () => { active = false }
   }, [session, isLoading, authError, callback, attempt, recovering, requiredDestination])
@@ -50,7 +52,7 @@ export function AuthResolution({ callback = false, requiredDestination, returnTo
 
   if (!isLoading && !authError && session && currentResult?.destination) {
     if (currentResult.destination === requiredDestination) return <>{children}</>
-    return <Navigate to={destinationWithReturnPath(currentResult.destination, returnTo)} replace />
+    return <Navigate to={destinationWithReturnPath(currentResult.destination, result?.callbackReturnTo ?? returnTo)} replace />
   }
 
   return (

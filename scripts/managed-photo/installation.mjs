@@ -14,7 +14,7 @@ export async function prepareManagedPhotoInstallation(output){
  try{await lstat(root);throw Error('PMD_OUTPUT_EXISTS')}catch(e){if(e.code!=='ENOENT')throw e}
  const pin=JSON.parse(await readFile('scripts/managed-photo/candidate.json')),source=await readFile(pin.path,'utf8'),implementation=await readFile('scripts/photo-erasure-implementation/implementation-manifest.json')
  if(pin.approved!==false||pin.installable!==false||sha(source)!==pin.sha256||sha(implementation)!=='3221fd57897e9496bb5de8022abfd6ff34ee7a1139049cc0868e9553d5fc2e8f')throw Error('PMD_SOURCE_PIN_REQUIRED')
- const ledger=approvedBackendLedgers().at(-1);if(ledger.length!==63)throw Error('PMD_EXACT63_REQUIRED')
+ const ledger=approvedBackendLedgers().find(prefix=>prefix.length===63);if(ledger.length!==63)throw Error('PMD_EXACT63_REQUIRED')
  await mkdir(root,{recursive:true,mode:0o700});await prepareHistoryInstallation(join(root,'59-62'));await mkdir(join(root,'63'),{mode:0o700})
  const put=(p,b)=>writeFile(join(root,p),b,{mode:0o600,flag:'wx'})
  const db=await managedDatabase();let functions,tables,physical

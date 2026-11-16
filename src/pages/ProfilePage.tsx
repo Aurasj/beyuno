@@ -39,10 +39,9 @@ function ProfileHub({ userId }: { userId: string }) {
         ['/app/profile/edit', 'Edit Profile', 'Your personal introduction'],
         ['/app/preferences', 'Dating Preferences', 'Who you would like to meet'],
         ['/app/profile/interests', 'Interests & Disclosure', 'Your interests and separate sharing choice'],
-        ['/app/profile/photos', 'My Private Photos', 'Manage up to three private photos'],
         ['/app/settings', 'Settings', 'Notifications and account settings'],
         ['/account-privacy', 'Privacy', 'Personal-data export and account deletion'],
-        ['/app/safety', 'Safety & Support', 'Notices, reports and appeals'],
+        ['/app/safety', 'Safety', 'Block a person and view account notices'],
       ].map(([to, label, detail]) => <Link key={to} to={to}><span>{label}<small>{detail}</small></span><span aria-hidden="true">›</span></Link>)}
     </nav>
   </div>

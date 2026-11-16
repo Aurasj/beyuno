@@ -9,7 +9,7 @@ import {execFileSync} from 'node:child_process'
 const artifact=process.env.BEYUNO_REVIEWED_BETA_ARTIFACT
 test('retained backend artifact integrity and actual runnable Node24-target ZIP contents',{skip:!artifact,timeout:60000},async()=>{
  const root=resolve(artifact),manifest=JSON.parse(await readFile(join(root,'manifest.json'))),sha=b=>createHash('sha256').update(b).digest('hex')
- assert.ok([62,63].includes(manifest.requiresInstalledLedger));assert.equal(manifest.businessDispatch,'compiled_disabled')
+ assert.ok([62,63,64,65,66].includes(manifest.requiresInstalledLedger));assert.equal(manifest.businessDispatch,'compiled_disabled')
  for(const [p,h]of Object.entries(manifest.hashes))assert.equal(sha(await readFile(join(root,p))),h,p)
  for(const [p,h]of Object.entries(manifest.sourceHashes))assert.equal(sha(await readFile(p)),h,p)
  const scheduled=await readFile(join(root,'schedule/install-inactive.sql'),'utf8');assert.equal((scheduled.match(/active:=false/g)||[]).length,4);assert.match(scheduled,/BETA_EXACT_LEDGER_REQUIRED/);assert.match(scheduled,/privacy_retention_backend/)

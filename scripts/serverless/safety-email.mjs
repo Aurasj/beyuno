@@ -4,6 +4,18 @@ import {checkLedger} from './ledger.mjs'
 import {deliverSafetyEmails} from '../safety-email-boundary.mjs'
 const login='beyuno_safety_email_login',role='safety_email_backend'
 const signatures=['private.safety_email_claim()','private.safety_email_finish(uuid,uuid,boolean)']
+// Resolve our fixed private RPC signatures through readable catalogs, not the
+// namespace parser: a metadata-only LOGIN intentionally lacks private USAGE.
+// Explicit builtin type OIDs retain overload/order/alias checks without granting
+// schema access or executing an RPC. Unknown argument types fail closed.
+const rpcOidSql=`(select rp.oid from pg_catalog.pg_proc rp join pg_catalog.pg_namespace rn on rn.oid=rp.pronamespace
+ where rn.nspname='private' and rn.nspname||'.'||rp.proname=split_part(s,'(',1)
+ and array(select pg_catalog.unnest(rp.proargtypes))=array(select case trim(arg)
+  when 'uuid' then 'pg_catalog.uuid'::regtype::oid when 'text' then 'pg_catalog.text'::regtype::oid
+  when 'bigint' then 'pg_catalog.int8'::regtype::oid when 'integer' then 'pg_catalog.int4'::regtype::oid
+  when 'int' then 'pg_catalog.int4'::regtype::oid when 'boolean' then 'pg_catalog.bool'::regtype::oid
+  when 'jsonb' then 'pg_catalog.jsonb'::regtype::oid end
+ from unnest(string_to_array(split_part(split_part(s,'(',2),')',1),',')) with ordinality a(arg,ord) order by ord))`
 export async function safetyEmailConfig(env,read=readFile){
  if(Object.keys(env).some(k=>/^PG|^(https?|all|no)_proxy$/i.test(k))||env.NODE_TLS_REJECT_UNAUTHORIZED==='0'||env.NODE_EXTRA_CA_CERTS||env.NODE_USE_ENV_PROXY)throw Error('EMAIL_CONFIGURATION_REJECTED')
  const endpoint=databaseEndpoint({host:env.BEYUNO_EMAIL_DB_HOST,user:env.BEYUNO_EMAIL_DB_USER,mode:env.BEYUNO_EMAIL_DB_CONNECTION_MODE,port:env.BEYUNO_EMAIL_DB_PORT},login)
@@ -20,8 +32,8 @@ export const emailIdentitySql=`select current_database()='postgres' and current_
  and not pg_has_role($1,$2,'USAGE') and not exists(select 1 from pg_auth_members where member=(select oid from pg_roles where rolname=$2))
  and not exists(select 1 from pg_namespace n where n.nspname in('public','private','auth','storage') and (has_schema_privilege($1,n.oid,'CREATE') or has_schema_privilege($2,n.oid,'CREATE')))
  and not exists(select 1 from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname in('public','private','auth','storage') and c.relkind in('r','p','v','m','f') and (has_table_privilege($1,c.oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') or has_table_privilege($2,c.oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')))
- and not exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='private' and (has_function_privilege($1,p.oid,'EXECUTE') or (has_function_privilege($2,p.oid,'EXECUTE') and not(p.oid=any(array(select to_regprocedure(s)::oid from unnest($3::text[]) s))))))
- and (select count(*)=cardinality($3::text[]) and bool_and(p.prosecdef and pg_get_userbyid(p.proowner)='postgres' and 'search_path=""'=any(p.proconfig) and has_function_privilege($2,p.oid,'EXECUTE')) from unnest($3::text[]) s join pg_proc p on p.oid=to_regprocedure(s)) as verified`
+ and not exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='private' and (has_function_privilege($1,p.oid,'EXECUTE') or (has_function_privilege($2,p.oid,'EXECUTE') and not(p.oid=any(array(select ${rpcOidSql} from unnest($3::text[]) s))))))
+ and (select count(*)=cardinality($3::text[]) and bool_and(p.prosecdef and pg_get_userbyid(p.proowner)='postgres' and 'search_path=""'=any(p.proconfig) and has_function_privilege($2,p.oid,'EXECUTE')) from unnest($3::text[]) s join pg_proc p on p.oid=${rpcOidSql}) as verified`
 export async function runSafetyEmailBatch(env,{provider,PoolClass=RestrictedPool,configure=safetyEmailConfig,useAttemptFence=false}={}){
  if(env.BEYUNO_SAFETY_EMAIL_ENABLED!=='owner-approved')return {status:'disabled',external_notifications:'not_dispatched'}
  let pool,uncertain=false,sending=false

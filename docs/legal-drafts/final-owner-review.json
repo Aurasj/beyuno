@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "status": "awaiting_owner_material_decisions",
+  "approved": false,
+  "installable": false,
+  "documents": {
+    "terms.en": {
+      "version": "beyuno-terms-en-beta-v3",
+      "path": "en/terms-of-service.txt",
+      "sha256": "a5a399b298751ed7fd76b164cd04289c43514fe23a2297f96a329c89429fe992",
+      "bytes": 3753
+    },
+    "privacy.en": {
+      "version": "beyuno-privacy-en-beta-v5",
+      "path": "en/privacy-policy.txt",
+      "sha256": "fa3a61030164810c99576db0c918e5e5a287e40ed91fd5dd83b9eecabc8e2e17",
+      "bytes": 7723
+    },
+    "terms.ro": {
+      "version": "beyuno-terms-ro-beta-v4",
+      "path": "ro/termeni-utilizare-v2.txt",
+      "sha256": "02baa2b83d0e1265921cc0427d8b8f35524265b6c97bee46900428f259631172",
+      "bytes": 4430
+    },
+    "privacy.ro": {
+      "version": "beyuno-privacy-ro-beta-v6",
+      "path": "ro/politica-confidentialitate-v2.txt",
+      "sha256": "0f22cf390b093eef18ed23e87692c40317cb833be275f5b4b2932b7523da136f",
+      "bytes": 9356
+    }
+  },
+  "notes_sha256": "27911c27b1dc9e03655d58a69a814943b9b6717a37a13bfd1e1d0b6a2768e603",
+  "verification": {
+    "utf8_hashes": "verified",
+    "translations": "clause_by_clause_reviewed_not_certified",
+    "production_registration_parser": "passed_all_four",
+    "tampered_translation": "rejected",
+    "unapproved_metadata_preparation": "blocked_without_output",
+    "public_registration_enabled": false,
+    "focused_checks": 12,
+    "implementation_preservation_pins": 709,
+    "Terms_unchanged": true,
+    "provider_managed_photo_deletion_paragraphs_unchanged": true
+  },
+  "future_metadata_scope": {
+    "project": "exampleprojectrefabc",
+    "required_ledger": 58,
+    "primary_document_rows": 2,
+    "translation_rows": 0
+  },
+  "config_sha256": "7c09cfa003c39c1de9e4b7324d516d8a0da15acf7e61dc31687d3e5b608d7671",
+  "supporting_review_hashes": {
+    "provider-verification-20261111.md": "1ebdea0d12573c1b3d889d56172873a2214c5c65892e3558c97a08ffc69c02a4",
+    "safety-legitimate-interest-assessment.md": "a5afe15034a19c743b192e6771a10f55e985a92b4f778959c8b8815c93d65989",
+    "operator-retention-review.md": "f0f21ba65aeea784e9fce11c2f6e9a791d97cdc4b6231e8ac1db228cec348b6c",
+    "focused-validation-20261111.json": "9555d4370da1a4994f28b2741da1cf256d3777bc0bc8e433548bbb6498e2c482",
+    "review-manifest.json": "731b29c0f2e2ac92a07ce1dcbe88351d86310ab417e27ef1251630fa68d3f4e0"
+  },
+  "material_decisions_resolved": false
+}

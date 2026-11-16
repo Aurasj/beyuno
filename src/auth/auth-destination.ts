@@ -1,6 +1,7 @@
+import { loadPublicRegistrationStatus } from './public-registration'
 import type { Session, SupabaseClient } from '@supabase/supabase-js'
 
-export type AuthDestination = '/onboarding' | '/app/today'
+export type AuthDestination = '/signup' | '/onboarding' | '/app/today'
 export type DestinationResult = { destination: AuthDestination; error?: never } | { destination?: never; error: string }
 
 export function createDestinationResolver(client: SupabaseClient) {
@@ -14,6 +15,8 @@ export function createDestinationResolver(client: SupabaseClient) {
         return { error: 'We couldn’t verify your session. Please check your connection, or log out and sign in again.' }
       }
       if (!user.email_confirmed_at) return { error: 'Please confirm your email using the link in your latest confirmation email.' }
+      const registration = await loadPublicRegistrationStatus(client,user.id)
+      if (registration.state === 'pending' || registration.state === 'closed') return { destination: '/signup' }
       const { data: profile, error } = await client.from('profiles')
         .select('onboarding_completed_at').eq('id', user.id).maybeSingle()
       if (error) return { error: 'We couldn’t load your profile. Check your connection and try again.' }

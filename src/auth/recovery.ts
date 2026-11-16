@@ -12,7 +12,9 @@ export function isRecoveryCallback(location: Pick<Location, 'pathname' | 'search
   if (!['/reset-password', '/auth/callback'].includes(location.pathname)) return false
   const fragment = new URLSearchParams(location.hash.slice(1))
   const query = new URLSearchParams(location.search)
-  return [...fragment.getAll('type'), ...query.getAll('type')].join(',') === 'recovery'
+  const labels=[...fragment.getAll('type'),...query.getAll('type')]
+  if (labels.length) return labels.join(',')==='recovery'
+  return location.pathname==='/reset-password' && query.getAll('code').length===1 && !!query.get('code')
 }
 
 export function recoveryInterrupted(): boolean {

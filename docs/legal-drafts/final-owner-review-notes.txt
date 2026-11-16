@@ -1,0 +1,21 @@
+Final owner review — no approval or installation authority
+
+The four current concise public texts are pinned in final-owner-review.json. Terms are unchanged. Privacy ENv5/ROv6 add verified provider facts, synchronized Article 9/10 limits and accurate manual/implemented retention wording. The Romanian source contact wording is contactează-ne; the earlier chat transcription typo is absent.
+
+Provider research: provider-verification-20261111.md distinguishes published standard agreements and safeguards from actual account evidence. Supabase core region Frankfurt was verified read-only. Standard DPAs do not inherently require a paid plan or a separately negotiated signature. Still confirm standard account terms/no superseding arrangement, actual Netlify function region/plan and provider retention details, applicable transfer coverage/assessment and necessary private account evidence. Provider success or absence is never independently verified physical erasure.
+
+Assessment: safety-legitimate-interest-assessment.md completes the ordinary-data purpose/necessity/balance analysis and narrow evidence-handling procedure. It does NOT establish a blanket Article 9/10 condition. Actual free-text intake, sensitive/inferred history and post-withdrawal retention need a documented additional condition and executable lawful disposition where required. Law 190/2018 was not found to supply a general private-operator authorization. Owner acceptance of risk, a reporter's consent or generic legal-claim wording does not resolve this. This remains a material admission blocker.
+
+Procedure: operator-retention-review.md is the smallest manual use of existing 61/62/63 safeguards: daily due/privacy/log checks, bounded reviewed cleanup, minimal private action log and item-specific exceptions reviewed within 30 days. It names unconfirmed Auth and immutable-evidence blockers, separate provider actions, suppressed receipts and the three-month approval-renewal limit. No automation or unsupported purge is claimed. Owner adoption and actual ability to resolve due cases remain to be confirmed.
+
+Exact remaining owner decisions:
+1. Confirm applicable account agreements and actual provider/transfer/retention evidence; record any departures from the published standard terms. Public research is not a signed-account audit or completed transfer assessment.
+2. Establish the applicable Article 9 condition and Article 10 authorization where needed, and lawful minimisation/erasure handling for unsupported intake and surviving evidence. The ordinary-data assessment is not permission to proceed with unresolved sensitive processing.
+3. Adopt and operate the manual procedure, with a named owner, daily review and 30-day exception review, plus concrete disposition of unsupported retention cases. No owner commitment has been inferred.
+
+All four documents can be presented as exact texts for review. Do not represent them as unconditionally cleared for final launch approval while these material issues remain. Text approval never waives a missing lawful basis or a technical deletion blocker.
+
+Shortest approval path after those decisions:
+Read only the paired changed Privacy sections2–4, recheck the unchanged Terms and operator identity/contact, and approve all four exact versions/hashes by reference to the final-owner-review.json SHA-256. That approval authorizes preparation of the existing private registration bundle, not its installation. No executable approved metadata has been generated. Next, review the actual newly prepared bundle manifest/hash and expressly authorize exactly two primary English legal metadata rows at project exampleprojectrefabc, Cloud ledger 58, no Romanian rows, followed by independent read-only verification. Require REGISTRATION_LEGAL_REGISTERED then REGISTRATION_LEGAL_READONLY_VERIFIED; keep signup, public release, workers and schedules closed. The already prepared 59→60→61→62→63 schema sequence/backend deployment follows under separate authorization.
+
+Nothing was approved, published, installed or activated. No Cloud resource was modified. Backend/PWA and migration sources remain unchanged. Existing historical packs remain valid as historical artifacts; their legal copies are superseded for review, not silently rewritten.

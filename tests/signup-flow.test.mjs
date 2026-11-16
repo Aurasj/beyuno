@@ -13,11 +13,12 @@ const helpers = { exports: {} }
 // The CommonJS VM has no import.meta; model the development build explicitly.
 // Production-build rejection is covered separately by netlify-deployment.test.mjs.
 runInNewContext(compile(helperSource.replaceAll('import.meta.env?.PROD', 'false')), { exports: helpers.exports })
-const valid = { email: ' person@example.com ', password: 'LongPassword123', birthDate: '2000-02-29', ageConfirmed: true, termsAccepted: true }
+const valid = { email: ' person@example.com ', password: 'LongPassword123', birthDate: '2000-02-29', ageConfirmed: true, termsAccepted: true, privacyAcknowledged:true }
 
 // Isolate the page from React rendering and the network. Exercise its actual
 // submit handler, retaining hook values across renders for loading/error checks.
-function pageHarness({ url = 'http://127.0.0.1:55321', development = true, origin = 'http://localhost:5173', release = null, freshRelease = async () => release, values = valid, signup = async () => ({ error: null }), auth = { session: null, isLoading: false, error: null } } = {}) {
+function pageHarness({ url = 'http://127.0.0.1:55321', development = true, origin = 'http://localhost:5173', release = null, freshRelease = async () => release, values = valid, signup = async () => ({ error: null }), auth = { session: null, isLoading: false, error: null,recovery:'none' } } = {}) {
+  if (auth.recovery===undefined) auth.recovery='none'
   const states = []
   const refs = []
   const calls = []
@@ -37,8 +38,12 @@ function pageHarness({ url = 'http://127.0.0.1:55321', development = true, origi
     },
     'react-router-dom': { Link: 'a', useNavigate: () => (...args) => navigations.push(args) },
     '../components/AuthLayout': { AuthLayout: 'main' },
+    '../components/LogoutButton':{LogoutButton:'logout'},
     '../components/AuthResolution': { AuthResolution: 'resolution' },
     '../auth/useAuth': { useAuth: () => auth },
+    '../auth/usePublicRegistrationPolicy': {usePublicRegistrationPolicy:()=>({mode:'public_open_beta',enabled:!!release,google_enabled:false})},
+    '../auth/public-registration':{completePublicRegistration:async()=>{throw Error('not expected')}},
+    '../auth/google-oauth':{continueWithGoogle:async()=>{throw Error('not expected')}},
     '../auth/useRegistrationRelease': { useRegistrationRelease: () => ({ status: release ? 'ready' : 'closed', release }) },
     '../auth/registration-release': {
       loadRegistrationRelease: freshRelease,
@@ -51,11 +56,12 @@ function pageHarness({ url = 'http://127.0.0.1:55321', development = true, origi
   const exports = {}
   runInNewContext(compile(source.replaceAll('import.meta.env.VITE_SUPABASE_URL', JSON.stringify(url)).replaceAll('import.meta.env.DEV', JSON.stringify(development))), {
     exports,
+    crypto:{randomUUID:()=> '00000000-0000-4000-8000-000000000001'},
     window: { location: { origin } },
     AbortController,
     require: name => mocks[name] ?? require(name),
   })
-  function render() { stateIndex = 0; refIndex = 0; return exports.SignupPage() }
+  function render() { stateIndex = 0; refIndex = 0; const node=exports.SignupPage();return typeof node.type==='function'&&node.type.name==='SignupForm'?node.type(node.props):node }
   function find(node, predicate) {
     if (!node || typeof node !== 'object') return undefined
     if (predicate(node)) return node

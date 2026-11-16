@@ -116,8 +116,8 @@ export function ChatWindow({ transport, demo = false, safetyConversationId }: { 
     </Sheet>
     <Sheet open={menu} onOpenChange={setMenu} title="Conversation menu">
      <div className="chat-menu-links">
-      <p>Report asks for a review. Block ends interaction. Each action has its own confirmation in Safety & Support.</p>
-      {cid && <><Link to={safety}>Report this person</Link><Link to={safety}>Block this person</Link></>}
+      <p>In-app reporting is unavailable during this beta. Block ends interaction and prevents future matching.</p>
+      {cid && <Link to={safety}>Block this person</Link>}
       <Link to="/app/safety">Safety and support</Link>
       {active && !state.deadlinePending && permanent && transport?.relationship && <RelationshipPanel key={`${state.conversation?.conversation_id}:${state.conversation?.kind}`} transport={transport.relationship} onClosed={controller.close} />}
       {!demo && <LogoutButton />}

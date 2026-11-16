@@ -32,20 +32,20 @@ export async function inspectDeletion(request,deps) {
   await readyJob(request,deps)
   return {pre_erasure_checks:'passed',auth_dispatch:'not_reached',storage_dispatch:'not_reached',physical_absence:'not_checked'}
 }
-export async function processDeletion(request,{db,storage,auth,physical,onStage=()=>{}}) {
+export async function processDeletion(request,{db,storage,auth,physical,onStage=()=>{},renewLease=async()=>{}}) {
   const job=await readyJob(request,{db,physical,onStage})
   // Auth soft deletion preserves foreign-key evidence, clears identity credentials,
   // removes MFA factors and revokes sessions through GoTrue's supported admin API.
   // Even a retry must independently confirm identity/session erasure in final SQL.
-  onStage('auth_soft_delete');await auth.softDelete(job.user)
+  onStage('auth_soft_delete');await renewLease();await auth.softDelete(job.user)
   for(const object of job.objects) {
     // Recheck even previously acknowledged keys: durable evidence is not a cache
     // of current absence. Storage API 404 alone is never physical-object proof.
-    onStage('storage_remove');await storage.remove(object.key)
-    onStage('physical_absence');assert.equal(await physical.absent(object.key),true,'privacy_physical_absence_unconfirmed')
-    onStage('object_verification');await db('privacy_object_verified',request,object.key)
+    onStage('storage_remove');await renewLease();await storage.remove(object.key)
+    onStage('physical_absence');await renewLease();assert.equal(await physical.absent(object.key),true,'privacy_physical_absence_unconfirmed')
+    onStage('object_verification');await renewLease();await db('privacy_object_verified',request,object.key)
   }
-  onStage('finish_operational')
+  onStage('finish_operational');await renewLease()
   const result=await db('privacy_finish_operational',request)
   onStage('completion_validation')
   assert.deepEqual(result,{state:'retention_review',erasure_complete:false},'privacy_completion_rejected')

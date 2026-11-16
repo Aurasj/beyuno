@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "result": "passed",
+  "focused_checks": 12,
+  "checks": [
+    "all_four_exact_UTF8_hashes_and_production_parser",
+    "current_versions_and_unchanged_Terms",
+    "tampering_rejected_each_document",
+    "rehashed_translation_change_invalidates_equality",
+    "foreign_origin_and_project_rejected",
+    "malformed_or_extra_translations_rejected",
+    "unsafe_version_and_secret_artifact_checks",
+    "paired_provider_Article9_Article10_manual_review_clauses",
+    "paired_retention_periods_and_unchanged_photo_erasure_wording",
+    "unapproved_preparer_blocked_without_output",
+    "public_registration_disabled",
+    "709_implementation_preservation_pins_unchanged"
+  ],
+  "translation_review": "clause_by_clause_EN_RO_review_not_certified",
+  "private_operator_verification": "passed_without_value_logging",
+  "existing_review_source_pins": "all_match",
+  "hosted_access": "read_only_project_metadata_and_public_provider_documentation",
+  "cloud_mutations": false,
+  "approved": false,
+  "installable": false,
+  "executable_approved_metadata_generated": false,
+  "limitations": [
+    "No hosted cleanup or legal installation executed",
+    "Published provider terms do not verify superseding account contracts or complete transfer assessment",
+    "Additional sensitive/offence-data scope remains unresolved",
+    "Existing historical implementation-oriented legal test assertions were not used to assert current text approval"
+  ]
+}

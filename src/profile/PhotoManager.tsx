@@ -14,8 +14,8 @@ export function PhotoManager({ service }: { service: PhotoService }) {
   const [status, setStatus] = useState<GalleryStatus | null>(null)
   const [urls, setUrls] = useState<Record<number, string>>({})
   const [files, setFiles] = useState<Record<number, File | undefined>>({})
-  const [busy, setBusy] = useState(false), [error, setError] = useState(false), [message, setMessage] = useState('')
-  const previews = useRef<Record<number, string>>({}), epoch = useRef(0), pending = useRef(false), alive = useRef(true)
+  const [busy, setBusy] = useState(false), [error, setError] = useState(false), [unavailable, setUnavailable] = useState(false), [message, setMessage] = useState('')
+  const previews = useRef<Record<number, string>>({}), epoch = useRef(0), pending = useRef(false), alive = useRef(true), unavailableRef = useRef(false)
   const retry = useRef<GalleryRequest | null>(null), controller = useRef<AbortController | null>(null)
   const [inputVersion, setInputVersion] = useState(0)
   const [upload, setUpload] = useState<UploadRecovery | null>(null), [progress, setProgress] = useState<UploadProgress | null>(null)
@@ -23,7 +23,7 @@ export function PhotoManager({ service }: { service: PhotoService }) {
   async function load() {
     const generation = ++epoch.current
     controller.current?.abort(); const request = new AbortController(); controller.current = request
-    clear(); setStatus(null); setError(false)
+    clear(); setStatus(null); setError(false); setUnavailable(false); unavailableRef.current = false
     const timer = setTimeout(() => request.abort(), 20000)
     try {
       const result = await service.gallery(request.signal)
@@ -33,12 +33,12 @@ export function PhotoManager({ service }: { service: PhotoService }) {
       const next: Record<number, string> = {}
       for (const item of result.blobs) next[item.slot] = URL.createObjectURL(item.blob)
       previews.current = next; setUrls(next); setStatus(result.status)
-    } catch { if (epoch.current === generation) { clear(); setStatus(null); setError(true) } }
+    } catch (cause) { if (epoch.current === generation) { clear(); setStatus(null); unavailableRef.current = cause instanceof Error && cause.message === 'PHOTO_FEATURE_UNAVAILABLE'; setUnavailable(unavailableRef.current); setError(!unavailableRef.current) } }
     finally { clearTimeout(timer) }
   }
   useEffect(() => {
     alive.current = true; void load()
-    const focus = () => { if (!pending.current) void load() }
+    const focus = () => { if (!pending.current && !unavailableRef.current) void load() }
     window.addEventListener('focus', focus)
     return () => { alive.current = false; invalidate(epoch, controller); releasePreviews(previews); window.removeEventListener('focus', focus) }
     // The authenticated parent keeps service identity stable and keys by account.
@@ -57,7 +57,7 @@ export function PhotoManager({ service }: { service: PhotoService }) {
       if (generation !== epoch.current) return
       retry.current = null; setFiles({}); setInputVersion(v => v + 1); setMessage('Your private gallery is saved.')
       await load()
-    } catch { if (generation === epoch.current) { clear(); setStatus(null); setError(true) } }
+    } catch (cause) { if (generation === epoch.current) { clear(); setStatus(null); unavailableRef.current = cause instanceof Error && cause.message === 'PHOTO_FEATURE_UNAVAILABLE'; setUnavailable(unavailableRef.current); setError(!unavailableRef.current) } }
     finally { clearTimeout(timer); pending.current = false; if (alive.current) { setBusy(false); setProgress(null) } }
   }
   async function recover(cancel = false) {
@@ -70,7 +70,10 @@ export function PhotoManager({ service }: { service: PhotoService }) {
       else await service.resumeUpload?.(files[upload.slot], request.signal, p => { if (generation === epoch.current) setProgress(p) })
       if (generation !== epoch.current) return
       retry.current = null; setFiles({}); setInputVersion(v => v + 1); await load()
-    } catch { if (generation === epoch.current) { setError(true); setMessage('The upload or cleanup is not confirmed. Keep this request and check its status again.') } }
+    } catch (cause) { if (generation === epoch.current) {
+      if (cause instanceof Error && cause.message === 'PHOTO_FEATURE_UNAVAILABLE') { clear(); setStatus(null); unavailableRef.current = true; setUnavailable(true); setError(false) }
+      else { setError(true); setMessage('The upload or cleanup is not confirmed. Keep this request and check its status again.') }
+    } }
     finally { clearTimeout(timer); pending.current = false; if (alive.current) { setBusy(false); setProgress(null) } }
   }
   const ordered = status?.photos.map(p => p.slot) ?? []
@@ -84,14 +87,15 @@ export function PhotoManager({ service }: { service: PhotoService }) {
   const disabled = busy || !!retry.current || !!upload || !status || status.cleanup_pending
   return <section className="profile-section private-photo" aria-labelledby="private-photo-heading" aria-busy={busy}>
     <h2 id="private-photo-heading">Your private photos</h2>
-    <p lang="en" className="auth-hint">Add up to three private photos. Sharing requires Level 4 and separate approval from both people in that conversation. Changing your gallery requires fresh approval.</p>
-    {!status && !error && !busy && <p role="status">Checking your private gallery…</p>}
+    <p lang="en" className="auth-hint">Private photo sharing requires separate approval from both people in a conversation. Photos are optional.</p>
+    {unavailable && <p role="status" className="auth-hint">Private photos are temporarily unavailable in this beta. You can complete your profile and use matching without photos.</p>}
+    {!status && !error && !unavailable && !busy && <p role="status">Checking your private gallery…</p>}
     {status && <p className="auth-hint">{status.photos.length} of 3 photos saved.{!status.photos.length && ' No photos saved yet.'}</p>}
     {error && <p className="auth-error" role="alert">We couldn’t confirm your gallery or upload. All previews have been hidden. Check your session and connection, then retry or reload.</p>}
     {status?.cleanup_pending && <p role="status">Photo cleanup is pending. Reload after the service has recovered.</p>}
     {busy && <><progress aria-label="Updating your private gallery" {...(progress?.stage === 'uploading' ? { max: progress.total, value: progress.confirmed } : {})} /><p role="status">{progress?.stage === 'uploading' ? `${progress.confirmed.toLocaleString()} of ${progress.total.toLocaleString()} original bytes confirmed.` : 'Checking or processing your photo…'}</p>{service.cancelUpload && <button type="button" className="profile-secondary" onClick={() => { controller.current?.abort(); setMessage('Stopped waiting. The server outcome is not yet confirmed; resume or check this same request.') }}>Stop waiting</button>}</>}
     {upload && !busy && <div role="status"><p>Upload {upload.state}. Temporary cleanup: {upload.cleanup}. {upload.needsFile && 'Choose the same original in its slot to resume, or cancel this upload.'} Cleanup status does not prove physical erasure.</p><div className="profile-actions"><button className="profile-secondary" type="button" onClick={() => void recover()}>Resume same upload</button><button className="profile-secondary" type="button" onClick={() => void recover(true)}>Cancel upload</button></div></div>}
-    <div className="private-photo-grid">{slots.map(slot => {
+    {!unavailable && <div className="private-photo-grid">{slots.map(slot => {
       const photo = status?.photos.find(p => p.slot === slot), index = ordered.indexOf(slot)
       return <section className="private-photo-slot" key={slot} aria-label={`Photo slot ${slot}`}>
         <h3>Photo {slot}{photo?.primary ? <span className="private-photo-primary">Primary</span> : null}</h3>
@@ -112,11 +116,11 @@ export function PhotoManager({ service }: { service: PhotoService }) {
           </>}
         </div>
       </section>
-    })}</div>
-    <div className="profile-actions">
+    })}</div>}
+    {!unavailable && <div className="profile-actions">
       {retry.current && !busy && !upload && <button className="profile-secondary" type="button" onClick={() => void change()}>Retry same request</button>}
       <button className="profile-secondary" type="button" disabled={busy} onClick={() => { retry.current = null; setFiles({}); setInputVersion(v => v + 1); setMessage(''); void load() }}>Reload gallery</button>
-    </div>
+    </div>}
     <p className="auth-hint" role="status">{message}</p>
   </section>
 }

@@ -3,9 +3,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { supabase } from '../lib/supabase'
 import { createInterestsService } from '../profile/interests-service'
-import { createPhotoService } from '../profile/photo-service'
 import { InterestsEditor } from '../profile/InterestsEditor'
-import { PhotoManager } from '../profile/PhotoManager'
 import '../profile/profile.css'
 
 export function ProfileDetailsPage({ photos = false }: { photos?: boolean }) {
@@ -16,10 +14,9 @@ export function ProfileDetailsPage({ photos = false }: { photos?: boolean }) {
 }
 function Details({ userId, photos }: { userId: string; photos: boolean }) {
   const interests = useMemo(() => createInterestsService(supabase, userId), [userId])
-  const gallery = useMemo(() => createPhotoService(supabase, userId), [userId])
   return <div className="profile-design">
-    <h1>{photos ? 'My Private Photos' : 'Interests & Disclosure'}</h1>
-    {photos ? <PhotoManager service={gallery} /> : <>
+    {photos ? <><h1>Private photos unavailable</h1><p className="auth-subtitle">Private photo sharing is not available during this beta. No photo upload or gallery is enabled.</p></> : <>
+      <h1>Interests &amp; Disclosure</h1>
       <p lang="en" className="auth-subtitle">Saving interests does not enroll you in automatic disclosure.</p>
       <InterestsEditor service={interests} />
       <section lang="en" className="profile-section"><h2>Disclosure choices</h2>

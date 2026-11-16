@@ -13,7 +13,7 @@ const recoveryCallback = typeof window !== 'undefined' && isRecoveryCallback(win
 
 export const supabase = createClient(supabaseUrl, supabaseKey, {
   auth: {
-    flowType: 'implicit',
+    flowType: 'pkce',
     detectSessionInUrl: true,
     persistSession: true,
     autoRefreshToken: true,

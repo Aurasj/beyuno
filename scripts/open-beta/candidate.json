@@ -1,0 +1,9 @@
+{
+  "version": "20261112223115",
+  "name": "public_open_beta_registration",
+  "path": "supabase/pending-migrations/20261112223115_public_open_beta_registration.sql",
+  "sha256": "ae7753540a2610ff3026b4229bcdd1d98eeb7cdaeb1c4f5d8b8ec4d143270079",
+  "ledger": 64,
+  "approved": false,
+  "installable": false
+}

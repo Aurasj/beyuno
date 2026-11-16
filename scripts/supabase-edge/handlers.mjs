@@ -86,8 +86,10 @@ export function createEdgeHandler(kind,{get,ca,identity,solve,ports={},deploymen
    const parts=[];let size=0,body
    try{for await(const part of req.body??[]){size+=part.length;if(size>128)throw Error();parts.push(Buffer.from(part))}body=JSON.parse(Buffer.concat(parts).toString())}
    finally{for(const part of parts)part.fill(0)}
-   if(!body||Object.keys(body).join(',')!=='request_id'||!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(body.request_id))return reply({code:'EDGE_INPUT_REJECTED'},400)
-   const result=await (ports.privacy??hostedPrivacy)(['--process',body.request_id],env,{configure:(e,m)=>cloudPrivacyConfig(e,m,readCA),managedDispatchAllowed})
+   if(!body||(!Object.keys(body).length&&![67,68].includes(expectedLedger))||Object.keys(body).length>1||Object.keys(body).length===1&&(Object.keys(body)[0]!=='request_id'||!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(body.request_id)))return reply({code:'EDGE_INPUT_REJECTED'},400)
+   const result=await (ports.privacy??hostedPrivacy)(Object.keys(body).length?['--process',body.request_id]:['--process-queue'],env,{configure:(e,m)=>cloudPrivacyConfig(e,m,readCA),managedDispatchAllowed})
+   if(result?.state==='idle'&&result.processed===0)return reply({code:'EDGE_PRIVACY_QUEUE_IDLE',processed:0})
+   if(result?.queue_disposition==='retry_scheduled'||result?.queue_disposition==='manual_review_required'||result?.queue_disposition==='lease_expiry_recovery_required')return reply({code:'EDGE_PRIVACY_QUEUE_'+result.queue_disposition.toUpperCase(),queue_disposition:result.queue_disposition,erasure_complete:false},result.queue_disposition==='lease_expiry_recovery_required'?503:200)
    if(managedDispatchAllowed&&['pending','application_photos_deleted'].includes(result?.state)&&result.physical_erasure_verified===false&&result.account_erasure_complete===false)return reply(result)
    if(managedDispatchAllowed&&result?.state==='retention_review'&&result.physical_erasure_verified===false&&result.account_erasure_complete===false&&result.application_photo_deletion_complete===true)return reply({...result,code:'PMD_MANAGED_ACCOUNT_STAGE_COMPLETE'})
    if(result?.state!=='retention_review'||result.erasure_complete!==false)throw Error()

@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "contact_email": "contact@example.invalid",
+  "status": "owner_attested_operational",
+  "owner_attests_control": true,
+  "owner_attests_receiving_and_sending": true,
+  "independent_delivery_test_performed": false,
+  "additional_contact_test_required": false,
+  "supabase_smtp_delivery_verified": false,
+  "legal_documents_approved": false,
+  "installable": false
+}

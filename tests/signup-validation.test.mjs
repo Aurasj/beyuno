@@ -8,14 +8,14 @@ const source = await readFile(new URL('../src/lib/signup.ts', import.meta.url), 
 const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2023 } })
 const { validateSignup, allowsDevelopmentSignup, signupErrorMessage } = await import(`data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`)
 const today = new Date(2026, 9, 9, 12)
-const valid = { email: 'person@example.com', password: 'LongPassword123', birthDate: '2000-02-29', ageConfirmed: true, termsAccepted: true }
+const valid = { email: 'person@example.com', password: 'LongPassword123', birthDate: '2000-02-29', ageConfirmed: true, termsAccepted: true, privacyAcknowledged:true }
 
 test('accepts a valid adult, trimmed email, and exact eighteenth birthday', () => {
   assert.deepEqual(validateSignup(valid, today), {})
   assert.deepEqual(validateSignup({ ...valid, email: ' person@example.com ', birthDate: '2008-10-09' }, today), {})
 })
-test('requires all five fields independently', () => {
-  assert.deepEqual(Object.keys(validateSignup({ email: '', password: '', birthDate: '', ageConfirmed: false, termsAccepted: false }, today)), ['email', 'password', 'birthDate', 'ageConfirmed', 'termsAccepted'])
+test('requires each registration field independently', () => {
+  assert.deepEqual(Object.keys(validateSignup({ email: '', password: '', birthDate: '', ageConfirmed: false, termsAccepted: false, privacyAcknowledged:false }, today)), ['email', 'password', 'birthDate', 'ageConfirmed', 'termsAccepted', 'privacyAcknowledged'])
 })
 test('rejects malformed emails and each missing password requirement', () => {
   for (const email of ['person', 'person@', 'person@example', 'a b@example.com']) assert.ok(validateSignup({ ...valid, email }, today).email)
