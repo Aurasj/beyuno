@@ -19,6 +19,7 @@ on:
       - "tests/owner-bootstrap-release.test.mjs"
       - "tests/owner-bootstrap-sql.test.mjs"
       - "tests/safety-rpc-owner-gated-release.test.mjs"
+      - "tests/safety-rpc-release-sql.test.mjs"
       - ".github/workflows/beyuno-launch-contract.yml"
 
 permissions:
