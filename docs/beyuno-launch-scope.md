@@ -80,8 +80,8 @@ migration has been performed by this candidate.
 
 ## Candidate verification update — 17 November 2026
 
-GitHub Actions run 44089255577 passed 11/11 checks: nine source-contract tests
-and two PGlite 0.3.16 isolated PostgreSQL tests. The Edge builder is also pinned to
+GitHub Actions run 44089255577 passed 13/13 checks: nine source-contract tests
+and four PGlite 0.3.16 isolated PostgreSQL tests. The Edge builder is also pinned to
 exactly installed ledger 68. The SQL test executed the actual
 one-time owner-bootstrap migration, its Before User Created hook function and the
 Auth insertion trigger. It verified successful consumption, replay and wrong-email
@@ -91,3 +91,9 @@ This is meaningful migration-level coverage, but the fixture is deliberately
 reduced: it is not a complete Supabase Auth/GoTrue project, does not send a real
 confirmation email and does not test a real user session or the hosted moderation
 journey. Production ledger remains 68; both new migrations remain pending.
+
+The additional SQL acceptance executes the safety-RPC ACL migration in isolated
+PostgreSQL. It verifies refusal with zero, multiple or ineligible moderators, then
+confirms the seven exact routines become executable by authenticated only after
+one eligible moderator exists; anon, service_role and PUBLIC remain denied, and
+the SECURITY DEFINER / postgres-owner / empty-search_path properties remain intact.
