@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 
-const migration=readFileSync(new URL('../supabase/pending-migrations/20261117150000_safety_rpc_owner_gated_release.sql',import.meta.url),'utf8')
+const migrationUrl=new URL('../supabase/pending-migrations/20261117150000_safety_rpc_owner_gated_release.sql',import.meta.url)\nconst migration=readFileSync(migrationUrl,'utf8')
 
 const routines=[
  'submit_safety_report(uuid,text,text,uuid)',
@@ -35,5 +35,5 @@ test('only the seven reviewed RPCs receive authenticated execution',()=>{
 
 test('candidate remains inert and does not alter roles, data or release switches',()=>{
  assert.doesNotMatch(migration,/insert\s+into|update\s+private\.|delete\s+from|create\s+or\s+replace|production_enabled|registration_policy/i)
- assert.match(migration,/pending-migrations/i)
+ assert.match(migrationUrl.pathname,/\\/supabase\\/pending-migrations\\//)
 })
