@@ -30,7 +30,13 @@ export async function prepareBetaDeployment(output,{frontendDirectory=resolve('d
  for(const [p,digest]of Object.entries(implementation.hashes))if(sha(await readFile(p))!==digest)throw Error('PMD_COMPONENT_SOURCE_DRIFT')
  const sourceHashes={...implementation.hashes,[implementationPath]:sha(implementationBytes)}
  for(const [version,name,digest]of ledger.slice(55)){
-  const p='supabase/pending-migrations/'+version+'_'+name+'.sql',b=await readFile(p)
+  const candidates=['supabase/pending-migrations/','supabase/migrations/'].map(root=>root+version+'_'+name+'.sql')
+  let p,b
+  for(const candidate of candidates){
+   try{b=await readFile(candidate);p=candidate;break}
+   catch(error){if(error.code!=='ENOENT')throw error}
+  }
+  if(!p)throw Error('BETA_MIGRATION_SOURCE_MISSING')
   if(sha(b)!==digest)throw Error('BETA_MIGRATION_SOURCE_DRIFT')
   sourceHashes[p]=digest
  }
