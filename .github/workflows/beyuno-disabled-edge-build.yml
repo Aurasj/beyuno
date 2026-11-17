@@ -1,0 +1,47 @@
+name: Build Beyuno ledger-69 disabled deployment payloads
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/beyuno-disabled-edge-build.yml"
+      - "scripts/prepare-beta-deployment.mjs"
+      - "scripts/supabase-edge/**"
+      - "scripts/serverless/**"
+      - "scripts/managed-photo/**"
+      - "scripts/photo-erasure-implementation/**"
+      - "supabase/pending-migrations/**"
+      - "deployment/supabase-edge/**"
+      - "netlify/certs/supabase-prod-ca.pem"
+      - "netlify.toml"
+      - "package.json"
+      - "package-lock.json"
+      - "src/**"
+      - "index.html"
+      - "public/**"
+
+permissions:
+  contents: read
+
+jobs:
+  build-disabled-payloads:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install locked project dependencies
+        run: npm ci
+      - name: Build the production frontend used by the exact-ledger packer
+        run: npm run build
+      - name: Generate source-pinned, compiled-disabled ledger-69 artifacts
+        run: node scripts/prepare-beta-deployment.mjs .local/beta-readiness/ledger69-ci
+      - name: Publish only the disabled Supabase function request payloads
+        uses: actions/upload-artifact@v4
+        with:
+          name: beyuno-ledger69-disabled-edge-payloads
+          path: .local/beta-readiness/ledger69-ci/requests/disabled/*.json
+          if-no-files-found: error
+          retention-days: 1
