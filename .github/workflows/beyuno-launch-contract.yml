@@ -9,6 +9,11 @@ on:
       - "tests/owner-bootstrap-sql.test.mjs"
       - "tests/safety-rpc-owner-gated-release.test.mjs"
       - "tests/safety-rpc-release-sql.test.mjs"
+      - "tests/ledger69-production-compat.test.mjs"
+      - "scripts/serverless/ledger.mjs"
+      - "scripts/account-privacy/cloud.mjs"
+      - "scripts/supabase-edge/handlers.mjs"
+      - "scripts/supabase-edge/build.mjs"
       - ".github/workflows/beyuno-launch-contract.yml"
   push:
     branches:
@@ -20,6 +25,11 @@ on:
       - "tests/owner-bootstrap-sql.test.mjs"
       - "tests/safety-rpc-owner-gated-release.test.mjs"
       - "tests/safety-rpc-release-sql.test.mjs"
+      - "tests/ledger69-production-compat.test.mjs"
+      - "scripts/serverless/ledger.mjs"
+      - "scripts/account-privacy/cloud.mjs"
+      - "scripts/supabase-edge/handlers.mjs"
+      - "scripts/supabase-edge/build.mjs"
       - ".github/workflows/beyuno-launch-contract.yml"
 
 permissions:
@@ -40,7 +50,7 @@ jobs:
           mkdir -p node_modules/@electric-sql
           ln -s /tmp/beyuno-pglite/node_modules/@electric-sql/pglite node_modules/@electric-sql/pglite
       - name: Test owner bootstrap and safety RPC release contracts
-        run: node --test tests/owner-bootstrap-release.test.mjs tests/safety-rpc-owner-gated-release.test.mjs
+        run: node --test tests/owner-bootstrap-release.test.mjs tests/safety-rpc-owner-gated-release.test.mjs tests/ledger69-production-compat.test.mjs
       - name: Execute owner bootstrap migration and Auth trigger in isolated PostgreSQL
         env:
           RUN_OWNER_BOOTSTRAP_SQL: "1"
