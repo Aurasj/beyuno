@@ -77,3 +77,16 @@ tests. They do not substitute for PostgreSQL 17 migration execution, real Auth h
 testing, confirmation-email delivery, or a hosted moderation end-to-end run.
 No CI pass is claimed until GitHub Actions reports it. No production deployment or
 migration has been performed by this candidate.
+
+## Candidate verification update — 17 November 2026
+
+GitHub Actions run 44089255577 passed 10/10 checks: eight source-contract tests
+and two PGlite 0.3.16 isolated PostgreSQL tests. The SQL test executed the actual
+one-time owner-bootstrap migration, its Before User Created hook function and the
+Auth insertion trigger. It verified successful consumption, replay and wrong-email
+denial, expired/overlong bootstrap refusal and active-moderator refusal.
+
+This is meaningful migration-level coverage, but the fixture is deliberately
+reduced: it is not a complete Supabase Auth/GoTrue project, does not send a real
+confirmation email and does not test a real user session or the hosted moderation
+journey. Production ledger remains 68; both new migrations remain pending.
