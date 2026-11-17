@@ -5,7 +5,7 @@ import {
   ColorSpace,
   FilterType,
   ImageMagick,
-  ImageMagickInfo,
+  MagickImageInfo,
   initializeImageMagickx64,
   MagickColors,
   MagickFormat,
@@ -173,7 +173,7 @@ export function createWasmPhotoProcessor({ clock = () => performance.now() } = {
         syncImageWithExifProfile: true,
       })
       const started = clock()
-      const info = ImageMagickInfo.create(bytes, settings)
+      const info = MagickImageInfo.create(bytes, settings)
       if (![MagickFormat.Jpeg,MagickFormat.Png,MagickFormat.WebP].includes(info.format))
         throw Error('PHOTO_PROCESSING_FORMAT_REJECTED')
       if (!Number.isInteger(info.width) || !Number.isInteger(info.height)
