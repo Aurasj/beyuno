@@ -1,6 +1,6 @@
 # Hosted private-photo transport — source prepared, not deployed
 
-Current routing update (17 November 2026): native image processing is packaged as a compile-disabled Netlify Server at `/_beyuno-photo-compute`, region `fra`, tier `small`; the former US-region photo Lambda is removed. The browser's exact same-origin route rewrites to this Server, while it still pulls originals only from the signed Supabase broker and returns normalized JPEG bytes. The deployment builder includes only public verification material and no database/Auth/Storage credentials. This is a build candidate, not a hosted acceptance or photo activation.
+Current routing update (17 November 2026): native image processing is packaged as a compile-disabled Netlify Server at `/_beyuno-photo-compute`, region `fra`, tier `small`; the former US-region photo Lambda is removed. The signed Edge-to-compute request uses the exact same-origin route rewrite to this Server; the browser never calls the processor directly. The Server pulls original chunks only from the authenticated Supabase broker and returns normalized JPEG bytes to the signed Edge caller. The deployment builder includes only public verification material and no database/Auth/Storage credentials. This is a build candidate, not a hosted acceptance or photo activation.
 
 Target only `exampleprojectrefabc`. No migrations, public bucket, signed URLs,
 browser Storage credentials, activation, deployment or live uploads are part of
