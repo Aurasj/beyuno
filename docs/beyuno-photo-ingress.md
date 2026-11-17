@@ -1,4 +1,6 @@
-# Encrypted photo ingress — durable candidate and serverless adapters
+# Encrypted photo ingress — durable candidate and hosted adapters
+
+Runtime update (17 November 2026): the native Sharp processor is prepared as a compile-disabled Netlify Server pinned to Frankfurt (`fra`), not as a US-region Lambda Function. It uses the same short-lived signed job tickets and Supabase processing broker; it has no SQL/Auth/Storage credentials and is limited to one concurrent job per server instance. No dispatch, upload or photo access is activated by this packaging.
 
 Status: **migration 56 installed and verified by the owner; ingress remains disabled**.
 The reported Cloud baseline is 56 migrations, two private buckets and zero users or
