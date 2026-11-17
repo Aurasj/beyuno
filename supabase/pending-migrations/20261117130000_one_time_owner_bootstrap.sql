@@ -1,5 +1,4 @@
 -- One-time owner bootstrap without opening public registration.
--- Candidate only: do not install until legal text and the exact owner email are approved.
 begin;
 set local statement_timeout='5s';
 set local lock_timeout='2s';
@@ -167,9 +166,9 @@ begin
  d:=(new.raw_user_meta_data->>'birth_date')::date;
  if owner_path then
   perform private.owner_bootstrap_legal(new.email,d,
-   (new.raw_user_meta_data->>'age_confirmed')::boolean,
-   (new.raw_user_meta_data->>'terms_accepted')::boolean,
-   (new.raw_user_meta_data->>'privacy_acknowledged')::boolean,
+   (new.raw_user_meta_data->'age_confirmed')::boolean,
+   (new.raw_user_meta_data->'terms_accepted')::boolean,
+   (new.raw_user_meta_data->'privacy_acknowledged')::boolean,
    new.raw_user_meta_data->>'terms_version',new.raw_user_meta_data->>'terms_sha256',
    new.raw_user_meta_data->>'privacy_version',new.raw_user_meta_data->>'privacy_sha256');
   update private.owner_bootstrap set used_at=clock_timestamp(),used_by=new.id
@@ -179,9 +178,9 @@ begin
   if n<>1 then raise exception using errcode='42501',message='Owner bootstrap unavailable or already used';end if;
  else
   perform private.public_registration_legal(d,
-   (new.raw_user_meta_data->>'age_confirmed')::boolean,
-   (new.raw_user_meta_data->>'terms_accepted')::boolean,
-   (new.raw_user_meta_data->>'privacy_acknowledged')::boolean,
+   (new.raw_user_meta_data->'age_confirmed')::boolean,
+   (new.raw_user_meta_data->'terms_accepted')::boolean,
+   (new.raw_user_meta_data->'privacy_acknowledged')::boolean,
    new.raw_user_meta_data->>'terms_version',new.raw_user_meta_data->>'terms_sha256',
    new.raw_user_meta_data->>'privacy_version',new.raw_user_meta_data->>'privacy_sha256');
  end if;
