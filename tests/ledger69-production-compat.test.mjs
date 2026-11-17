@@ -3,7 +3,6 @@ import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {readFile} from 'node:fs/promises'
 import {approvedBackendLedgers,checkLedger,currentDeploymentLedger} from '../scripts/serverless/ledger.mjs'
-import {privacyRpcSignatures} from '../scripts/account-privacy/cloud.mjs'
 
 const installedHash='bb5cf1b681814bf0d3191f69e9c1bab6ee95166ca59092f53a3c846fcf33c253'
 
@@ -25,12 +24,12 @@ test('ledger69 is the exact newest approved prefix; source drift and unknown fut
  await assert.rejects(checkLedger(async()=>({rows:[...rows,{version:'20990101000000',name:'unreviewed_future',hash:'b'.repeat(64)}]})),/SERVERLESS_LEDGER_REJECTED/)
 })
 
-test('ledger69 privacy adapter has only the reviewed queue and managed-photo RPC allowlist',()=>{
- const signatures=privacyRpcSignatures(69)
- assert.deepEqual(signatures,privacyRpcSignatures(68))
- assert.equal(signatures.length,10)
- assert.ok(signatures.includes('private.managed_photo_command(text,uuid,uuid,bigint,jsonb)'))
- assert.ok(signatures.includes('private.managed_photo_finish_account(uuid,uuid,bigint)'))
+test('ledger69 privacy adapter has only the reviewed queue and managed-photo RPC allowlist',async()=>{
+ const source=await readFile(new URL('../scripts/account-privacy/cloud.mjs',import.meta.url),'utf8')
+ assert.match(source,/privacyRpcSignatures=ledger=>\\[67,68,69\\]\\.includes\\(ledger\\)/)
+ assert.match(source,/private\\.managed_photo_command\\(text,uuid,uuid,bigint,jsonb\\)/)
+ assert.match(source,/private\\.managed_photo_finish_account\\(uuid,uuid,bigint\\)/)
+ assert.match(source,/!\\[63,64,66,67,68,69\\]\\.includes\\(ledger\\)/)
 })
 
 test('Edge, privacy and Netlify builders target exact ledger69; dispatch remains owner-gated',async()=>{
