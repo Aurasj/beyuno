@@ -22,7 +22,7 @@ export async function prepareBetaDeployment(output,{frontendDirectory=resolve('d
  try{await lstat(root);throw Error('BETA_OUTPUT_EXISTS')}catch(e){if(e.code!=='ENOENT')throw e}
  // Assert source pins before packaging: prefix lengths alone are never authority.
  const ledger=approvedBackendLedgers().at(-1)
- if(ledger.length!==66)throw Error('BETA_EXACT66_REQUIRED')
+ if(ledger.length!==68)throw Error('BETA_EXACT68_REQUIRED')
  const implementationPath='scripts/photo-erasure-implementation/implementation-manifest.json'
  const implementationBytes=await readFile(implementationPath)
  if(sha(implementationBytes)!=='3221fd57897e9496bb5de8022abfd6ff34ee7a1139049cc0868e9553d5fc2e8f')throw Error('PMD_COMPONENT_MANIFEST_DRIFT')
@@ -89,7 +89,7 @@ export async function prepareBetaDeployment(output,{frontendDirectory=resolve('d
  const hashes={}
  async function walk(dir,prefix=''){for(const e of await readdir(dir,{withFileTypes:true})){const p=prefix+e.name;if(e.isDirectory())await walk(join(dir,e.name),p+'/');else if(e.isFile())hashes[p]=sha(await readFile(join(root,p)));else throw Error('BETA_ARTIFACT_TYPE')}}
  await walk(root)
- const bytes=JSON.stringify({project:'exampleprojectrefabc',site:'00000000-0000-4000-8000-000000000018',requiresInstalledLedger:66,authorization:'not_granted',businessDispatch:'compiled_disabled',photos:'blocked_until_processing_and_managed_deletion_acceptance',physical_erasure_verified:false,schedules:'inactive_installation_only_not_executed',nestedManifests:{disabled:disabled.manifestSha256,readiness:readiness.manifestSha256,photos:photos.manifestSha256},sourceHashes,hashes},null,2)+'\n'
+ const bytes=JSON.stringify({project:'exampleprojectrefabc',site:'00000000-0000-4000-8000-000000000018',requiresInstalledLedger:68,authorization:'not_granted',businessDispatch:'compiled_disabled',photos:'blocked_until_processing_and_managed_deletion_acceptance',physical_erasure_verified:false,schedules:'inactive_installation_only_not_executed',nestedManifests:{disabled:disabled.manifestSha256,readiness:readiness.manifestSha256,photos:photos.manifestSha256},sourceHashes,hashes},null,2)+'\n'
  await put('manifest.json',bytes)
  return {root,manifestSha256:sha(bytes),functions:packaged.map(f=>f.name),hostedOperations:'none'}
 }
