@@ -2,12 +2,13 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {mkdtemp,readFile,rm} from 'node:fs/promises'
 import {existsSync} from 'node:fs'
-import {join,resolve} from 'node:path'
+import {join} from 'node:path'
+import {tmpdir} from 'node:os'
 import {pathToFileURL} from 'node:url'
 import {createHash} from 'node:crypto'
 import {buildPhotoCandidate} from '../scripts/supabase-edge/build-photos.mjs'
 test('photo compute is a compile-disabled Frankfurt Netlify Server, not a US Lambda',{timeout:60000},async()=>{
- const temp=await mkdtemp(resolve('.local/beta-readiness/photo-server-package-'))
+ const temp=await mkdtemp(join(tmpdir(),'beyuno-photo-server-'))
  try{
   const built=await buildPhotoCandidate(join(temp,'candidate')),manifest=JSON.parse(await readFile(join(built.root,'manifest.json')))
   for(const [p,h]of Object.entries(manifest.hashes))assert.equal(createHash('sha256').update(await readFile(join(built.root,p))).digest('hex'),h)
