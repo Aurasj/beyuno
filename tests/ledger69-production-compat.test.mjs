@@ -7,7 +7,7 @@ import {approvedBackendLedgers,checkLedger,currentDeploymentLedger} from '../scr
 const installedHash='bb5cf1b681814bf0d3191f69e9c1bab6ee95166ca59092f53a3c846fcf33c253'
 
 test('the source migration exactly matches the immutable statement installed as ledger69',async()=>{
- const sql=await readFile(new URL('../supabase/pending-migrations/20261117130000_one_time_owner_bootstrap.sql',import.meta.url))
+ const sql=await readFile(new URL('../supabase/pending-migrations/20261117131650_one_time_owner_bootstrap.sql',import.meta.url))
  assert.equal(sql.length,10389)
  assert.equal(createHash('sha256').update(sql).digest('hex'),installedHash)
 })
