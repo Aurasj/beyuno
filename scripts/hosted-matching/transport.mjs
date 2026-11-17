@@ -4,7 +4,7 @@ import {isAbsolute} from 'node:path'
 import {databaseEndpoint,databaseTrust,databaseCaPath} from '../serverless/postgres.mjs'
 
 export const project = 'exampleprojectrefabc'
-export const login = 'beyuno_matching_login'
+export const login = 'beyuno_matching_edge_login'
 const worker = 'matching_contract_worker'
 const functions = [
   'private.matching_automation_tick(uuid)',
