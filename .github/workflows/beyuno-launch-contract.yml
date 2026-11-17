@@ -8,6 +8,7 @@ on:
       - "tests/owner-bootstrap-release.test.mjs"
       - "tests/owner-bootstrap-sql.test.mjs"
       - "tests/safety-rpc-owner-gated-release.test.mjs"
+      - "tests/safety-rpc-release-sql.test.mjs"
       - ".github/workflows/beyuno-launch-contract.yml"
   push:
     branches:
@@ -43,3 +44,5 @@ jobs:
         env:
           RUN_OWNER_BOOTSTRAP_SQL: "1"
         run: node --test tests/owner-bootstrap-sql.test.mjs
+      - name: Execute safety RPC ACL migration in isolated PostgreSQL
+        run: node --test tests/safety-rpc-release-sql.test.mjs
