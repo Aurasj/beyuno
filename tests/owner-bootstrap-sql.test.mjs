@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises'
 import {PGlite} from '@electric-sql/pglite'
 
 // Executes the actual candidate migration and its Auth insertion trigger in WASM PostgreSQL.
-const migration=await readFile(new URL('../supabase/pending-migrations/20261117130000_one_time_owner_bootstrap.sql',import.meta.url),'utf8')
+const migration=await readFile(new URL('../supabase/pending-migrations/20261117131650_one_time_owner_bootstrap.sql',import.meta.url),'utf8')
 const email='owner@example.test'
 const userId='11111111-1111-4111-8111-111111111111'
 const termsId='22222222-2222-4222-8222-222222222222'

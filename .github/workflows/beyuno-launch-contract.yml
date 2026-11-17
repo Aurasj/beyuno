@@ -3,7 +3,7 @@ name: Beyuno launch contract tests
 on:
   pull_request:
     paths:
-      - "supabase/pending-migrations/20261117130000_one_time_owner_bootstrap.sql"
+      - "supabase/pending-migrations/20261117131650_one_time_owner_bootstrap.sql"
       - "supabase/pending-migrations/20261117150000_safety_rpc_owner_gated_release.sql"
       - "tests/owner-bootstrap-release.test.mjs"
       - "tests/owner-bootstrap-sql.test.mjs"
@@ -19,7 +19,7 @@ on:
     branches:
       - "release/safety-rpc-owner-gated"
     paths:
-      - "supabase/pending-migrations/20261117130000_one_time_owner_bootstrap.sql"
+      - "supabase/pending-migrations/20261117131650_one_time_owner_bootstrap.sql"
       - "supabase/pending-migrations/20261117150000_safety_rpc_owner_gated_release.sql"
       - "tests/owner-bootstrap-release.test.mjs"
       - "tests/owner-bootstrap-sql.test.mjs"

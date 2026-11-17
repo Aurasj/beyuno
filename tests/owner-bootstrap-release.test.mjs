@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 
-const sql=readFileSync(new URL('../supabase/pending-migrations/20261117130000_one_time_owner_bootstrap.sql',import.meta.url),'utf8')
+const sql=readFileSync(new URL('../supabase/pending-migrations/20261117131650_one_time_owner_bootstrap.sql',import.meta.url),'utf8')
 
 test('bootstrap stores only a digest and is private, single-row and single-use',()=>{
  assert.match(sql,/create table private\.owner_bootstrap\s*\([\s\S]*email_digest text not null[\s\S]*expires_at timestamptz not null[\s\S]*used_at timestamptz[\s\S]*used_by uuid/)
