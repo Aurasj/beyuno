@@ -68,7 +68,7 @@ function harness(initial = empty, options = {}) {
     'react-router-dom': { Link: 'a', useNavigate: () => navigate },
     '../auth/useAuth': { useAuth: () => auth },
     '../lib/supabase': { supabase: {} },
-    '../privacy/PreferenceConsentPanel': {PreferenceConsentPanel:({children,onActiveChange})=>{onActiveChange?.(true);return children}},
+    '../privacy/PreferenceConsentPanel': {PreferenceConsentPanel:({children,onActiveChange})=>{const active=options.preferenceConsent!==false;onActiveChange?.(active);return active?children:null}},
     '../onboarding/profile': profile,
     '../onboarding/profile-service': { createProfileService: (_client, userId) => { assert.equal(userId, 'current-user'); return service } },
     '../onboarding/onboarding.css': {},
@@ -167,6 +167,14 @@ test('uncertain interest saves block another interest write until an explicit re
  assert.equal(step(page),2);assert.equal(page.button('Continue').props.disabled,true)
  await page.submit();assert.equal(page.calls.filter(c=>c.type==='interests').length,1)
  assert.ok(page.button('Reload saved answers'))
+})
+test('profile can be completed without optional sensitive-preference consent or preference writes',async()=>{
+ const page=harness(full,{preferenceConsent:false,preferences:null});await tick()
+ assert.equal(page.button('Complete profile').props.disabled,false)
+ await page.submit()
+ assert.deepEqual(page.calls.map(c=>c.type),['complete'])
+ assert.equal(page.calls.some(c=>c.type==='preferences'),false)
+ assert.equal(page.navigations[0][0],'/app/disclosure')
 })
 test('preferences keep defaults, validate before completion and survive save failures',async()=>{
  const options={preferences:null,preferenceError:true},page=harness(full,options);await tick();await page.submit()
