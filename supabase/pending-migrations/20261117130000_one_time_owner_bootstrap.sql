@@ -24,6 +24,7 @@ returns boolean language sql volatile security definer set search_path='' as $$
   select 1 from private.owner_bootstrap b
   where b.singleton and b.used_at is null and b.expires_at>clock_timestamp()
    and b.email_digest=encode(sha256(convert_to(lower(btrim(p_email)),'UTF8')),'hex')
+   and not exists(select 1 from private.safety_moderators where active)
  )
 $$;
 
