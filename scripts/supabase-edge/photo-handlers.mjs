@@ -7,7 +7,7 @@ import {createIngressKeys} from '../photo-ingress/crypto.mjs'
 import {createIngressDatabase} from '../photo-ingress/database.mjs'
 import {createQuarantineStorage} from '../photo-ingress/storage.mjs'
 import {createProcessingBroker} from '../photo-ingress/processing-broker.mjs'
-import {createDelegatedPhotoProcessor} from '../photo-ingress/delegated-processor.mjs'
+import {createWasmPhotoProcessor} from '../photo-ingress/wasm-processor.mjs'
 import {approvedBackendLedgers} from '../serverless/ledger.mjs'
 import historical from '../photo-ingress/ledger.json' with {type:'json'}
 import {version as migrationVersion,filename,sha256} from '../photo-ingress/candidate.mjs'
@@ -40,7 +40,7 @@ export function createPhotoEdgeHandler(kind,{get,ca,computeVersion,dispatchAllow
     if(!await (ports.verify??ingressVerifier(env.BEYUNO_INGRESS_PUBLISHABLE_KEY,request))(token))return reply('PHOTO_EDGE_DENIED',403)
     const path=new URL(req.url).pathname.slice('/functions/v1/beyuno-photo-ingress'.length)
     const mapped=new Request(origin+path,{method:req.method,headers:req.headers,body:req.body,signal:req.signal,duplex:'half'})
-    return await (ports.ingress??runIngress)(mapped,env,{request,configure:e=>ingressConfig(e,false,readCA),processorFactory:({keys})=>createDelegatedPhotoProcessor({keys,get:k=>k==='BEYUNO_EDGE_PHOTO_PRIVATE_KEY'?get(k):undefined,version:computeVersion,request})})
+    return await (ports.ingress??runIngress)(mapped,env,{request,configure:e=>ingressConfig(e,false,readCA),processorFactory:()=>createWasmPhotoProcessor()})
    }
    config=await ingressConfig(env,false,readCA);keys=createIngressKeys(config.key);config.key.fill(0)
    // Authenticate opaque capability BEFORE any database/Storage network request.
