@@ -15,6 +15,9 @@ const cloud='https://exampleprojectrefabc.supabase.co',origin='https://beyuno.ex
 const flags={matching:'BEYUNO_MATCHING_ENABLED',gallery:'BEYUNO_PHOTO_FUNCTIONS_ENABLED',cleanup:'BEYUNO_INGRESS_ENABLED',push:'BEYUNO_PUSH_ENABLED',privacy:'BEYUNO_PRIVACY_ENABLED'}
 const prefixes={matching:'BEYUNO_MATCHING_',gallery:'BEYUNO_PHOTO_',cleanup:'BEYUNO_INGRESS_',push:'BEYUNO_PUSH_',privacy:'BEYUNO_PRIVACY_'}
 const request=(kind,patch={})=>new Request(cloud+'/functions/v1/beyuno-'+kind,{method:'POST',headers:{Authorization:'Bearer '+token},...patch})
+test('Edge candidate builder rejects every ledger except the installed production ledger 68 before touching the filesystem',()=>{
+ for(const expectedLedger of [0,65,66,67,69,100])assert.throws(()=>buildEdgeCandidate('/this/path/must/not/be/created',{expectedLedger}),/EDGE_EXPECTED_LEDGER_REJECTED/)
+})
 const configured=kind=>({[flags[kind]]:'owner-approved',['BEYUNO_EDGE_'+kind.toUpperCase()+'_TOKEN']:token,[kind==='matching'?'BEYUNO_MATCHING_CONNECTION_MODE':prefixes[kind]+'DB_CONNECTION_MODE']:'session'})
 for(const kind of edgeKinds)test(`Edge ${kind} stays inert and never reads credentials without activation`,async()=>{
  const reads=[],handler=createEdgeHandler(kind,{get:k=>{reads.push(k)},ports:{[kind](){assert.fail('no dispatch')}}})
