@@ -78,12 +78,11 @@ function OnboardingWizard({ userId }: { userId: string }) {
   async function submit(event?: FormEvent<HTMLFormElement>, defer = false) {
     event?.preventDefault()
     if (!draft || pending.current) return
-    if (step===2&&!defer&&!preferenceConsent) return
     const validation = step === 0 ? { ...validateStep(draft, 0), ...validateStep(draft, 1), ...validateStep(draft, 2) } : validateStep(draft, step === 1 ? 3 : 4)
     setErrors(validation); setSaveError('')
     if (Object.keys(validation).length) { if (step === 2) setStep(Object.keys(validateStep(draft, 3)).length ? 1 : 0); return }
-    if (step === 1 && !defer && !selection || step === 2 && !defer && (!pref || prefError)) return
-    if (step === 2 && !defer && pref) {
+    if (step === 1 && !defer && !selection || step === 2 && !defer && preferenceConsent && (!pref || prefError)) return
+    if (step === 2 && !defer && preferenceConsent && pref) {
       const validation = validatePreferences(pref); setPrefErrors(validation)
       if (Object.keys(validation).length) return
     }
@@ -110,7 +109,7 @@ function OnboardingWizard({ userId }: { userId: string }) {
           } catch { if (mounted.current) { setSelection(null); setInterestError(true) }; throw new Error('interests_unconfirmed') }
         }
       } else {
-        if (!defer && pref && JSON.stringify(pref) !== JSON.stringify(savedPref)) {
+        if (!defer && preferenceConsent && pref && JSON.stringify(pref) !== JSON.stringify(savedPref)) {
           try {
             const result = await preferences.save(pref)
             if (!mounted.current) return
@@ -168,7 +167,7 @@ function OnboardingWizard({ userId }: { userId: string }) {
         {(saveError || interestError || prefError) && <><button className="profile-secondary" type="button" onClick={reload}>Reload saved answers</button><p className="auth-hint">Reloading discards unsaved edits and checks the persisted state.</p></>}
         <div className="onboarding-nav">
           {step > 0 && <button className="onboarding-secondary" type="button" onClick={back}>Back</button>}
-          <button className="auth-submit" type="submit" disabled={busy || step === 1 && !selection || step === 2 && (!preferenceConsent || !pref || prefError)}>{busy ? 'Saving…' : step === 2 ? 'Complete profile' : 'Continue'}</button>
+          <button className="auth-submit" type="submit" disabled={busy || step === 1 && !selection || step === 2 && preferenceConsent && (!pref || prefError)}>{busy ? 'Saving…' : step === 2 ? 'Complete profile' : 'Continue'}</button>
         </div>
         {step > 0 && <button className="onboarding-edit" type="button" onClick={() => void submit(undefined, true)}>{step === 1 ? 'Continue without saving interests' : 'Complete profile without saving preferences'}</button>}
       </fieldset>
