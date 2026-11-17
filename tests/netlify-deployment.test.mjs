@@ -110,7 +110,7 @@ test('built Landing and disabled Signup work under the configured CSP without re
 
 test('photo compute rewrites to the Frankfurt Server before generic API denial and is absent from US Lambda functions',()=>{
  const builder=readFileSync('scripts/supabase-edge/build-photos.mjs','utf8')
- assert.match(builder,/path:'\\/_beyuno-photo-compute',region:'fra',size:'small'/)
+ assert.ok(builder.includes("path:'/_beyuno-photo-compute',region:'fra',size:'small'"))
  assert.equal(Object.hasOwn(config.functions,'beyuno-photo-process'),false)
  const compute=config.redirects.findIndex(r=>r.from==='/api/private-photo/compute')
  const denied=config.redirects.findIndex(r=>r.from==='/api/*')
