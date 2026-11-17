@@ -1,0 +1,34 @@
+name: Beyuno launch contract tests
+
+on:
+  pull_request:
+    paths:
+      - "supabase/pending-migrations/20261117130000_one_time_owner_bootstrap.sql"
+      - "supabase/pending-migrations/20261117150000_safety_rpc_owner_gated_release.sql"
+      - "tests/owner-bootstrap-release.test.mjs"
+      - "tests/safety-rpc-owner-gated-release.test.mjs"
+      - ".github/workflows/beyuno-launch-contract.yml"
+  push:
+    branches:
+      - "release/safety-rpc-owner-gated"
+    paths:
+      - "supabase/pending-migrations/20261117130000_one_time_owner_bootstrap.sql"
+      - "supabase/pending-migrations/20261117150000_safety_rpc_owner_gated_release.sql"
+      - "tests/owner-bootstrap-release.test.mjs"
+      - "tests/safety-rpc-owner-gated-release.test.mjs"
+      - ".github/workflows/beyuno-launch-contract.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  contract-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Test owner bootstrap and safety RPC release contracts
+        run: node --test tests/owner-bootstrap-release.test.mjs tests/safety-rpc-owner-gated-release.test.mjs
