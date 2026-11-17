@@ -46,3 +46,10 @@ test('candidate does not open registration, create a moderator or enroll the own
  assert.match(sql,/revoke all on function private\.owner_bootstrap_matches\(text\) from public,anon,authenticated,service_role,supabase_auth_admin/)
  assert.match(sql,/revoke all on function private\.owner_bootstrap_legal\(text,date,boolean,boolean,boolean,text,text,text,text\) from public,anon,authenticated,service_role,supabase_auth_admin/)
 })
+
+
+test('Edge function builder accepts only the installed production ledger',()=>{
+ const builder=readFileSync(new URL('../scripts/supabase-edge/build.mjs',import.meta.url),'utf8')
+ assert.match(builder,/if\(expectedLedger!==68\)throw Error\('EDGE_EXPECTED_LEDGER_REJECTED'\)/)
+ assert.doesNotMatch(builder,/expectedLedger\s*===?\s*(?:66|67)|\[66,67,68\]/)
+})
