@@ -21,9 +21,9 @@ export async function boundedProcessingBytes(response,limit){
  try{for await(const c of response.body??[]){count+=c.length;if(count>limit)throw Error('PHOTO_PROCESSING_LIMIT');chunks.push(Buffer.from(c))}return Buffer.concat(chunks)}
  finally{for(const c of chunks)c.fill(0);await response.body?.cancel().catch(()=>{})}
 }
-export function privateImageStream(bytes,{expires,now=Date.now,headers={},type='image/jpeg'}={}){
+export function privateImageStream(bytes,{expires,now=Date.now,headers={},type='image/jpeg',onComplete=()=>{}}={}){
  let offset=0,done=false
- const clear=()=>{if(!done){done=true;bytes.fill(0)}}
+ const clear=()=>{if(!done){done=true;bytes.fill(0);onComplete()}}
  return new Response(new ReadableStream({
   pull(controller){
    if(done)return
