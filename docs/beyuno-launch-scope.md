@@ -80,8 +80,9 @@ migration has been performed by this candidate.
 
 ## Candidate verification update — 17 November 2026
 
-GitHub Actions run 44089255577 passed 10/10 checks: eight source-contract tests
-and two PGlite 0.3.16 isolated PostgreSQL tests. The SQL test executed the actual
+GitHub Actions run 44089255577 passed 11/11 checks: nine source-contract tests
+and two PGlite 0.3.16 isolated PostgreSQL tests. The Edge builder is also pinned to
+exactly installed ledger 68. The SQL test executed the actual
 one-time owner-bootstrap migration, its Before User Created hook function and the
 Auth insertion trigger. It verified successful consumption, replay and wrong-email
 denial, expired/overlong bootstrap refusal and active-moderator refusal.
