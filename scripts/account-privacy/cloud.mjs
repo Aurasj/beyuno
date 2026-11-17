@@ -9,7 +9,7 @@ const objectKey=v=>typeof v==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9
 const signatures=['private.privacy_job(uuid)','private.privacy_object_verified(uuid,text)','private.privacy_finish_operational(uuid)']
 const managedSignatures=['private.managed_photo_command(text,uuid,uuid,bigint,jsonb)','private.managed_photo_finish_account(uuid,uuid,bigint)']
 const queueSignatures=['private.privacy_claim_next()','private.privacy_queue_renew(uuid,uuid,bigint)','private.privacy_queue_job(uuid,uuid,bigint)','private.privacy_queue_object_verified(uuid,text,uuid,bigint)','private.privacy_queue_finish_operational(uuid,uuid,bigint)','private.privacy_queue_complete(uuid,uuid,bigint)','private.privacy_queue_fail(uuid,uuid,bigint,text,text)','private.privacy_queue_status()']
-export const privacyRpcSignatures=ledger=>[67,68,69].includes(ledger)?[...queueSignatures,...managedSignatures]:[63,64,66].includes(ledger)?[...signatures,...managedSignatures]:[]
+export const privacyRpcSignatures=ledger=>[67,68,69].includes(ledger)?[...queueSignatures,...managedSignatures]:[62,63,64,66].includes(ledger)?[...signatures,...managedSignatures]:[]
 export async function cloudPrivacyConfig(env,mode,read=readFile){
   let endpoint
   try{endpoint=databaseEndpoint({host:env.BEYUNO_PRIVACY_DB_HOST,user:env.BEYUNO_PRIVACY_DB_USER,mode:env.BEYUNO_PRIVACY_DB_CONNECTION_MODE,port:env.BEYUNO_PRIVACY_DB_PORT},'beyuno_privacy_login')}catch{throw Error('CLOUD_PRIVACY_CONFIGURATION_REJECTED')}
