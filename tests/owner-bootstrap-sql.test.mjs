@@ -63,7 +63,7 @@ test('owner bootstrap is exercised against isolated PostgreSQL via PGlite',{time
   assert.ok(bootstrap.used_at)
   assert.equal(bootstrap.used_by,userId)
   assert.equal((await db.query('select count(*)::int as n from private.public_registration_records where user_id=$1 and state=$2',[userId,'complete'])).rows[0].n,1)
-  assert.equal((await db.query('select birth_date from public.profiles where id=$1',[userId])).rows[0].birth_date,birth)
+  assert.equal(new Date((await db.query('select birth_date from public.profiles where id=$1',[userId])).rows[0].birth_date).toISOString().slice(0,10),birth)
   assert.equal((await db.query('select count(*)::int as n from public.legal_acceptances where user_id=$1',[userId])).rows[0].n,1)
   const replay=(await db.query('select private.check_signup_age($1::jsonb) as result',[JSON.stringify(event)])).rows[0].result
   assert.equal(replay.error.http_code,403)
