@@ -18,7 +18,6 @@ const event={user:{email,app_metadata:{provider:'email'},user_metadata:meta}}
 async function fixture(){
  const db=new PGlite()
  await db.exec([
-  'create extension if not exists pgcrypto;',
   'create schema private; create schema auth;',
   'create role anon; create role authenticated; create role service_role; create role supabase_auth_admin;',
   'create table private.safety_moderators(active boolean not null);',
