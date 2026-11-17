@@ -50,6 +50,6 @@ test('candidate does not open registration, create a moderator or enroll the own
 
 test('Edge function builder accepts only the installed production ledger',()=>{
  const builder=readFileSync(new URL('../scripts/supabase-edge/build.mjs',import.meta.url),'utf8')
- assert.match(builder,/if\(expectedLedger!==68\)throw Error\('EDGE_EXPECTED_LEDGER_REJECTED'\)/)
- assert.doesNotMatch(builder,/expectedLedger\s*===?\s*(?:66|67)|\[66,67,68\]/)
+ assert.match(builder,/if\(expectedLedger!==69\)throw Error\('EDGE_EXPECTED_LEDGER_REJECTED'\)/)
+ assert.doesNotMatch(builder,/expectedLedger\s*===?\s*(?:66|67|68)|\[66,67,68\]/)
 })

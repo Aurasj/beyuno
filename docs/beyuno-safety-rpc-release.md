@@ -1,7 +1,7 @@
 # Safety RPC release — owner-gated candidate
 
 Status: **not installed, not deployed, not activated**. This is a forward-only
-candidate for the existing ledger-68 production project. It deliberately remains
+candidate for the existing ledger-69 production project. It deliberately remains
 under `supabase/pending-migrations/`.
 
 ## Why this exists
