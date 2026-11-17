@@ -19,7 +19,7 @@ export async function buildPhotoCandidate(output){
  const bundled=await build({
   entryPoints:['scripts/supabase-edge/photo-handlers.mjs'],
   bundle:true,format:'esm',platform:'node',target:'es2022',write:false,metafile:true,
-  external:['node:*','pg','magick-wasm'],
+  external:['node:*','pg','@imagemagick/magick-wasm'],
   plugins:[{name:'deny-native-photo-runtime',setup(b){
    b.onResolve({filter:/^node:(?:child_process|fs\/promises)$/},a=>({path:a.path,namespace:'photo-edge-denied'}))
    b.onLoad({filter:/.*/,namespace:'photo-edge-denied'},a=>({contents:a.path==='node:child_process'
@@ -38,7 +38,7 @@ export async function buildPhotoCandidate(output){
   const name='beyuno-'+kind,entry=name+'/index.ts',deno=name+'/deno.json'
   config+='\n[functions.'+name+']\nverify_jwt=false\n'
   const entryCode=`import {createPhotoEdgeHandler} from '../_shared/photo-handlers.js';\nDeno.serve(createPhotoEdgeHandler(${JSON.stringify(kind)},{get:(k:string)=>Deno.env.get(k),ca:${JSON.stringify(ca)},computeVersion:'${WASM_PACKAGE}',dispatchAllowed:false}));\n`
-  const denoJson=JSON.stringify({imports:{pg:'npm:pg@8.23.1','magick-wasm':'npm:@imagemagick/magick-wasm@0.0.46'},nodeModulesDir:'none',lock:false},null,2)+'\n'
+  const denoJson=JSON.stringify({imports:{pg:'npm:pg@8.23.1','@imagemagick/magick-wasm':'npm:@imagemagick/magick-wasm@0.0.46'},nodeModulesDir:'none',lock:'../deno.lock'},null,2)+'\n'
   await put('supabase/functions/'+entry,entryCode)
   await put('supabase/functions/'+deno,denoJson)
   const files=await Promise.all([entry,deno,'deno.lock','_shared/photo-handlers.js'].map(async path=>({name:path,content:await readFile(join(root,'supabase/functions',path),'utf8')})))
@@ -57,6 +57,7 @@ export async function buildPhotoCandidate(output){
   runtime:'supabase-edge-wasm',
   region:'eu-central-1',
   processor:WASM_PACKAGE,
+  npmLock:'deployment/supabase-edge/photo.deno.lock',
   activation:'compiled_disabled_no_active_build_option',
   dispatch:false,
   inputBytes:5000000,
