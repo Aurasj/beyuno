@@ -16,8 +16,8 @@ export async function buildPhotoCandidate(output){
  const version=hash(JSON.stringify(inputs)),ca=await readFile('netlify/certs/supabase-prod-ca.pem','utf8')
  if(hash(ca)!=='700723581420dd1ac98fd7e9ac529f0ef210eadcaf87fc868a3ad7d114c2f3b7')throw Error('PHOTO_CA_CHANGED')
  await put('package.json','{"private":true,"type":"module","dependencies":{"sharp":"0.35.5"}}\n')
- await put('netlify/functions/beyuno-photo-process.mjs',`import {createPhotoCompute} from '../../scripts/serverless/photo-compute.mjs';\nexport default createPhotoCompute(k=>globalThis.Netlify?.env.get(k),{version:${JSON.stringify(version)},dispatchAllowed:false});\nexport const config={rateLimit:{action:'rate_limit',aggregateBy:['ip','domain'],windowSize:60,windowLimit:10}};\n`)
- await put('netlify.toml','[build.environment]\nNODE_VERSION="24"\n[functions]\ndirectory="netlify/functions"\nnode_bundler="nft"\nincluded_files=["netlify/functions/*.mjs","scripts/**/*.mjs","package.json","node_modules/sharp/**","node_modules/@img/**","node_modules/detect-libc/**","node_modules/semver/**"]\n')
+ await put('netlify/server/index.mjs',`import {createPhotoCompute} from '../../scripts/serverless/photo-compute.mjs';\nexport default createPhotoCompute(k=>process.env[k],{version:${JSON.stringify(version)},dispatchAllowed:false,allowDraft:false});\nexport const config={path:'/_beyuno-photo-compute',region:'fra',size:'small',includedFiles:['../../scripts/private-photo/**/*.mjs','../../scripts/photo-ingress/crypto.mjs','../../scripts/photo-ingress/processing-contract.mjs','../../node_modules/sharp/**','../../node_modules/@img/**','../../node_modules/detect-libc/**','../../node_modules/semver/**']};\n`)
+ await put('netlify-server-config.json',JSON.stringify({path:'/_beyuno-photo-compute',region:'fra',size:'small',dispatch:'compiled_disabled',secrets:'public_verification_material_only',storage_and_sql_credentials:'not_present'},null,2)+'\n')
  // Separate reviewable rules; never rewrite the live/root Netlify config. These
  // exact API patterns precede the existing denied /api/* and SPA fallbacks.
  const routes=['reserve',':id',':id/complete',':id/chunks/:index']
@@ -42,7 +42,7 @@ export async function buildPhotoCandidate(output){
  await put('supabase/config.toml',config)
  for(const p of Object.keys(bundled.metafile.inputs).filter(p=>!p.startsWith('photo-edge-denied:')))inputs[p]=hash(await readFile(p))
  await put('source-inputs.json',JSON.stringify(inputs,null,2)+'\n')
- const bytes=JSON.stringify({project:'exampleprojectrefabc',activation:'compiled_disabled_no_active_build_option',processing:'native_sharp_pulled_through_authorized_broker_not_hosted_qualified',physical_erasure:'not_verified_photos_blocked',version,hashes},null,2)+'\n'
+ const bytes=JSON.stringify({project:'exampleprojectrefabc',runtime:'netlify-server',region:'fra',size:'small',path:'/_beyuno-photo-compute',activation:'compiled_disabled_no_active_build_option',processing:'native_sharp_pulled_through_authorized_broker_not_hosted_qualified',physical_erasure:'not_verified_photos_blocked',version,hashes},null,2)+'\n'
  await writeFile(join(root,'manifest.json'),bytes,{mode:0o600});return {root,manifestSha256:hash(bytes),version,hostedOperations:'not_executed'}
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
