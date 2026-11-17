@@ -1,0 +1,49 @@
+name: Beyuno launch contract tests
+
+on:
+  pull_request:
+    paths:
+      - "supabase/pending-migrations/20261117130000_one_time_owner_bootstrap.sql"
+      - "supabase/pending-migrations/20261117150000_safety_rpc_owner_gated_release.sql"
+      - "tests/owner-bootstrap-release.test.mjs"
+      - "tests/owner-bootstrap-sql.test.mjs"
+      - "tests/safety-rpc-owner-gated-release.test.mjs"
+      - "tests/safety-rpc-release-sql.test.mjs"
+      - ".github/workflows/beyuno-launch-contract.yml"
+  push:
+    branches:
+      - "release/safety-rpc-owner-gated"
+    paths:
+      - "supabase/pending-migrations/20261117130000_one_time_owner_bootstrap.sql"
+      - "supabase/pending-migrations/20261117150000_safety_rpc_owner_gated_release.sql"
+      - "tests/owner-bootstrap-release.test.mjs"
+      - "tests/owner-bootstrap-sql.test.mjs"
+      - "tests/safety-rpc-owner-gated-release.test.mjs"
+      - "tests/safety-rpc-release-sql.test.mjs"
+      - ".github/workflows/beyuno-launch-contract.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  contract-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install isolated PostgreSQL WASM test dependency
+        run: |
+          npm install --prefix /tmp/beyuno-pglite --no-save --package-lock=false --ignore-scripts --no-audit --no-fund @electric-sql/pglite@0.3.16
+          mkdir -p node_modules/@electric-sql
+          ln -s /tmp/beyuno-pglite/node_modules/@electric-sql/pglite node_modules/@electric-sql/pglite
+      - name: Test owner bootstrap and safety RPC release contracts
+        run: node --test tests/owner-bootstrap-release.test.mjs tests/safety-rpc-owner-gated-release.test.mjs
+      - name: Execute owner bootstrap migration and Auth trigger in isolated PostgreSQL
+        env:
+          RUN_OWNER_BOOTSTRAP_SQL: "1"
+        run: node --test tests/owner-bootstrap-sql.test.mjs
+      - name: Execute safety RPC ACL migration in isolated PostgreSQL
+        run: node --test tests/safety-rpc-release-sql.test.mjs
