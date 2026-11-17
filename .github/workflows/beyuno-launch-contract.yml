@@ -32,7 +32,10 @@ jobs:
         with:
           node-version: 24
       - name: Install isolated PostgreSQL WASM test dependency
-        run: npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund @electric-sql/pglite@0.3.16
+        run: |
+          npm install --prefix /tmp/beyuno-pglite --no-save --package-lock=false --ignore-scripts --no-audit --no-fund @electric-sql/pglite@0.3.16
+          mkdir -p node_modules/@electric-sql
+          ln -s /tmp/beyuno-pglite/node_modules/@electric-sql/pglite node_modules/@electric-sql/pglite
       - name: Test owner bootstrap and safety RPC release contracts
         run: node --test tests/owner-bootstrap-release.test.mjs tests/safety-rpc-owner-gated-release.test.mjs
       - name: Execute owner bootstrap migration and Auth trigger in isolated PostgreSQL
