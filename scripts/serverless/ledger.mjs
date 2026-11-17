@@ -10,6 +10,7 @@ import privacyCandidates from '../privacy-release/candidates.json' with {type:'j
 import privacyQueueCandidate from '../privacy-release/queue-candidate.json' with {type:'json'}
 const safetyShutdown=['20261116215744','open_beta_disable_reports_appeals','8f2f9af4f3600f0badbe876c44958fdd3c8b6992ba25104037c42d5148865b01']
 const ownerBootstrap=['20261117131650','one_time_owner_bootstrap','bb5cf1b681814bf0d3191f69e9c1bab6ee95166ca59092f53a3c846fcf33c253']
+const matchingEdgeRuntime=['20261117161658','matching_edge_runtime','d5e4afafe4910a8e566b5694873dc715785dfd18e40b427c7a0a976336b78f31']
 export function serverlessLedgers(){
   const current=[...historical,[version,filename.slice(15,-4),sha256]]
   const patched=[...current,[pushRole.version,pushRole.filename.slice(15,-4),pushRole.sha256]]
@@ -28,14 +29,15 @@ export function approvedBackendLedgers(){
  const queue=[...preferenceQualified,[privacyQueueCandidate.version,privacyQueueCandidate.name,privacyQueueCandidate.sha256]]
  const reportsDisabled=[...queue,safetyShutdown]
  const ownerBootstrapped=[...reportsDisabled,ownerBootstrap]
- return [...serverlessLedgers(),...privacyReleaseLedgers(),managed,openBeta,admitted,preferenceQualified,queue,reportsDisabled,ownerBootstrapped]
+ const matchingRuntime=[...ownerBootstrapped,matchingEdgeRuntime]
+ return [...serverlessLedgers(),...privacyReleaseLedgers(),managed,openBeta,admitted,preferenceQualified,queue,reportsDisabled,ownerBootstrapped,matchingRuntime]
 }
 // New packages require68; frozen earlier deployments retain their exact guards.
-export const currentDeploymentLedger=69
+export const currentDeploymentLedger=70
 export async function checkLedger(query,{requirePrivacy=false}={}){
   const {rows}=await query("select version,name,case when cardinality(statements)=1 and array_lower(statements,1)=1 then encode(sha256(convert_to(statements[1],'UTF8')),'hex') end as hash from supabase_migrations.schema_migrations order by version")
   const prefixes=approvedBackendLedgers()
   const matched=prefixes.find(expected=>JSON.stringify(rows.map((r,i)=>[r.version,r.name,expected[i]?.[2]?r.hash:null]))===JSON.stringify(expected))
-  if(!matched||requirePrivacy&&![62,63,64,65,66,67,68,69].includes(matched.length))throw Error('SERVERLESS_LEDGER_REJECTED')
+  if(!matched||requirePrivacy&&![62,63,64,65,66,67,68,69,70].includes(matched.length))throw Error('SERVERLESS_LEDGER_REJECTED')
   return matched.length
 }
