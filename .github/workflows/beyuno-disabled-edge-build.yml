@@ -26,6 +26,9 @@ jobs:
   build-disabled-payloads:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      VITE_SUPABASE_URL: https://exampleprojectrefabc.supabase.co
+      VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_example_only
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
