@@ -108,14 +108,13 @@ test('built Landing and disabled Signup work under the configured CSP without re
  }finally{await browser?.close();await new Promise(resolve=>server.close(resolve))}
 })
 
-test('photo compute rewrites to the Frankfurt Server before generic API denial and is absent from US Lambda functions',()=>{
+test('photo processing is hosted only by the Supabase Edge WASM pipeline, never a Netlify Lambda or Server',()=>{
  const builder=readFileSync('scripts/supabase-edge/build-photos.mjs','utf8')
- assert.ok(builder.includes("path:'/_beyuno-photo-compute',region:'fra',size:'small'"))
+ assert.match(builder,/runtime:'supabase-edge-wasm'/)
+ assert.match(builder,/region:'eu-central-1'/)
  assert.equal(Object.hasOwn(config.functions,'beyuno-photo-process'),false)
- const compute=config.redirects.findIndex(r=>r.from==='/api/private-photo/compute')
- const denied=config.redirects.findIndex(r=>r.from==='/api/*')
- assert.ok(compute>=0&&compute<denied)
- assert.deepEqual(config.redirects[compute],{from:'/api/private-photo/compute',to:'/_beyuno-photo-compute',status:200,force:true})
+ assert.equal(config.redirects.some(r=>r.from==='/api/private-photo/compute'||r.to==='/_beyuno-photo-compute'),false)
  assert.equal(config.redirects.filter(r=>r.to.startsWith(cloudUrl+'/functions/v1/')).length,9)
+ const denied=config.redirects.findIndex(r=>r.from==='/api/*')
  for(const [i,r]of config.redirects.entries())if(r.to.startsWith(cloudUrl+'/functions/v1/')){assert.ok(i<denied);assert.equal(r.force,true);assert.equal(r.status,200)}
 })
