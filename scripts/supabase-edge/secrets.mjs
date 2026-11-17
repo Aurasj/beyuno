@@ -1,7 +1,7 @@
 // Code-level least privilege. Supabase's project secret store is NOT a
 // per-function vault: trusted code/RCE in another function can access project keys.
 export const databaseScopes=Object.freeze({
- matching:{login:'beyuno_matching_login',role:'matching_contract_worker',prefix:'BEYUNO_MATCHING_',host:'HOST',user:'USER',password:'PASSWORD',mode:'CONNECTION_MODE',port:'PORT'},
+ matching:{login:'beyuno_matching_edge_login',role:'matching_contract_worker',prefix:'BEYUNO_MATCHING_',host:'HOST',user:'USER',password:'PASSWORD',mode:'CONNECTION_MODE',port:'PORT'},
  gallery:{login:'beyuno_photo_login',role:'photo_storage_backend',prefix:'BEYUNO_PHOTO_',host:'DB_HOST',user:'DB_USER',password:'DB_PASSWORD',mode:'DB_CONNECTION_MODE',port:'DB_PORT'},
  cleanup:{login:'beyuno_ingress_cleanup_login',role:'photo_ingress_cleanup',prefix:'BEYUNO_INGRESS_',host:'DB_HOST',user:'CLEANUP_DB_USER',password:'CLEANUP_DB_PASSWORD',mode:'DB_CONNECTION_MODE',port:'DB_PORT'},
  push:{login:'beyuno_push_login',role:'push_delivery_backend',prefix:'BEYUNO_PUSH_',host:'DB_HOST',user:'DB_USER',password:'DB_PASSWORD',mode:'DB_CONNECTION_MODE',port:'DB_PORT'},
