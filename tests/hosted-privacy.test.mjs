@@ -18,7 +18,7 @@ function fixture(objects=[]){
     async end(){if(this.held)locks.delete(this.held);this.closed=true}
     async query(sql,args){
       calls.push({sql,args})
-      if(sql.startsWith('select version,name,'))return {rows:approvedBackendLedgers().find(prefix=>prefix.length===66).map(([version,name,hash])=>({version,name,hash}))}
+      if(sql.startsWith('select version,name,'))return {rows:approvedBackendLedgers().at(-1).map(([version,name,hash])=>({version,name,hash}))}
       if(sql.startsWith('select current_database'))return {rows:[{verified:identity}]}
       if(sql.includes('pg_try_advisory_lock')){const busy=locks.has(args[0]);if(!busy){this.held=args[0];locks.add(this.held)}return {rows:[{locked:!busy}]}}
       if(sql.includes('private.privacy_job('))return {rows:[{value:structuredClone(job)}]}
