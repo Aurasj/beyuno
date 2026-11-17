@@ -87,7 +87,7 @@ state.
 ## Owner bootstrap candidate
 
 The same branch now includes
-`supabase/pending-migrations/20261117130000_one_time_owner_bootstrap.sql`.
+`supabase/pending-migrations/20261117131650_one_time_owner_bootstrap.sql`.
 It provides a separate first-owner path while the public registration policy stays
 disabled. A trusted database-owner session can configure one email digest for at
 most 30 minutes. The Auth hook and Auth insertion trigger permit only that exact
