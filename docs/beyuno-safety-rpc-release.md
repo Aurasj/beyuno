@@ -83,3 +83,22 @@ forward-only auth change; it is not part of this RPC ACL candidate. Until it exi
 there is no verified safe way to create the first moderator through the normal
 signup/invite route. Do not insert directly into `auth.users` or hand-edit account
 state.
+
+## Owner bootstrap candidate
+
+The same branch now includes
+`supabase/pending-migrations/20261117130000_one_time_owner_bootstrap.sql`.
+It provides a separate first-owner path while the public registration policy stays
+disabled. A trusted database-owner session can configure one email digest for at
+most 30 minutes. The Auth hook and Auth insertion trigger permit only that exact
+email, still require the normal adult declaration and the current active Terms /
+Privacy versions and hashes, and atomically consume the bootstrap when the Auth
+row is created. It stores no plaintext email in the bootstrap table. The owner
+account is not auto-admitted to matching because onboarding remains incomplete.
+The migration neither creates the Auth user nor grants moderator; those remain
+separate verified actions.
+
+This is a candidate, not installed. It needs PostgreSQL 17 migration testing and
+a disposable Auth-hook test before production installation. The owner email and
+approval UUID are intentionally not embedded in source. The one-time configure
+function is callable only by the trusted postgres owner session.
