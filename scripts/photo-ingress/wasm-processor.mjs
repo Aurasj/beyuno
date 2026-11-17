@@ -133,6 +133,8 @@ function checkAbort(signal) {
   if (signal?.aborted) throw Error('PHOTO_PROCESSING_INTERRUPTED')
 }
 
+export async function initializePhotoWasmRuntime() { await initialize() }
+
 export function photoWasmLimits() {
   return {
     runtime: 'supabase-edge-wasm',
