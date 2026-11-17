@@ -108,11 +108,14 @@ test('built Landing and disabled Signup work under the configured CSP without re
  }finally{await browser?.close();await new Promise(resolve=>server.close(resolve))}
 })
 
-test('production compute ships only native image dependencies and exact proxies before API denial',()=>{
- const files=config.functions['beyuno-photo-process'].included_files
- for(const dep of ['sharp','@img','detect-libc','semver'])assert.ok(files.includes('node_modules/'+dep+'/**'))
- assert.doesNotMatch(JSON.stringify(files),/postgres|hosted-matching|hosted-photo|safety-email|credentials|certs/)
+test('photo compute rewrites to the Frankfurt Server before generic API denial and is absent from US Lambda functions',()=>{
+ const builder=readFileSync('scripts/supabase-edge/build-photos.mjs','utf8')
+ assert.match(builder,/path:'\\/_beyuno-photo-compute',region:'fra',size:'small'/)
+ assert.equal(Object.hasOwn(config.functions,'beyuno-photo-process'),false)
+ const compute=config.redirects.findIndex(r=>r.from==='/api/private-photo/compute')
  const denied=config.redirects.findIndex(r=>r.from==='/api/*')
+ assert.ok(compute>=0&&compute<denied)
+ assert.deepEqual(config.redirects[compute],{from:'/api/private-photo/compute',to:'/_beyuno-photo-compute',status:200,force:true})
  assert.equal(config.redirects.filter(r=>r.to.startsWith(cloudUrl+'/functions/v1/')).length,9)
  for(const [i,r]of config.redirects.entries())if(r.to.startsWith(cloudUrl+'/functions/v1/')){assert.ok(i<denied);assert.equal(r.force,true);assert.equal(r.status,200)}
 })
