@@ -7,7 +7,7 @@ export const project='exampleprojectrefabc'
 export const sessionHost='aws-1-eu-central-1.pooler.supabase.com'
 export const caSha256='700723581420dd1ac98fd7e9ac529f0ef210eadcaf87fc868a3ad7d114c2f3b7'
 // Additional names are configuration contracts only, never role provisioning.
-const logins=new Set(['beyuno_matching_login','beyuno_photo_login','beyuno_ingress_login','beyuno_ingress_cleanup_login','beyuno_push_login','beyuno_safety_email_login','beyuno_privacy_login'])
+const logins=new Set(['beyuno_matching_login','beyuno_matching_edge_login','beyuno_photo_login','beyuno_ingress_login','beyuno_ingress_cleanup_login','beyuno_push_login','beyuno_safety_email_login','beyuno_privacy_login'])
 export function databaseCaPath(mode,configured){
   return configured??(mode==='session'?fileURLToPath(new URL('../../netlify/certs/supabase-prod-ca.pem',import.meta.url)):'')
 }

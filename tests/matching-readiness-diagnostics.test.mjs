@@ -6,7 +6,7 @@ import {predicates} from '../scripts/login-diagnostic/identity.mjs'
 import {approvedBackendLedgers} from '../scripts/serverless/ledger.mjs'
 import {checkHttpOnce} from '../scripts/supabase-edge/connectivity-http.mjs'
 const ca=await readFile('netlify/certs/supabase-prod-ca.pem','utf8'),token='a'.repeat(64),now=100000
-const env={BEYUNO_EDGE_MATCHING_READONLY_TOKEN:token,BEYUNO_EDGE_MATCHING_READONLY_EXPIRES_AT:String(now+10000),BEYUNO_MATCHING_HOST:'aws-1-eu-central-1.pooler.supabase.com',BEYUNO_MATCHING_USER:'beyuno_matching_login.exampleprojectrefabc',BEYUNO_MATCHING_PASSWORD:'SYNTHETIC_PRIVATE_PASSWORD_VALUE',BEYUNO_MATCHING_CONNECTION_MODE:'session',BEYUNO_MATCHING_PORT:'5432'}
+const env={BEYUNO_EDGE_MATCHING_READONLY_TOKEN:token,BEYUNO_EDGE_MATCHING_READONLY_EXPIRES_AT:String(now+10000),BEYUNO_MATCHING_HOST:'aws-1-eu-central-1.pooler.supabase.com',BEYUNO_MATCHING_USER:'beyuno_matching_edge_login.exampleprojectrefabc',BEYUNO_MATCHING_PASSWORD:'SYNTHETIC_PRIVATE_PASSWORD_VALUE',BEYUNO_MATCHING_CONNECTION_MODE:'session',BEYUNO_MATCHING_PORT:'5432'}
 async function attempt(stage,{cleanupFailure=false,assertion=false,capabilityMode='contract'}={}){
  const calls=[]
  class Client{

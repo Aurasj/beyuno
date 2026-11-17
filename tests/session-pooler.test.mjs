@@ -12,7 +12,7 @@ import {runMatchingTick} from '../scripts/serverless/matching.mjs'
 import {iterateMatching} from '../scripts/matching-iteration.mjs'
 import {cloudPrivacyConfig} from '../scripts/account-privacy/cloud.mjs'
 const ca=await readFile(new URL('../netlify/certs/supabase-prod-ca.pem',import.meta.url),'utf8')
-const users=['beyuno_matching_login','beyuno_photo_login','beyuno_ingress_login','beyuno_ingress_cleanup_login']
+const users=['beyuno_matching_edge_login','beyuno_matching_login','beyuno_photo_login','beyuno_ingress_login','beyuno_ingress_cleanup_login']
 for(const user of users)test(`exact Session Pooler wire username: ${user}`,()=>{
  const config={host:sessionHost,user:user+'.'+project,mode:'session'}
  assert.deepEqual(databaseEndpoint(config,user),{host:sessionHost,user:config.user,port:5432,database:'postgres'})

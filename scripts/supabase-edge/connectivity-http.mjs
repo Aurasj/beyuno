@@ -31,7 +31,7 @@ function responseMetadata(response){
 function contract(stage,v){
  if(!v||typeof v!=='object'||Array.isArray(v)||v.code!==specs[stage][3]||v.business_dispatch!=='not_reached')return false
  if(stage.endsWith('health'))return v.component==='matching'&&v.mode==='compiled_disabled'&&v.credential_reader==='not_called'
- if(stage==='authenticated_readiness')return Object.keys(v).sort().join(',')==='business_dispatch,capability,code,login,read_only'&&v.login==='beyuno_matching_login'&&v.capability==='matching_contract_worker'&&v.read_only===true
+ if(stage==='authenticated_readiness')return Object.keys(v).sort().join(',')==='business_dispatch,capability,code,login,read_only'&&v.login==='beyuno_matching_edge_login'&&v.capability==='matching_contract_worker'&&v.read_only===true
  if(stage==='unauthenticated_readiness')return v.read_only===true
  return v.credential_reader==='not_called'
 }

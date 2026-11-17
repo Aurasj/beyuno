@@ -12,7 +12,7 @@ import {prepareConnectivityDiagnostic,parentPin} from '../scripts/supabase-edge/
 import {createEdgeHandler} from '../scripts/supabase-edge/handlers.mjs'
 import {edgeReadiness} from '../scripts/supabase-edge/readiness.mjs'
 const token='a'.repeat(64),now=()=>100000
-const success={code:'EDGE_CONNECTION_READONLY_VERIFIED',login:'beyuno_matching_login',capability:'matching_contract_worker',read_only:true,business_dispatch:'not_reached'}
+const success={code:'EDGE_CONNECTION_READONLY_VERIFIED',login:'beyuno_matching_edge_login',capability:'matching_contract_worker',read_only:true,business_dispatch:'not_reached'}
 const denied={code:'EDGE_READINESS_DENIED',business_dispatch:'not_reached',read_only:true}
 const healthy={code:'EDGE_HANDLER_READY',component:'matching',mode:'compiled_disabled',business_dispatch:'not_reached',credential_reader:'not_called'}
 const disabled={code:'EDGE_DISABLED',business_dispatch:'not_reached',credential_reader:'not_called'}
@@ -103,7 +103,7 @@ test('session runner requires three successful denial/disabled/health receipts a
   const r=await runSessionCheck('authenticated_readiness','pin',{owner,env,request:async()=>{calls++;return Response.json(success)}})
   assert.equal(r.verified,true);assert.equal(calls,1)
   await assert.rejects(runSessionCheck('authenticated_readiness','pin',{owner,env,request:()=>assert.fail('no retry')}))
-  const receipt=JSON.parse(await readFile(owner.sessionPath+'.attempt.json'));assert.equal(receipt.result.login,'beyuno_matching_login');assert.doesNotMatch(JSON.stringify(receipt),new RegExp(token))
+  const receipt=JSON.parse(await readFile(owner.sessionPath+'.attempt.json'));assert.equal(receipt.result.login,'beyuno_matching_edge_login');assert.doesNotMatch(JSON.stringify(receipt),new RegExp(token))
  }finally{await rm(root,{recursive:true})}
 })
 test('failed denial receipt blocks authenticated request; restoration checks remain possible after expiry',async()=>{

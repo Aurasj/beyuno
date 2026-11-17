@@ -40,7 +40,7 @@ test('component credential mapping reads only explicit restricted names and docu
  for(const kind of kinds){const reads=[];databaseSecrets(kind,k=>{reads.push(k)});assert.deepEqual(reads.sort(),c.components[kind].databaseKeys.sort());assert.ok(reads.every(k=>k.startsWith('BEYUNO_')))}
 })
 const ca=await readFile('netlify/certs/supabase-prod-ca.pem','utf8')
-const env={BEYUNO_EDGE_MATCHING_READONLY_TOKEN:token,BEYUNO_EDGE_MATCHING_READONLY_EXPIRES_AT:String(at+60000),BEYUNO_MATCHING_HOST:'aws-1-eu-central-1.pooler.supabase.com',BEYUNO_MATCHING_USER:'beyuno_matching_login.exampleprojectrefabc',BEYUNO_MATCHING_PASSWORD:'synthetic-only-password-123456',BEYUNO_MATCHING_CONNECTION_MODE:'session',BEYUNO_MATCHING_PORT:'5432'}
+const env={BEYUNO_EDGE_MATCHING_READONLY_TOKEN:token,BEYUNO_EDGE_MATCHING_READONLY_EXPIRES_AT:String(at+60000),BEYUNO_MATCHING_HOST:'aws-1-eu-central-1.pooler.supabase.com',BEYUNO_MATCHING_USER:'beyuno_matching_edge_login.exampleprojectrefabc',BEYUNO_MATCHING_PASSWORD:'synthetic-only-password-123456',BEYUNO_MATCHING_CONNECTION_MODE:'session',BEYUNO_MATCHING_PORT:'5432'}
 const request=(patch={})=>new Request(cloud+'/functions/v1/beyuno-matching/readiness',{method:'POST',headers:{Authorization:'Bearer '+token},body:'{}',...patch})
 function mock({failure,assertion,ledger=56}={}){
  const calls=[]
