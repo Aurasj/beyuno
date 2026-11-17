@@ -16,6 +16,7 @@ on:
       - "supabase/pending-migrations/20261117130000_one_time_owner_bootstrap.sql"
       - "supabase/pending-migrations/20261117150000_safety_rpc_owner_gated_release.sql"
       - "tests/owner-bootstrap-release.test.mjs"
+      - "tests/owner-bootstrap-sql.test.mjs"
       - "tests/safety-rpc-owner-gated-release.test.mjs"
       - ".github/workflows/beyuno-launch-contract.yml"
 
