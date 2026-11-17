@@ -11,11 +11,15 @@
   directory = "netlify/compute"
   node_bundler = "nft"
 
-[functions."beyuno-photo-process"]
-  included_files = ["scripts/serverless/photo-compute.mjs", "scripts/private-photo/{processor,decoder-child,normalize,limits}.mjs", "scripts/photo-ingress/{crypto,processing-contract}.mjs", "node_modules/sharp/**", "node_modules/@img/**", "node_modules/detect-libc/**", "node_modules/semver/**"]
+# Exact private photo compute jobs rewrite to the Frankfurt Netlify Server.
+# Edge signatures authorize jobs; dispatch stays compiled disabled until separately qualified.
+[[redirects]]
+  from = "/api/private-photo/compute"
+  to = "/_beyuno-photo-compute"
+  status = 200
+  force = true
 
 # Only exact browser photo routes reach Supabase. Unknown APIs fail closed.
-# Component enable flags are absent by default; deploying sources activates no data path.
 [[redirects]]
   from = "/api/private-photo/status"
   to = "https://exampleprojectrefabc.supabase.co/functions/v1/beyuno-gallery/api/private-photo/status"
