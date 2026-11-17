@@ -9,7 +9,7 @@ import {createDelegatedPhotoProcessor} from '../scripts/photo-ingress/delegated-
 import {createPhotoCompute} from '../scripts/serverless/photo-compute.mjs'
 import {createIngressKeys} from '../scripts/photo-ingress/crypto.mjs'
 import {createPhotoEdgeHandler} from '../scripts/supabase-edge/photo-handlers.mjs'
-import {processingBroker,photoComputeEndpoint} from '../scripts/photo-ingress/processing-contract.mjs'
+import {processingBroker,photoComputeEndpoint,photoComputeServerEndpoint,computeEndpoint} from '../scripts/photo-ingress/processing-contract.mjs'
 const version='offline-photo-v1'
 function delegatedFixture({computePatch={},requestHook,brokerHook}={}){
  const f=ingressFixture(),pair=generateKeyPairSync('ed25519'),pub=pair.publicKey.export({format:'jwk'}),priv=pair.privateKey.export({format:'jwk'}),reads=[],calls=[]
@@ -51,6 +51,13 @@ test('the full 16MP input remains supported and an over-limit decoded image cann
   else{await assert.rejects(api.finalize('valid',id));assert.equal(f.processed.size,0)}f.keys.destroy()
  }
 })
+test('compute endpoint is the exact public private-photo route; Frankfurt internal route stays distinct',()=>{
+ assert.equal(photoComputeEndpoint,'https://beyuno.example.invalid/api/private-photo/compute')
+ assert.equal(computeEndpoint(photoComputeEndpoint),true)
+ assert.equal(computeEndpoint('https://evil.invalid/api/private-photo/compute'),false)
+ assert.equal(computeEndpoint(photoComputeServerEndpoint),false)
+})
+
 test('signature, Origin and method validation reject outsiders before any broker/network operation',async()=>{
  let calls=0;const pair=generateKeyPairSync('ed25519'),pub=pair.publicKey.export({format:'jwk'})
  const compute=createPhotoCompute(k=>({BEYUNO_PHOTO_COMPUTE_ENABLED:'owner-approved',BEYUNO_PHOTO_COMPUTE_PUBLIC_KEY:JSON.stringify(pub)})[k],{version,dispatchAllowed:true,request:()=>{calls++;assert.fail('no network')}})
