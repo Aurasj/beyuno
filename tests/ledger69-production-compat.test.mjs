@@ -26,10 +26,10 @@ test('ledger69 is the exact newest approved prefix; source drift and unknown fut
 
 test('ledger69 privacy adapter has only the reviewed queue and managed-photo RPC allowlist',async()=>{
  const source=await readFile(new URL('../scripts/account-privacy/cloud.mjs',import.meta.url),'utf8')
- assert.match(source,/privacyRpcSignatures=ledger=>\\[67,68,69\\]\\.includes\\(ledger\\)/)
- assert.match(source,/private\\.managed_photo_command\\(text,uuid,uuid,bigint,jsonb\\)/)
- assert.match(source,/private\\.managed_photo_finish_account\\(uuid,uuid,bigint\\)/)
- assert.match(source,/!\\[63,64,66,67,68,69\\]\\.includes\\(ledger\\)/)
+ assert.match(source,/privacyRpcSignatures=ledger=>\[67,68,69\]\.includes\(ledger\)/)
+ assert.match(source,/private\.managed_photo_command\(text,uuid,uuid,bigint,jsonb\)/)
+ assert.match(source,/private\.managed_photo_finish_account\(uuid,uuid,bigint\)/)
+ assert.match(source,/!\[63,64,66,67,68,69\]\.includes\(ledger\)/)
 })
 
 test('Edge, privacy and Netlify builders target exact ledger69; dispatch remains owner-gated',async()=>{
