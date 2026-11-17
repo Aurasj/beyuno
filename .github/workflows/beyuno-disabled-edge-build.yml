@@ -20,7 +20,7 @@ on:
       - "public/**"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-disabled-payloads:
@@ -41,6 +41,31 @@ jobs:
         run: npm run build
       - name: Generate source-pinned, compiled-disabled ledger-69 artifacts
         run: node scripts/prepare-beta-deployment.mjs .local/beta-readiness/ledger69-ci
+      - name: Export disabled payloads to a separate review branch for controlled deployment
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('node:fs');
+            const path = '.local/beta-readiness/ledger69-ci/requests/disabled';
+            const branch = `ops/beyuno-ledger69-disabled-${context.runId}`;
+            await github.rest.git.createRef({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              ref: `refs/heads/${branch}`,
+              sha: context.sha
+            });
+            for (const name of fs.readdirSync(path).filter(name => name.endsWith('.json')).sort()) {
+              const content = fs.readFileSync(`${path}/${name}`, 'utf8');
+              await github.rest.repos.createOrUpdateFileContents({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                path: `deployment/temporary/ledger69-disabled/${name}`,
+                message: 'build(release): export compiled-disabled ledger69 payload',
+                content: Buffer.from(content, 'utf8').toString('base64'),
+                branch
+              });
+            }
+            core.setOutput('payload_branch', branch);
       - name: Publish only the disabled Supabase function request payloads
         uses: actions/upload-artifact@v4
         with:
