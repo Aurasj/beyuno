@@ -11,14 +11,6 @@
   directory = "netlify/compute"
   node_bundler = "nft"
 
-# Exact private photo compute jobs rewrite to the Frankfurt Netlify Server.
-# Edge signatures authorize jobs; dispatch stays compiled disabled until separately qualified.
-[[redirects]]
-  from = "/api/private-photo/compute"
-  to = "/_beyuno-photo-compute"
-  status = 200
-  force = true
-
 # Only exact browser photo routes reach Supabase. Unknown APIs fail closed.
 [[redirects]]
   from = "/api/private-photo/status"
