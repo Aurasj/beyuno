@@ -11,6 +11,13 @@ on:
       - "scripts/supabase-edge/build.mjs"
       - "scripts/prepare-beta-deployment.mjs"
       - "scripts/prepare-netlify-compute.mjs"
+      - "scripts/supabase-edge/build-photos.mjs"
+      - "scripts/serverless/photo-compute.mjs"
+      - "scripts/photo-ingress/processing-contract.mjs"
+      - "netlify.toml"
+      - "tests/photo-delegation.test.mjs"
+      - "tests/photo-delegation-package.test.mjs"
+      - "tests/netlify-deployment.test.mjs"
       - "tests/ledger69-backend-compatibility.test.mjs"
       - "tests/hosted-privacy.test.mjs"
       - "tests/managed-photo-port.test.mjs"
@@ -25,6 +32,7 @@ on:
   push:
     branches:
       - "release/safety-rpc-owner-gated"
+      - "release/ledger69-owner-photo-policy"
     paths:
       - "supabase/pending-migrations/20261117130000_one_time_owner_bootstrap.sql"
       - "supabase/migrations/20261117131650_one_time_owner_bootstrap.sql"
@@ -34,6 +42,13 @@ on:
       - "scripts/supabase-edge/build.mjs"
       - "scripts/prepare-beta-deployment.mjs"
       - "scripts/prepare-netlify-compute.mjs"
+      - "scripts/supabase-edge/build-photos.mjs"
+      - "scripts/serverless/photo-compute.mjs"
+      - "scripts/photo-ingress/processing-contract.mjs"
+      - "netlify.toml"
+      - "tests/photo-delegation.test.mjs"
+      - "tests/photo-delegation-package.test.mjs"
+      - "tests/netlify-deployment.test.mjs"
       - "tests/ledger69-backend-compatibility.test.mjs"
       - "tests/hosted-privacy.test.mjs"
       - "tests/managed-photo-port.test.mjs"
@@ -74,4 +89,4 @@ jobs:
       - name: Execute safety RPC ACL migration in isolated PostgreSQL
         run: node --test tests/safety-rpc-release-sql.test.mjs
       - name: Verify exact ledger69 backend compatibility and photo privacy fences
-        run: node --test tests/ledger69-backend-compatibility.test.mjs tests/hosted-privacy.test.mjs tests/managed-photo-port.test.mjs tests/real-edge-integration.test.mjs
+        run: node --test tests/ledger69-backend-compatibility.test.mjs tests/hosted-privacy.test.mjs tests/managed-photo-port.test.mjs tests/real-edge-integration.test.mjs tests/photo-delegation.test.mjs tests/photo-delegation-package.test.mjs tests/netlify-deployment.test.mjs
