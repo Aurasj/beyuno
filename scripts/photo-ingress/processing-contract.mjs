@@ -2,12 +2,8 @@
 import {createHash} from 'node:crypto'
 export const processingProject='exampleprojectrefabc'
 export const processingBroker='https://'+processingProject+'.supabase.co/functions/v1/beyuno-photo-processing/chunks/'
-export const photoComputeEndpoint='https://beyuno.example.invalid/api/private-photo/compute'
-export const photoComputeServerPath='/_beyuno-photo-compute'
-export const photoComputeServerEndpoint='https://beyuno.example.invalid'+photoComputeServerPath
 export const processingPurpose='beyuno-photo-process-v1'
 export const sha256=b=>createHash('sha256').update(b).digest('hex')
-export function computeEndpoint(url){return url===photoComputeEndpoint||/^https:\/\/[a-f0-9]{24}--beyuno\.netlify\.invalid\/api\/private-photo\/compute$/.test(url)}
 export function validProcessingJob(job,at,version){
  return job&&Object.keys(job).sort().join(',')==='expires,hash,hashes,id,purpose,ticket,total,version'
   &&job.purpose===processingPurpose&&job.version===version&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(job.id??'')
