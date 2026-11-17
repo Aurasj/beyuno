@@ -11,7 +11,7 @@ import {
   MagickFormat,
   MagickReadSettings,
   ResourceLimits,
-} from 'magick-wasm'
+} from '@imagemagick/magick-wasm'
 
 const MAX_BYTES = 5_000_000
 const MAX_PIXELS = 16_000_000
@@ -19,7 +19,7 @@ const MAX_DIMENSION = 8192
 const OUTPUT_DIMENSION = 2048
 const MAX_OUTPUT_BYTES = 5_000_000
 const MAX_WALL_MS = 1800
-const WASM_URL = import.meta.resolve('magick-wasm/x64/magick.wasm')
+const WASM_URL = import.meta.resolve('@imagemagick/magick-wasm/x64/magick.wasm')
 let initialization
 let active = false
 
@@ -174,7 +174,7 @@ export function createWasmPhotoProcessor({ clock = () => performance.now() } = {
       })
       const started = clock()
       const info = ImageMagickInfo.create(bytes, settings)
-      if (!['JPEG','PNG','WEBP'].includes(String(info.format).toUpperCase()))
+      if (![MagickFormat.Jpeg,MagickFormat.Png,MagickFormat.WebP].includes(info.format))
         throw Error('PHOTO_PROCESSING_FORMAT_REJECTED')
       if (!Number.isInteger(info.width) || !Number.isInteger(info.height)
         || info.width < 1 || info.height < 1
