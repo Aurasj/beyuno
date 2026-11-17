@@ -6,6 +6,7 @@ on:
       - "supabase/pending-migrations/20261117130000_one_time_owner_bootstrap.sql"
       - "supabase/pending-migrations/20261117150000_safety_rpc_owner_gated_release.sql"
       - "tests/owner-bootstrap-release.test.mjs"
+      - "tests/owner-bootstrap-sql.test.mjs"
       - "tests/safety-rpc-owner-gated-release.test.mjs"
       - ".github/workflows/beyuno-launch-contract.yml"
   push:
@@ -30,5 +31,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: Install isolated PostgreSQL WASM test dependency
+        run: npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund @electric-sql/pglite@0.3.16
       - name: Test owner bootstrap and safety RPC release contracts
         run: node --test tests/owner-bootstrap-release.test.mjs tests/safety-rpc-owner-gated-release.test.mjs
+      - name: Execute owner bootstrap migration and Auth trigger in isolated PostgreSQL
+        env:
+          RUN_OWNER_BOOTSTRAP_SQL: "1"
+        run: node --test tests/owner-bootstrap-sql.test.mjs
