@@ -65,3 +65,21 @@ activate matching, enable photo processing or deploy Edge Functions.
 No public/friends beta should be admitted merely because these grants are restored.
 The remaining legal, privacy/retention, deletion-evidence, hosted Edge, delivery,
 matching-release and device acceptance gates remain independent.
+
+## Current bootstrap blocker (17 November 2026)
+
+Production registration is closed. The configured `private.check_signup_age` hook
+returns a 403 while `private.public_registration_open(...)` is false. Supabase's
+Admin `inviteUserByEmail` path invokes the Before User Created hook before it
+inserts a new invited user; therefore a Dashboard invitation is not a safe bypass
+for this project's current registration hold. Do not temporarily open public
+registration to create the owner account.
+
+A dedicated, one-time owner-bootstrap path is required. It must bind to one
+owner-approved email, be time-limited and single-use, preserve ordinary age/legal
+checks or explicitly document a separately reviewed internal-staff acceptance
+basis, and create no beta admission or matching participation. This is a separate
+forward-only auth change; it is not part of this RPC ACL candidate. Until it exists,
+there is no verified safe way to create the first moderator through the normal
+signup/invite route. Do not insert directly into `auth.users` or hand-edit account
+state.
