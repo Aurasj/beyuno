@@ -7,7 +7,7 @@ import {createHash} from 'node:crypto'
 import {pathToFileURL} from 'node:url'
 export const edgeKinds=['matching','gallery','cleanup','push','privacy']
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex')
-export async function buildEdgeCandidate(output,{mode='disabled',activationReview,includeEmail=false,solverEndpoint='https://beyuno.example.invalid/.netlify/functions/beyuno-solver',solverAllowDrafts=false,managedPhotoActivationReview,expectedLedger=66}={}){
+export async function buildEdgeCandidate(output,{mode='disabled',activationReview,includeEmail=false,solverEndpoint='https://beyuno.example.invalid/.netlify/functions/beyuno-solver',solverAllowDrafts=false,managedPhotoActivationReview,expectedLedger=68}={}){
  if(!['disabled','readiness','active'].includes(mode)||mode==='active'&&activationReview!=='separate-owner-approved-activation')throw Error('EDGE_BUILD_MODE_REJECTED')
  if(![66,67,68].includes(expectedLedger))throw Error('EDGE_EXPECTED_LEDGER_REJECTED')
  if(typeof includeEmail!=='boolean')throw Error('EDGE_BUILD_COMPONENT_REJECTED')
