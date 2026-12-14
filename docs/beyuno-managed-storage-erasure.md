@@ -1,8 +1,9 @@
 # Managed Storage erasure — evidence and owner decisions
 
-Rechecked against official documentation 9 November 2026. No data was uploaded/deleted, no support request was sent,
-and no managed-erasure acceptance gate or installed migration was changed.
-Photo-bearing account deletion remains blocked. Retention review is not full erasure.
+Rechecked against official documentation 9 November 2026. On 17 November 2026 the owner approved the provider-managed deletion evidence contract recorded in production.
+Approval UUID: `00000000-0000-4000-8000-000000000011`; policy digest: `1f7e3ddacc2c4137a0b75fe911933397af94d3c2b5990fb66ee6cbad4e334400`; evidence digest: `1d39be0af9e441d32004636a433274f38fa8d7ff662d57ae0535458a561d9b79`; review due: 17 December 2026.
+The accepted evidence is limited to authenticated exact-key deletion acknowledgement and authenticated namespace absence. `physical_erasure_verified` and `account_erasure_complete` remain false. The approval did not enable photo dispatch, upload, processing or account deletion; no photo object was uploaded or deleted.
+Photo-bearing account deletion remains blocked until the dedicated credential authority, two positive-control objects, hosted processing and deletion acceptance are installed and verified. Retention review is not full erasure.
 
 ## What supported evidence establishes
 
@@ -35,7 +36,7 @@ absence requirement across backend partial files/remnants. This is an evidence g
 not proof that Supabase fails to delete. The local filesystem verifier proves a
 different, directly inspectable path/mount condition; it is not a disk-overwrite audit.
 
-## Concrete alternatives, requiring owner review
+## Decision recorded and alternatives considered
 
 1. **Retain the present contract and request provider evidence.** Ask Supabase for
    supported deletion/audit evidence, coverage of original/versioned/partial objects,
@@ -43,11 +44,13 @@ different, directly inspectable path/mount condition; it is not a disk-overwrite
    can be bound to exact synthetic object versions and request IDs. Do not assume a
    support response will supply a per-object attestation. Keep deletion blocked until
    the reviewed verifier can consume evidence satisfying the approved requirement.
-2. **Approve a provider-managed deletion/retention contract.** Explicitly define the
-   evidence accepted from exact-key API deletion, subsequent authenticated absence,
-   provider commitments and operator review. Preserve uncertainty/debt and truthful
-   retained-history states. This changes the current evidence contract and needs
-   separate privacy/product review and focused tests; it is NOT implemented here.
+2. **Selected: provider-managed deletion/retention contract.** The owner approved
+   the exact bounded evidence model on 17 November 2026. Accept exact-key authenticated
+   Storage API deletion acknowledgement and authenticated namespace absence; preserve
+   uncertain outcomes and cleanup debt; record provider-internal copies/replicas and
+   retention as governed by reviewed provider arrangements, without inventing a
+   physical-cleanup deadline. This does not prove physical erasure or whole-account
+   erasure, and does not itself enable the photo pipeline.
 3. **Approve a different storage/evidence architecture.** For example, encrypt every
    processed gallery object with separately managed per-asset keys and audit key
    destruction, or use storage with evidence meeting the original requirement.
@@ -70,15 +73,14 @@ not contact Auth/Storage or write the journal. `privacy-event` reuses the same
 blocked processing path and is inert without a separate owner flag/trigger secret.
 Neither an operator report nor a local mock is a provider attestation.
 
-## Specific proposal for owner privacy review — not an approved policy
+## Approved provider-managed deletion policy — evidence boundary
 
 Rechecked 10 November 2026. No public provider API establishing per-object backend
 physical absence was identified. The two free WASM resource investigations do not
 change this independent evidence gap. Neither the Free plan nor a paid plan is
 assumed to provide a new erasure proof.
 
-The smallest managed-Storage proposal is to accept a **provider-managed deletion
-and retention** contract, only after explicit owner/privacy approval:
+The selected **provider-managed deletion and retention** contract is approved by the owner. The immutable database review record binds the exact policy terms digest and a 30-day review deadline:
 
 1. Revoke account sessions, relationship/photo access and gallery-version permissions
    immediately under the existing SQL lifecycle gates. Stop new reservations and
@@ -97,9 +99,4 @@ and retention** contract, only after explicit owner/privacy approval:
    retention schedule. Do not publish object keys, hashes correlated to users, raw
    photos or identifiers in application logs or acceptance reports.
 
-This proposal changes the accepted evidence contract and would require a separately
-reviewed forward-only implementation, wording and tests. It is not implemented or
-enabled here. If the owner retains the current independently inspectable physical
-absence requirement, managed Storage remains blocked until matching provider evidence
-or another verifiable architecture exists. Encrypting processed objects and proving
-key destruction is another explicit policy choice; it does not prove physical absence.
+The policy approval is installed, but the operational implementation is not yet enabled. The separately restricted Storage credential must be registered by digest, together with reviewed access-scope evidence and two existing owner-controlled positive-control objects (one in each private bucket). Then the hosted deletion/processing path must pass its bounded acceptance. Legal wording, retention/history policy approval and provider-arrangement review remain separate. The approved policy does not claim independently verified physical absence; if that stronger requirement is reintroduced, the current provider evidence does not satisfy it.

@@ -75,7 +75,7 @@ WebKit requires iOS/iPadOS 16.4+ Home Screen web apps and an explicit user actio
 
 Migration 55 SHA-256:
 
-`1e26fe74e6cfb0ad9e05beeb35a03b41ac60100165abfd4fa9749536c177624a`
+`441f46324ff2fe6b3c083c404dbd9f70d0768a293e13cb035808d447c83cb774`
 
 **Readiness: GO for owner review/offline source checkpoint; NO-GO for live installation or public enablement until the above validation and operational gates pass.**
 

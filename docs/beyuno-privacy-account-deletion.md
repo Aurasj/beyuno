@@ -95,7 +95,7 @@ Existing profile/preferences editing, disclosure withdrawal, photo approval revo
 
 ## First live worker failure: source-only diagnosis
 
-The owner reports request `00000000-0000-4000-8000-000000000005` for disposable account `00000000-0000-4000-8000-000000000006` remains queued after `PRIVACY_ERASURE_UNCONFIRMED`. Auth `deleted_at` is NULL, one photo asset and one committed photo operation remain. These are owner observations, not queries executed during this diagnosis. The pending request and its receipt must be preserved. Do not rerun the processing command as a diagnostic.
+The owner reports request `00000000-0000-4000-8000-000000000012` for disposable account `00000000-0000-4000-8000-000000000013` remains queued after `PRIVACY_ERASURE_UNCONFIRMED`. Auth `deleted_at` is NULL, one photo asset and one committed photo operation remain. These are owner observations, not queries executed during this diagnosis. The pending request and its receipt must be preserved. Do not rerun the processing command as a diagnostic.
 
 The original generic catch retained no stage, so an exact historical failure cannot be established from these observations. The source path is: terminal/arguments → Linux runtime/environment/receipts/Storage key → read-only `privacy_job` lookup → job ownership/shape validation → `physical.ready()` service validation → Auth admin soft-delete → exact-key Storage deletion → physical absence → ledger acknowledgment → operational completion. A successful Auth soft-delete was not observed; the leading source-level suspect is the pre-Auth readiness path, particularly its strict acceptance-service validator. Its checks include image/project/namespaces, file-backend configuration, version layout, Auth callback/SMTP, background-mail and hook settings. Actual live configuration values are not available here, so none of these checks was relaxed or declared the confirmed cause. An Auth HTTP rejection or uncertain/partial request is also possible.
 
@@ -127,12 +127,12 @@ try {
   progress.mark('runtime_setup')
   const backend=await createLinuxPhotoBackend()
   const db=async(name,...args)=>{
-    assert.equal(name,'privacy_job');assert.deepEqual(args,['00000000-0000-4000-8000-000000000005'])
+    assert.equal(name,'privacy_job');assert.deepEqual(args,['00000000-0000-4000-8000-000000000012'])
     const job=await backend.privacyDb(name,...args)
-    assert.equal(job.user,'00000000-0000-4000-8000-000000000006')
+    assert.equal(job.user,'00000000-0000-4000-8000-000000000013')
     return job
   }
-  const report=await inspectDeletion('00000000-0000-4000-8000-000000000005',{
+  const report=await inspectDeletion('00000000-0000-4000-8000-000000000012',{
     db,physical:createPhysicalVerifier({onStage:progress.mark}),onStage:progress.mark,
   })
   console.log(JSON.stringify(report))

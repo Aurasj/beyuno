@@ -6,7 +6,7 @@ import {pathToFileURL} from 'node:url'
 const sha=b=>createHash('sha256').update(b).digest('hex')
 export const reviewed=resolve('.local/beta-readiness/free-edge-final-reviewed-20261109')
 export const reviewedManifest='b718e43e0e24270cf322b45d949592ac316075c72377263c6344e95231f9bfa4'
-export const project='exampleprojectrefabc',site='00000000-0000-4000-8000-000000000018'
+export const project='exampleprojectrefabc',site='00000000-0000-4000-8000-000000000017'
 const kinds=['matching','gallery','cleanup','push','privacy']
 export async function prepareSmoke(output){
  const manifestBytes=await readFile(join(reviewed,'manifest.json'))

@@ -7,7 +7,7 @@ export function createDraftProbe({ClientClass=RestrictedClient,inspect=diagnose,
   const reply=(body,status)=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; sandbox"}})
   try{
    const url=new URL(req.url),nonce=env.BEYUNO_DB_DIAGNOSTIC_NONCE,provided=req.headers.get('authorization')?.match(/^Bearer ([a-f0-9]{64})$/)?.[1]
-   if(context?.site?.id!=='00000000-0000-4000-8000-000000000018'||context?.deploy?.context!=='deploy-preview'||context?.deploy?.published===true||!/^[a-f0-9]{24}--beyuno\.netlify\.invalid$/.test(url.hostname)
+   if(context?.site?.id!=='00000000-0000-4000-8000-000000000017'||context?.deploy?.context!=='deploy-preview'||context?.deploy?.published===true||!/^[a-f0-9]{24}--beyuno\.netlify\.invalid$/.test(url.hostname)
     ||url.protocol!=='https:'||url.pathname!=='/.netlify/functions/beyuno-login-probe'||url.search||url.hash||req.method!=='GET'||req.body!==null||req.headers.has('origin')
     ||env.BEYUNO_DB_DIAGNOSTIC_ENABLED!=='owner-approved'||!/^[a-f0-9]{64}$/.test(nonce??'')||!provided||!timingSafeEqual(Buffer.from(nonce),Buffer.from(provided))
     ||['BEYUNO_MATCHING_ENABLED','BEYUNO_MATCHING_PUBLICATION_ENABLED','BEYUNO_PHOTO_FUNCTIONS_ENABLED','BEYUNO_INGRESS_ENABLED','BEYUNO_SAFETY_EMAIL_ENABLED','BEYUNO_PUSH_ENABLED'].some(k=>Object.hasOwn(env,k)))return reply({code:'DIAGNOSTIC_DENIED'},403)

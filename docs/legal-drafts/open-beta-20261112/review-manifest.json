@@ -14,33 +14,33 @@
     "terms.en": {
       "version": "beyuno-terms-en-open-beta-v1",
       "path": "terms-of-service-en.txt",
-      "sha256": "6587295a9c100345c4c168738d392638d9562d6940e9b0b4568fce7bcd6c48a4",
+      "sha256": "093857c3cf057b6961bb3e0986152e97cddee04f2f66416f9d143b0cf390577a",
       "bytes": 4718
     },
     "terms.ro": {
       "version": "beyuno-terms-ro-open-beta-v1",
       "path": "termeni-utilizare-ro.txt",
-      "sha256": "f2a116c2874329e3d31746e5455bb5873b49f3e0c56ed23859869a72983fec6b",
+      "sha256": "1c0c919ad68ad0c8d32e53d4b87bd182b9abc9dc8ff84d2abbcd0452ca7e9e83",
       "bytes": 5646
     },
     "privacy.en": {
       "version": "beyuno-privacy-en-open-beta-v1",
       "path": "privacy-policy-en.txt",
-      "sha256": "8cad1cc5f79d9e2a17452685df0402fe5ac64ee818692a6d2205473484a39a2e",
+      "sha256": "a9c7366992a9ec3e200da7968c616f5cbdc185dc413f63121a8a454d843612bf",
       "bytes": 9172
     },
     "privacy.ro": {
       "version": "beyuno-privacy-ro-open-beta-v1",
       "path": "politica-confidentialitate-ro.txt",
-      "sha256": "8a90996ad75be2930d8bf4e2decf4a9d96742e1f6577c32b7316493c1ced8677",
+      "sha256": "854076509af18339624484c239e5b130e3ac4a61a6edbe8343bf07fc2a239e9e",
       "bytes": 11062
     }
   },
   "preserved_sources": {
-    "docs/legal-drafts/en/terms-of-service.txt": "a5a399b298751ed7fd76b164cd04289c43514fe23a2297f96a329c89429fe992",
-    "docs/legal-drafts/en/privacy-policy.txt": "fa3a61030164810c99576db0c918e5e5a287e40ed91fd5dd83b9eecabc8e2e17",
-    "docs/legal-drafts/ro/termeni-utilizare-v2.txt": "02baa2b83d0e1265921cc0427d8b8f35524265b6c97bee46900428f259631172",
-    "docs/legal-drafts/ro/politica-confidentialitate-v2.txt": "0f22cf390b093eef18ed23e87692c40317cb833be275f5b4b2932b7523da136f"
+    "docs/legal-drafts/en/terms-of-service.txt": "59023b6fd54ec13e42de9cde04377047470237241e180c0596152f886f110113",
+    "docs/legal-drafts/en/privacy-policy.txt": "6f5e2346c8a1792faac13eaf7e0a4f129743f9ef1e06ee42bfbef818a1566f65",
+    "docs/legal-drafts/ro/termeni-utilizare-v2.txt": "bf64b78cd4e9bde2c40bb2d4f6f5109ba03213618ede279b1bd4f51b3a885e17",
+    "docs/legal-drafts/ro/politica-confidentialitate-v2.txt": "d741ac495d281e8f9710c35300917afcf727af9102aad5b9e8d06ad58aa8d655"
   },
   "changes": [
     "Free public18+ Open Beta; ordinary public registration requires no invitation when server gate is open.",
@@ -67,7 +67,7 @@
   "implementation_dependency": "Draft descriptions require the separately reviewed public-registration/OAuth migration and backend implementation. No hosted behavior is asserted as verified.",
   "review_artifacts": {
     "validate.mjs": "490eec72f3cbc07ced4215d8d828cb3e19d88978f68aecb4d497ceedbcdcefdd",
-    "legal-review.config.json": "2e6b2eb186691204357a89c877c80af361bd04005583cfb59e3507c1e8389e52",
+    "legal-review.config.json": "3c8cd1bd493dc714692887ebe333f3e5ba5a52e662b6723087236fae3205348b",
     "REVIEW.md": "48e7222a41052f05eb85f1a8cad79dd4427d0e2a8b4c9f9e056aae077a62b17d"
   },
   "offline_verification": {

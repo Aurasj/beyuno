@@ -34,7 +34,7 @@ export function createConnectivityProbe(login,{ClientClass=RestrictedClient,insp
   try{
    const url=new URL(req.url),deploy=context?.deploy,nonce=env.BEYUNO_DB_DIAGNOSTIC_NONCE
    const supplied=req.headers.get('authorization')?.match(/^Bearer ([a-f0-9]{64})$/)?.[1]
-   if(context?.site?.id!=='00000000-0000-4000-8000-000000000018'||deploy?.published!==false
+   if(context?.site?.id!=='00000000-0000-4000-8000-000000000017'||deploy?.published!==false
     ||!['deploy-preview','dev'].includes(deploy?.context)||!/^[a-f0-9]{24}$/.test(deploy?.id??'')
     ||url.hostname!==deploy.id+'--beyuno.netlify.invalid'||url.protocol!=='https:'||url.port||url.username||url.password
     ||url.pathname!=='/.netlify/functions/beyuno-db-'+spec.name+'-probe'||url.search||url.hash

@@ -395,7 +395,7 @@ experiment success; its before/after fingerprints are identical. The flag now
 reports the independent preservation check, not whether protocol assertions pass.
 Neither failed attempt is included as a successful final lab run.
 
-Final evidence: `research/atomic-publication-lab/results-244-2026-10-13T20-01-58.902Z-00000000-0000-4000-8000-000000000001.json` (local ignored artifact; not included in Git).
+Final evidence: `research/atomic-publication-lab/results-244-2026-10-13T20-01-58.902Z-00000000-0000-4000-8000-000000000014.json` (local ignored artifact; not included in Git).
 The completed run reported **19 passed assertions, zero failed, four blocked,
 four untested**. Those 27 investigations are separate from Node test totals.
 The assertions took 196.48 seconds in aggregate; measurements include Docker

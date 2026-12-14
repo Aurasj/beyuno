@@ -11,12 +11,12 @@ is the corresponding translation. Read the linked files in full before approval.
 
 | Document | Version | SHA-256 |
 |---|---|---|
-| [English Terms](legal-drafts/open-beta-20261112/terms-of-service-en.txt) | beyuno-terms-en-open-beta-v1 | 6587295a9c100345c4c168738d392638d9562d6940e9b0b4568fce7bcd6c48a4 |
-| [English Privacy](legal-drafts/open-beta-20261112/privacy-policy-en.txt) | beyuno-privacy-en-open-beta-v1 | 8cad1cc5f79d9e2a17452685df0402fe5ac64ee818692a6d2205473484a39a2e |
-| [Romanian Terms](legal-drafts/open-beta-20261112/termeni-utilizare-ro.txt) | beyuno-terms-ro-open-beta-v1 | f2a116c2874329e3d31746e5455bb5873b49f3e0c56ed23859869a72983fec6b |
-| [Romanian Privacy](legal-drafts/open-beta-20261112/politica-confidentialitate-ro.txt) | beyuno-privacy-ro-open-beta-v1 | 8a90996ad75be2930d8bf4e2decf4a9d96742e1f6577c32b7316493c1ced8677 |
+| [English Terms](legal-drafts/open-beta-20261112/terms-of-service-en.txt) | beyuno-terms-en-open-beta-v1 | 093857c3cf057b6961bb3e0986152e97cddee04f2f66416f9d143b0cf390577a |
+| [English Privacy](legal-drafts/open-beta-20261112/privacy-policy-en.txt) | beyuno-privacy-en-open-beta-v1 | a9c7366992a9ec3e200da7968c616f5cbdc185dc413f63121a8a454d843612bf |
+| [Romanian Terms](legal-drafts/open-beta-20261112/termeni-utilizare-ro.txt) | beyuno-terms-ro-open-beta-v1 | 1c0c919ad68ad0c8d32e53d4b87bd182b9abc9dc8ff84d2abbcd0452ca7e9e83 |
+| [Romanian Privacy](legal-drafts/open-beta-20261112/politica-confidentialitate-ro.txt) | beyuno-privacy-ro-open-beta-v1 | 854076509af18339624484c239e5b130e3ac4a61a6edbe8343bf07fc2a239e9e |
 
-Legal review manifest: `fa4964531b225db4f0aba0d2f3c804020eda1a67aac7bff9d799bcab94625da4`.
+Legal review manifest: `7c24b4824f8fbdba12a64340ac2091c9a46f534a6167948e5b51e75293b1beb9`.
 Article9/10 processing, actual provider-account/transfer arrangements and retention
 execution/cleanup remain launch decisions. Approval of the photo-deletion technical
 contract does not approve these documents or establish physical erasure.

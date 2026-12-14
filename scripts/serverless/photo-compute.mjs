@@ -4,17 +4,18 @@
 import {createPublicKey,verify} from 'node:crypto'
 import {processPhoto} from '../private-photo/processor.mjs'
 import {CHUNK_BYTES,MAX_ORIGINAL} from '../photo-ingress/crypto.mjs'
-import {processingBroker,photoComputeEndpoint,validProcessingJob,boundedProcessingBytes,privateImageStream,sha256} from '../photo-ingress/processing-contract.mjs'
+import {processingBroker,photoComputeEndpoint,photoComputeServerEndpoint,photoComputeServerPath,validProcessingJob,boundedProcessingBytes,privateImageStream,sha256} from '../photo-ingress/processing-contract.mjs'
 export function createPhotoCompute(get,{version,dispatchAllowed=false,allowDraft=false,request=fetch,processor=processPhoto,now=Date.now}={}){
- const used=new Map()
+ const used=new Map();let active=0
  const reply=(code,status)=>Response.json({code},{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}})
  return async(req,context)=>{
   if(!dispatchAllowed)return reply('PHOTO_COMPUTE_DISABLED',503)
-  let input,output,raw;const parts=[]
+  let input,output,raw,counted=false,transferred=false;const parts=[]
   try{
    if(get('BEYUNO_PHOTO_COMPUTE_ENABLED')!=='owner-approved')return reply('PHOTO_COMPUTE_DISABLED',503)
-   const draft=allowDraft&&context?.site?.id==='00000000-0000-4000-8000-000000000018'&&context?.deploy?.published===false&&/^[a-f0-9]{24}$/.test(context?.deploy?.id??'')
-   const allowed=req.url===photoComputeEndpoint||draft&&req.url===`https://${context.deploy.id}--beyuno.netlify.invalid/.netlify/functions/beyuno-photo-process`
+   const draft=allowDraft&&context?.site?.id==='00000000-0000-4000-8000-000000000017'&&context?.deploy?.published===false&&/^[a-f0-9]{24}$/.test(context?.deploy?.id??'')
+   const previewUrl=draft&&req.url===`https://${context.deploy.id}--beyuno.netlify.invalid${photoComputeServerPath}`
+   const allowed=req.url===photoComputeEndpoint||req.url===photoComputeServerEndpoint||previewUrl
    if(!allowed||req.method!=='POST'||req.headers.has('origin')||req.headers.get('content-type')!=='application/json')return reply('PHOTO_COMPUTE_DENIED',403)
    const jwk=JSON.parse(get('BEYUNO_PHOTO_COMPUTE_PUBLIC_KEY')??'null')
    if(!jwk||jwk.kty!=='OKP'||jwk.crv!=='Ed25519'||typeof jwk.x!=='string'||Object.keys(jwk).some(k=>!['kty','crv','x'].includes(k)))return reply('PHOTO_COMPUTE_KEY_REJECTED',503)
@@ -25,15 +26,17 @@ export function createPhotoCompute(get,{version,dispatchAllowed=false,allowDraft
    if(!validProcessingJob(job,at,version))return reply('PHOTO_COMPUTE_INPUT_REJECTED',400)
    for(const [id,expiry]of used)if(expiry<=at)used.delete(id)
    if(used.has(job.id))return reply('PHOTO_COMPUTE_REPLAY_DENIED',409)
-   if(used.size>=256)return reply('PHOTO_COMPUTE_BUSY',429)
-   used.set(job.id,job.expires)
-   for(let i=0;i<job.hashes.length;i++){
+   if(used.size>=256||active>=1)return reply('PHOTO_COMPUTE_BUSY',429)
+   active++;counted=true;used.set(job.id,job.expires)
+   const pulls=await Promise.allSettled(job.hashes.map(async(_hash,i)=>{
     if(req.signal.aborted||now()>=job.expires)throw Error('expired')
     const r=await request(processingBroker+i,{method:'GET',headers:{Authorization:'Bearer '+job.ticket},redirect:'error',signal:AbortSignal.any([req.signal,AbortSignal.timeout(6000)])})
     if(r.status!==200||r.headers.get('content-type')!=='application/octet-stream'){await r.body?.cancel();throw Error('broker')}
-    const p=await boundedProcessingBytes(r,CHUNK_BYTES);parts.push(p)
-    if(p.length!==Math.min(CHUNK_BYTES,job.total-i*CHUNK_BYTES)||sha256(p)!==job.hashes[i])throw Error('tampered')
-   }
+    return boundedProcessingBytes(r,CHUNK_BYTES)
+   }))
+   for(const item of pulls)if(item.status==='fulfilled')parts.push(item.value)
+   if(pulls.some(item=>item.status==='rejected'))throw Error('broker')
+   for(let i=0;i<parts.length;i++)if(parts[i].length!==Math.min(CHUNK_BYTES,job.total-i*CHUNK_BYTES)||sha256(parts[i])!==job.hashes[i])throw Error('tampered')
    input=Buffer.concat(parts)
    if(input.length!==job.total||input.length>MAX_ORIGINAL||sha256(input)!==job.hash)throw Error('tampered')
    output=await processor(input,{signal:req.signal,timeoutMs:8000})
@@ -41,8 +44,10 @@ export function createPhotoCompute(get,{version,dispatchAllowed=false,allowDraft
    // Stream the already validated JPEG: up to5MB without Base64 expansion at the
    // response gateway. No originals, ticket or identity are returned or cached.
    const image=output;output=null
-   return privateImageStream(image,{expires:job.expires,now,headers:{'X-Beyuno-Request':job.id,'X-Beyuno-Version':version,'X-Beyuno-Original-Hash':job.hash,'X-Beyuno-Image-Hash':sha256(image)}})
+   const response=privateImageStream(image,{expires:job.expires,now,headers:{'X-Beyuno-Request':job.id,'X-Beyuno-Version':version,'X-Beyuno-Original-Hash':job.hash,'X-Beyuno-Image-Hash':sha256(image)},onComplete:()=>{if(counted){active=Math.max(0,active-1);counted=false}}})
+   transferred=true
+   return response
   }catch{return reply('PHOTO_COMPUTE_UNCONFIRMED',503)}
-  finally{raw?.fill(0);input?.fill(0);output?.fill(0);for(const p of parts)p.fill(0)}
+  finally{if(counted&&!transferred)active=Math.max(0,active-1);raw?.fill(0);input?.fill(0);output?.fill(0);for(const p of parts)p.fill(0)}
  }
 }

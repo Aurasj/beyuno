@@ -1,7 +1,7 @@
 // Pure response validation only: no API client, mutations, credentials or retry.
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v)
 const id=v=>typeof v==='string'&&/^[a-f0-9]{24}$/.test(v)
-const siteId='00000000-0000-4000-8000-000000000018'
+const siteId='00000000-0000-4000-8000-000000000017'
 const knownStates=new Set(['uploading','ready','error','canceled','cancelled'])
 export function assertUnpublishedDeploy(deploy,site,expected,{states=['uploading','ready']}={}){
  try{

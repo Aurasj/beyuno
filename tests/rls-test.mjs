@@ -3,9 +3,8 @@ import { createClient } from '@supabase/supabase-js'
 
 const URL = 'http://127.0.0.1:55321'
 
-// Pune aici cheia anon/publishable LOCALĂ din supabase status.
-// NU pune service_role sau secret key.
 const KEY = process.env.LOCAL_SUPABASE_PUBLISHABLE_KEY
+if (!KEY) throw new Error('Missing LOCAL_SUPABASE_PUBLISHABLE_KEY')
 
 const client = createClient(URL, KEY, {
   auth: {

@@ -1,4 +1,3 @@
-
 # ==========================================
 # Dependencies
 # ==========================================
@@ -127,3 +126,22 @@ web-push-vapid.json
 
 # Generated credential-free Netlify compute entries
 /netlify/compute/
+
+# Private tools, local reports and generated deployment files
+/.local/
+/.aws/
+/.codex/
+/.agents/
+/--help/
+/how --format=*
+/deployment/temporary/
+/docs/*-evidence.json
+/docs/*-performance.json
+*.bundle
+*.key
+*.p12
+*.pfx
+*.pem
+!/netlify/certs/supabase-prod-ca.pem
+**/operator.json
+**/.beyuno-credentials/

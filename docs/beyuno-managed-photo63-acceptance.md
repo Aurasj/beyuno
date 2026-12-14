@@ -1,6 +1,8 @@
 # Managed photo63 integration — installation and acceptance
 
-Local implementation only; no hosted operation or activation. Baseline Cloud58;
+This example uses synthetic identifiers. A deployment needs its own review of provider-managed deletion.
+
+Historical installation baseline Cloud58;
 required order: approved two-row legal metadata at58, then59→60→61→62→63 with
 independent preflight and verification after EVERY commit. Existing59–62 sources,
 physical-proof functions and review artifacts remain preserved. Google OAuth is
@@ -63,11 +65,7 @@ No new schedule is added; invocation selects one exact existing deletion request
 restricted for rights-request review under approved retention/holds; these rows do
 not authorize indefinite retention or erase protected safety evidence.
 
-The owner must separately approve the actual managed provider policy via its digest,
-approval UUID, evidence digest and a current review deadline (at most30days).
-Renewals require the same explicit owner procedures and append immutable review
-events; they never silently rewrite policy text or discard prior authority evidence. Technical
-local approval does not insert that runtime policy or approve final legal text.
+Bind the reviewed policy and evidence to the intended installation before enabling this feature.
 Owner-only authority registration binds SHA256 of the actual Storage credential to
 reviewed full-object access evidence and TWO dedicated controlled objects, one in
 each private bucket, with exact content digests and review expiry. These must be
@@ -89,8 +87,9 @@ reviewed provider arrangements; no removal deadline or crypto-erasure proof is i
 1. Preserve signup/photo ingress/dispatch closure. Verify exact63 source, role/ACL/RLS,
    trigger and disabled-function identities; integrate restricted TLS/SNI/SCRAM and
    exact-capability connection acceptance into actual deployment. No standalone
-   diagnostic/control session. Verify legacy62 rejects current63 readiness.
-2. Authorize only a bounded disposable adult-account/generated-image cohort, policy,
+   diagnostic/control session. Verify the exact installed ledger69 source and reject
+   any unknown or mismatched prefix.
+2. Authorize only a bounded disposable adult-account/generated-image cohort,
    dedicated positive controls, invitations, credentials and provider calls. Verify
    native5MB/two-chunk/16MP processing and the application deletion path together.
 3. Cover active and retired images, quarantine chunks, cancelled/abandoned writes and

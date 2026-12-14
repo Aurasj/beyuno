@@ -9,7 +9,7 @@ import {previewSpecs,createConnectivityProbe,preparePreviewEnvironment} from '..
 import {prepareConnectivityPreviews,originalPin} from '../scripts/login-diagnostic/prepare-preview.mjs'
 const now=Date.now(),nonce='a'.repeat(64),expiresAt=new Date(now+60000).toISOString()
 const host='aws-1-eu-central-1.pooler.supabase.com',project='exampleprojectrefabc',id='000000000000000000000002'
-const context={site:{id:'00000000-0000-4000-8000-000000000018'},deploy:{id,context:'deploy-preview',published:false}}
+const context={site:{id:'00000000-0000-4000-8000-000000000017'},deploy:{id,context:'deploy-preview',published:false}}
 const config={host,project,mode:'session',port:5432,database:'postgres',password:'synthetic-password-only-43-characters-long'}
 const request=(name,patch={})=>new Request('https://'+id+'--beyuno.netlify.invalid/.netlify/functions/beyuno-db-'+name+'-probe',{headers:{Authorization:'Bearer '+nonce},...patch})
 const environment=async login=>Object.fromEntries((await preparePreviewEnvironment(login,config,{nonce,expiresAt,now,env:{}})).map(v=>[v.key,v.value]))

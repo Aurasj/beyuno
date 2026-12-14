@@ -9,7 +9,7 @@ import {createDelegatedPhotoProcessor} from '../scripts/photo-ingress/delegated-
 import {createPhotoCompute} from '../scripts/serverless/photo-compute.mjs'
 import {createIngressKeys} from '../scripts/photo-ingress/crypto.mjs'
 import {createPhotoEdgeHandler} from '../scripts/supabase-edge/photo-handlers.mjs'
-import {processingBroker,photoComputeEndpoint} from '../scripts/photo-ingress/processing-contract.mjs'
+import {processingBroker} from '../scripts/photo-ingress/processing-contract.mjs'
 const version='offline-photo-v1'
 function delegatedFixture({computePatch={},requestHook,brokerHook}={}){
  const f=ingressFixture(),pair=generateKeyPairSync('ed25519'),pub=pair.publicKey.export({format:'jwk'}),priv=pair.privateKey.export({format:'jwk'}),reads=[],calls=[]
@@ -51,6 +51,14 @@ test('the full 16MP input remains supported and an over-limit decoded image cann
   else{await assert.rejects(api.finalize('valid',id));assert.equal(f.processed.size,0)}f.keys.destroy()
  }
 })
+test('photo pixels are normalized in the same Frankfurt Edge isolate through the injected processor factory',async()=>{
+ const {createWasmPhotoProcessor,photoWasmLimits}=await import('../scripts/photo-ingress/wasm-processor.mjs')
+ const limits=photoWasmLimits();assert.equal(limits.region,'eu-central-1');assert.equal(limits.runtime,'supabase-edge-wasm')
+ assert.equal(limits.memoryBytes,160*1024*1024);assert.equal(limits.diskBytes,0);assert.equal(limits.timeSeconds,2)
+ assert.equal(limits.concurrencyPerIsolate,1);assert.equal(limits.maxPixels,16_000_000)
+ assert.equal(typeof createWasmPhotoProcessor(),'function')
+})
+
 test('signature, Origin and method validation reject outsiders before any broker/network operation',async()=>{
  let calls=0;const pair=generateKeyPairSync('ed25519'),pub=pair.publicKey.export({format:'jwk'})
  const compute=createPhotoCompute(k=>({BEYUNO_PHOTO_COMPUTE_ENABLED:'owner-approved',BEYUNO_PHOTO_COMPUTE_PUBLIC_KEY:JSON.stringify(pub)})[k],{version,dispatchAllowed:true,request:()=>{calls++;assert.fail('no network')}})

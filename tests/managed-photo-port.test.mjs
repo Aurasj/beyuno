@@ -8,7 +8,7 @@ function fixture({failCommit=false,abort}={}){
  const calls=[],client=new EventEmitter();client.query=async(sql,args)=>{
   calls.push({sql,args})
   if(sql.startsWith('select version,name,'))return {rows:approvedBackendLedgers().at(-1).map(([version,name,hash])=>({version,name,hash}))}
-  if(sql.startsWith('select current_database')){assert.deepEqual(args[2],privacyRpcSignatures(63));return {rows:[{verified:true}]}}
+  if(sql.startsWith('select current_database')){assert.deepEqual(args[2],privacyRpcSignatures(69));return {rows:[{verified:true}]}}
   if(sql.includes('pg_try_advisory_lock'))return {rows:[{locked:true}]}
   if(sql.startsWith('select private.managed_photo_command(')){if(abort)abort.abort();return {rows:[{value:{request:rid,claim,fence:1}}]}}
   if(sql==='COMMIT'&&failCommit)throw Error('PRIVATE_RAW_ERROR')
@@ -18,6 +18,7 @@ function fixture({failCommit=false,abort}={}){
 }
 test('63 admits exactly five privacy RPCs; older prefixes retain the original three',()=>{
  assert.equal(privacyRpcSignatures(62).length,3);assert.equal(privacyRpcSignatures(63).length,5)
+ assert.equal(privacyRpcSignatures(69).length,10);assert.deepEqual(privacyRpcSignatures(69),privacyRpcSignatures(68))
  assert.ok(privacyRpcSignatures(63).includes('private.managed_photo_command(text,uuid,uuid,bigint,jsonb)'))
 })
 test('managed SQL port requires checked exact63, the request lock and fixed scoped commands',async()=>{

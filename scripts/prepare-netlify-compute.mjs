@@ -4,7 +4,6 @@ import {tmpdir} from 'node:os'
 import {join,resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {buildEdgeCandidate} from './supabase-edge/build.mjs'
-import {buildPhotoCandidate} from './supabase-edge/build-photos.mjs'
 
 export async function prepareNetlifyCompute(output=resolve('netlify/compute'),{environment=process.env}={}){
  const temp=await mkdtemp(join(tmpdir(),'beyuno-compute-'))
@@ -15,17 +14,17 @@ export async function prepareNetlifyCompute(output=resolve('netlify/compute'),{e
    mode:active?'active':'disabled',
    activationReview:active?'separate-owner-approved-activation':undefined,
   })
-  const photo=await buildPhotoCandidate(join(temp,'photo'))
   await mkdir(output,{recursive:true})
-  for(const [name,root]of [['beyuno-solver',edge.root],['beyuno-photo-process',photo.root]])
-   await writeFile(join(output,name+'.mjs'),await readFile(join(root,'netlify/functions',name+'.mjs')))
+  await writeFile(join(output,'beyuno-solver.mjs'),await readFile(join(edge.root,'netlify/functions/beyuno-solver.mjs')))
+  await rm(join(output,'beyuno-photo-process.mjs'),{force:true})
+  await rm(join(output,'beyuno-photo-compute.mjs'),{force:true})
   return {
-   functions:['beyuno-solver','beyuno-photo-process'],
+   functions:['beyuno-solver'],
    edgeLedger:70,
    edgeDispatch:active?'compiled_active':'compiled_disabled',
    photoDispatch:'compiled_disabled',
    solverComputeVersion:JSON.parse(await readFile(join(edge.root,'manifest.json'))).computeVersion,
-   photoComputeVersion:photo.version,
+   photoProcessor:'supabase-edge-wasm',
   }
  }finally{await rm(temp,{recursive:true,force:true})}
 }

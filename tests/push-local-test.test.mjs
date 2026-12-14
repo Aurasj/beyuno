@@ -167,7 +167,7 @@ test('changed source or runtime identity blocks dispatch without rewriting appro
  const f=cliFakes(),inspect=f.options.inspect;let n=0
  f.options.inspect=async()=>{const rt=await inspect();return ++n===1?rt:{...rt,docker:{...rt.docker,identity:{...rt.docker.identity,daemonId:'foreign'}}}}
  assert.equal(await localTestMain(args,f.options),1);assert.ok(!f.calls.some(Array.isArray));assert.ok(!f.calls.includes('send'))
- assert.equal(pushMigration.sha256,'1e26fe74e6cfb0ad9e05beeb35a03b41ac60100165abfd4fa9749536c177624a')
+ assert.equal(pushMigration.sha256,'441f46324ff2fe6b3c083c404dbd9f70d0768a293e13cb035808d447c83cb774')
 })
 test('uncertain SQL result after sender is sanitized and cannot cause another provider attempt',async()=>{
  const f=cliFakes(),execute=f.options.execute

@@ -182,7 +182,7 @@ observed. The third test verifies a counterexample, not a hard-stale guarantee.
 
 The isolated three-case lab run also passed: pre-stale delayed admission COMMIT,
 COMMIT across stale with late observation, and first admission only after stale.
-Evidence is `research/atomic-publication-lab/results-246-2026-10-13T22-50-34.041Z-00000000-0000-4000-8000-000000000002.json`.
+Evidence is `research/atomic-publication-lab/results-246-2026-10-13T22-50-34.041Z-00000000-0000-4000-8000-000000000015.json`.
 Its successful counterexample reproduces the promotion blocker; it does not certify
 the application schema or physical failover.
 

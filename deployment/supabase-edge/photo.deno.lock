@@ -2,7 +2,8 @@
   "version": "4",
   "specifiers": {
     "npm:@types/node@*": "22.5.4",
-    "npm:pg@8.23.1": "8.23.1"
+    "npm:pg@8.23.1": "8.23.1",
+    "npm:@imagemagick/magick-wasm@0.0.46": "0.0.46"
   },
   "npm": {
     "@types/node@22.5.4": {
@@ -79,6 +80,9 @@
     },
     "xtend@4.0.2": {
       "integrity": "sha512-LKYU1iAXJXUgAXn9URjiu+MWhyUXHsvfp7mcuYm9dSUKK0/CjtrUwFAxD82/mCWbtLsGjFIad0wIsod4zrTAEQ=="
+    },
+    "@imagemagick/magick-wasm@0.0.46": {
+      "integrity": "sha512-0HKJmmqUTFwXm6Z/1lGtOx7JE/FpZiJg8sXBnAho1NgzunEOkgUILU7rskUnYbtdG/hJiFe9viVatWuWDZ9S0g=="
     }
   },
   "workspace": {

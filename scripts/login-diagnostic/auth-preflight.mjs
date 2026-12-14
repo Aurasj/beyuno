@@ -7,7 +7,7 @@ import {pathToFileURL} from 'node:url'
 export const project='exampleprojectrefabc'
 export const origin=`https://${project}.supabase.co`
 export const endpoint=origin+'/auth/v1/settings'
-const site='00000000-0000-4000-8000-000000000018'
+const site='00000000-0000-4000-8000-000000000017'
 const root='/home/developer/Projects/beyuno'
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v)
 const failure=(code,stage,details={})=>({code,stage,...details,read_only:true,postgres:'not_reached'})

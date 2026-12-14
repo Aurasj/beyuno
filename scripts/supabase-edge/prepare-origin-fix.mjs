@@ -37,8 +37,8 @@ export async function prepareOriginFix(output){
   }
   const path='requests/'+name+'.json';await put(path,JSON.stringify(payload)+'\n')
   operations.push({name,payload:path,authorization:kind==='matching'?'separate_matching_only_approval_required':'not_authorized_until_matching_passes_and_owner_approves',
-   expectedExisting:kind==='matching'?{id:'00000000-0000-4000-8000-000000000008',version:1,status:'ACTIVE'}:'absent',
-   expectedDeployed:kind==='matching'?{id:'00000000-0000-4000-8000-000000000008',version:2,status:'ACTIVE'}:{version:1,status:'ACTIVE'},
+   expectedExisting:kind==='matching'?{id:'00000000-0000-4000-8000-000000000001',version:1,status:'ACTIVE'}:'absent',
+   expectedDeployed:kind==='matching'?{id:'00000000-0000-4000-8000-000000000001',version:2,status:'ACTIVE'}:{version:1,status:'ACTIVE'},
    checks:[{method:'GET',path:'/functions/v1/'+name+'/health',status:200,code:'FREE_EDGE_SMOKE_READY'},
     {method:'POST',path:'/functions/v1/'+name,body:'{}',status:503,code:'EDGE_DISABLED'}]})
   config+=`\n[functions.${name}]\nverify_jwt=false\n`

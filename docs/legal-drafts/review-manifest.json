@@ -31,24 +31,24 @@
     "controlled_hosted_acceptance_before_admission"
   ],
   "legacy_romanian_drafts": {
-    "termeni-utilizare-ro.txt": "35dec126c943139afc98fa5d5e570f79c1333bfe336aaeaff351594d52d40548",
+    "termeni-utilizare-ro.txt": "c501673644d334f6cdb2bc480e11d849e3f8f0b445da2a8bc59409748ac0436b",
     "politica-confidentialitate-ro.txt": "3fd2d8b971a171425940110c449dfe7a3bb0e0ceeda476f6694f23567c48b850"
   },
   "hashes": {
-    "en/terms-of-service.txt": "a5a399b298751ed7fd76b164cd04289c43514fe23a2297f96a329c89429fe992",
-    "en/privacy-policy.txt": "fa3a61030164810c99576db0c918e5e5a287e40ed91fd5dd83b9eecabc8e2e17",
-    "ro/termeni-utilizare-v2.txt": "02baa2b83d0e1265921cc0427d8b8f35524265b6c97bee46900428f259631172",
-    "ro/politica-confidentialitate-v2.txt": "0f22cf390b093eef18ed23e87692c40317cb833be275f5b4b2932b7523da136f",
-    "legal-review.config.json": "7c09cfa003c39c1de9e4b7324d516d8a0da15acf7e61dc31687d3e5b608d7671",
+    "en/terms-of-service.txt": "59023b6fd54ec13e42de9cde04377047470237241e180c0596152f886f110113",
+    "en/privacy-policy.txt": "6f5e2346c8a1792faac13eaf7e0a4f129743f9ef1e06ee42bfbef818a1566f65",
+    "ro/termeni-utilizare-v2.txt": "bf64b78cd4e9bde2c40bb2d4f6f5109ba03213618ede279b1bd4f51b3a885e17",
+    "ro/politica-confidentialitate-v2.txt": "d741ac495d281e8f9710c35300917afcf727af9102aad5b9e8d06ad58aa8d655",
+    "legal-review.config.json": "da04041c148921da62cd1c9db812229fafbb334be5d2e22a17ab3d024deedcce",
     "texte-consimtamant-ro.json": "2a4ffb6f15e0a4eb45d23e5afb9221919bd2229bbb87e87bc60b036af6c24588",
     "README.md": "c20e9773f1570b705ee401649610900682e27d0f611d993bd11e0755f6822326",
-    "romanian-v1-review.config.json": "6c66461e8bd1f6bcfc8cf8c2c65c0b941bde4786664a1412c80af1d31f063d7f",
-    "contact-attestation.json": "27476ad31384f0273cb61a92e30580effcae8fa3667b11bb0bff767b4e3504bc",
-    "provider-verification-20261111.md": "1ebdea0d12573c1b3d889d56172873a2214c5c65892e3558c97a08ffc69c02a4",
+    "romanian-v1-review.config.json": "97e3be77c0361ff5b0899308c31512c7493c551d6536d6c7928739c1d25eec32",
+    "contact-attestation.json": "9fddb8dba9216a3cc239931ea16239fbe19ef31d10237a597d50f1a445a1d6fc",
+    "provider-verification-20261111.md": "90d867b5737b78b2a12e4ede29f4fd99a50a4be538785f0da08378530c3de86a",
     "safety-legitimate-interest-assessment.md": "a5afe15034a19c743b192e6771a10f55e985a92b4f778959c8b8815c93d65989",
     "operator-retention-review.md": "f0f21ba65aeea784e9fce11c2f6e9a791d97cdc4b6231e8ac1db228cec348b6c",
     "focused-validation-20261111.json": "9555d4370da1a4994f28b2741da1cf256d3777bc0bc8e433548bbb6498e2c482",
-    "final-owner-review-notes.txt": "27911c27b1dc9e03655d58a69a814943b9b6717a37a13bfd1e1d0b6a2768e603"
+    "final-owner-review-notes.txt": "8229b94cda9690bdb2153d06f4848c3f9d6857d6a3dc7b6e49d6e0a79eca0e9e"
   },
   "source_inputs": {
     "src/auth/registration-release.ts": "57599bdfa1907d0e650dbbcf93ab0d75b0e6698ad9b7c92439472e800b953635",
@@ -61,7 +61,7 @@
     "src/profile/disclosure-notice.ts": "983522a32d481b82447ed263b7b61025f6369399012577905e23186e15c63239",
     "src/profile/disclosure-notice-ro.ts": "4dee385e37078cc1116e543c166712d966850ba25de70a083b919cdf5d3fb583",
     "src/profile/DisclosureEnrollmentPanel.tsx": "789f8fed29030d333dbc4cddce064a87d2999028159870d934e5ef6026503af3",
-    "scripts/registration-release.mjs": "238b4f8b89acf71f4e7c60117dec7ce10390cb68d79e35383033f4f119889e7e",
+    "scripts/registration-release.mjs": "e740006aedf376a2e5c2aaa26b6d2c308d77c54bc612065f18ed8fba7e24e5ea",
     "scripts/privacy-release/candidates.json": "67ac037cfd246950099015ea88e43fe1634d4517352c068f8fb3a826efe5a8f7",
     "scripts/privacy-release/consent-notice.json": "cd565a5d921269b1651b13dddeff92682b9bd67639acca40c544f427e1b182e0",
     "scripts/privacy-release/consent-inputs.json": "cbc310125991fea8250c376b0ec1712452701dadca56009a8aa9983510a09d90",

@@ -3,24 +3,24 @@
   "terms": {
     "version": "beyuno-terms-en-beta-v3",
     "path": "en/terms-of-service.txt",
-    "sha256": "a5a399b298751ed7fd76b164cd04289c43514fe23a2297f96a329c89429fe992"
+    "sha256": "59023b6fd54ec13e42de9cde04377047470237241e180c0596152f886f110113"
   },
   "privacy": {
     "version": "beyuno-privacy-en-beta-v5",
     "path": "en/privacy-policy.txt",
-    "sha256": "fa3a61030164810c99576db0c918e5e5a287e40ed91fd5dd83b9eecabc8e2e17"
+    "sha256": "6f5e2346c8a1792faac13eaf7e0a4f129743f9ef1e06ee42bfbef818a1566f65"
   },
   "translations": {
     "ro": {
       "terms": {
         "version": "beyuno-terms-ro-beta-v4",
         "path": "ro/termeni-utilizare-v2.txt",
-        "sha256": "02baa2b83d0e1265921cc0427d8b8f35524265b6c97bee46900428f259631172"
+        "sha256": "bf64b78cd4e9bde2c40bb2d4f6f5109ba03213618ede279b1bd4f51b3a885e17"
       },
       "privacy": {
         "version": "beyuno-privacy-ro-beta-v6",
         "path": "ro/politica-confidentialitate-v2.txt",
-        "sha256": "0f22cf390b093eef18ed23e87692c40317cb833be275f5b4b2932b7523da136f"
+        "sha256": "d741ac495d281e8f9710c35300917afcf727af9102aad5b9e8d06ad58aa8d655"
       }
     }
   }

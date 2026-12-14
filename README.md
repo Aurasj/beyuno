@@ -1,32 +1,35 @@
-# React + TypeScript + Vite
+# Beyuno
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Beyuno is a work in progress dating app for adults. It explores daily matches, gradual profile disclosure and conversations that become permanent connections when both people choose to keep them.
 
-Currently, two official plugins are available:
+The frontend uses React, TypeScript and Vite. Supabase provides authentication, PostgreSQL and Realtime. The repository also contains matching algorithms, migration scripts, browser demos and experimental photo processing.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Run the frontend locally
 
-## React Compiler
+Use Node.js 22.12 or later and npm.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```sh
+npm ci
+cp .env.example .env.local
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in `.env.local` for your development project. These values are visible in the browser. Keep database passwords and privileged keys out of Vite variables.
+
+```sh
+npm run dev
+```
+
+Open the URL Vite prints. The development route `/__dev/chat?demo=1` uses synthetic messages. You can also run `npm run matching:demo` from the terminal to explore matching.
+
+## Project status
+
+Public registration is disabled in this snapshot. Account features require a compatible database and authentication setup. The SQL files span both `supabase/migrations` and `supabase/pending-migrations`. Review the [backend notes](docs/beyuno-backend-installation-current.md) before working on the database.
+
+This public copy uses example domains, account identifiers and legal contact details. Some historical runbooks and checks depend on private deployment records, local paths and exact source revisions. They describe earlier development work and cannot be used directly to launch a service.
+
+## Explore the code
+
+- [Matching algorithm and tradeoffs](docs/matching-technical-review.md)
+- [Chat interface](docs/chat-ui-foundations.md)
+- [Profile disclosure](docs/automatic-profile-disclosure.md)
+- [Privacy and deletion](docs/beyuno-privacy-account-deletion.md)

@@ -7,7 +7,7 @@ import {zipFunctions} from '@netlify/zip-it-and-ship-it'
 import {prepareDiagnostic} from '../scripts/login-diagnostic/prepare.mjs'
 import {spawnSync} from 'node:child_process'
 const url='https://000000000000000000000002--beyuno.netlify.invalid/.netlify/functions/beyuno-login-probe'
-const context={site:{id:'00000000-0000-4000-8000-000000000018'},deploy:{context:'deploy-preview',published:false}}
+const context={site:{id:'00000000-0000-4000-8000-000000000017'},deploy:{context:'deploy-preview',published:false}}
 const env={BEYUNO_DB_DIAGNOSTIC_ENABLED:'owner-approved',BEYUNO_DB_DIAGNOSTIC_NONCE:'a'.repeat(64),BEYUNO_MATCHING_USER:'beyuno_matching_login.exampleprojectrefabc'}
 const request=(target=url,headers={})=>new Request(target,{headers:{Authorization:'Bearer '+'a'.repeat(64),...headers}})
 function fixture(){let clients=0,probes=0;const handler=createDraftProbe({ClientClass:class{constructor(){clients++}},configure:async()=>({}),inspect:async()=>{probes++;return {code:'BCRED_CONNECTION_READONLY_VERIFIED',ledger:56,read_only:true}}});return {handler,counts:()=>({clients,probes})}}

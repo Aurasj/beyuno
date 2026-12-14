@@ -7,7 +7,7 @@ inspection was a read-only Storage column-type query, with no account/object row
 ## Changes
 
 The supplied implementation manifest SHA256
-3221fd57897e9496bb5de8022abfd6ff34ee7a1139049cc0868e9553d5fc2e8f
+7a62c96c9a8c2db0cdb3309ed5aab875bb1f48c1fc76b7db7216f80048a7a50b
 and all seven component/source pins were verified before edits and remain unchanged.
 
 Candidate63: `supabase/pending-migrations/20261111190358_provider_managed_photo_deletion.sql`; SHA256 `f6ef749e6362ee1b543202228b23c9a4f60b902f6d4e1b4fa44d022ef7850610`.

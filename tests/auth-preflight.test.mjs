@@ -99,7 +99,7 @@ test('public configuration uses the exact site, builds scope and captured CLI ou
  let calls=0
  const c=await publicConfiguration({env:{},run:async(command,args,options)=>{
   calls++;assert.equal(command,'/home/developer/Projects/beyuno/node_modules/.bin/netlify')
-  assert.deepEqual(args,['env:list','--site','00000000-0000-4000-8000-000000000018','--context','production','--scope','builds','--json'])
+  assert.deepEqual(args,['env:list','--site','00000000-0000-4000-8000-000000000017','--context','production','--scope','builds','--json'])
   assert.equal(options.timeout,20000);assert.equal(options.maxBuffer,262144)
   return {stdout:JSON.stringify({VITE_SUPABASE_URL:origin,VITE_SUPABASE_PUBLISHABLE_KEY:publicConfig.publishableKey,IGNORED:'SECRET'})}
  }})

@@ -7,7 +7,7 @@ import {approvedBackendLedgers} from '../serverless/ledger.mjs'
 import {exactLedgerGuardSql} from '../prepare-beta-deployment.mjs'
 const sha=b=>createHash('sha256').update(b).digest('hex')
 const legalRoot='docs/legal-drafts/open-beta-20261112'
-const legalManifest='fa4964531b225db4f0aba0d2f3c804020eda1a67aac7bff9d799bcab94625da4'
+const legalManifest='7c24b4824f8fbdba12a64340ac2091c9a46f534a6167948e5b51e75293b1beb9'
 export async function prepareLegalTransitionReview(output){
  const root=resolve(output)
  if(!root.startsWith(resolve('.local/beta-readiness')+'/'))throw Error('LEGAL_PRIVATE_OUTPUT_REQUIRED')
@@ -17,7 +17,7 @@ export async function prepareLegalTransitionReview(output){
  for(const d of Object.values(review.documents))if(sha(await readFile(legalRoot+'/'+d.path))!==d.sha256)throw Error('LEGAL_DOCUMENT_DRIFT')
  const ledger=approvedBackendLedgers().find(prefix=>prefix.length===64)
  if(ledger.length!==64)throw Error('LEGAL_EXACT64_REQUIRED')
- const oldPair=[['00000000-0000-4000-8000-000000000020','terms','beyuno-terms-en-beta-v3'],['00000000-0000-4000-8000-000000000021','privacy','beyuno-privacy-en-beta-v5']]
+ const oldPair=[['00000000-0000-4000-8000-000000000018','terms','beyuno-terms-en-beta-v3'],['00000000-0000-4000-8000-000000000019','privacy','beyuno-privacy-en-beta-v5']]
  const plan={project:'exampleprojectrefabc',approved:false,installable:false,requiredLedger:64,legalReviewManifest:legalManifest,
   baselineEvidence:'Prior installation receipt only; exact current pair must be freshly verified before authorization.',
   expectedOldPair:oldPair,proposedDocuments:review.documents,

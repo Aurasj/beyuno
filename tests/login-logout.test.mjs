@@ -73,7 +73,7 @@ test('Login sends trimmed email and unchanged password, then delegates to shared
   assert.equal(page.navigations.length, 0)
 })
 test('successful Login forwards Safety context, Account Privacy and Disclosure to the shared guarded resolver',async()=>{
-  for(const returnTo of ['/app/safety?conversation=00000000-0000-4000-8000-000000000007','/account-privacy','/app/disclosure']){
+  for(const returnTo of ['/app/safety?conversation=abcdef12-3456-4789-abcd-1234567890ab','/account-privacy','/app/disclosure']){
     const page=harness({returnTo})
     assert.equal(find(page.render(),node=>node.type==='resolution'),undefined)
     page.input('email','person@example.com');page.input('password','existing-password')

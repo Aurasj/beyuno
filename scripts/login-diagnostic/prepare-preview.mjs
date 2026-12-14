@@ -27,7 +27,7 @@ export async function prepareConnectivityPreviews(destination){
   const manifest=JSON.stringify({kind:'beyuno-disabled-connectivity-v1',login,source_login_manifest:originalPin,files},null,2)+'\n'
   await writeFile(root+'/manifest.json',manifest,{mode:0o600,flag:'wx'});bundles[spec.name]=hash(manifest)
  }
- const manifest=JSON.stringify({kind:'beyuno-disabled-connectivity-set-v1',site:'00000000-0000-4000-8000-000000000018',bundles},null,2)+'\n'
+ const manifest=JSON.stringify({kind:'beyuno-disabled-connectivity-set-v1',site:'00000000-0000-4000-8000-000000000017',bundles},null,2)+'\n'
  await writeFile(destination+'/manifest.json',manifest,{mode:0o600,flag:'wx'})
  return {directory:destination,manifest_sha256:hash(manifest),bundles,secrets_written:false,deployment:'not_reached'}
 }

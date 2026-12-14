@@ -12,7 +12,7 @@ export function createSolverCompute(get:(key:string)=>string|undefined,{version,
   try{
    if(!dispatchAllowed)return reply('SOLVER_DISABLED',503)
    if(get('BEYUNO_SOLVER_COMPUTE_ENABLED')!=='owner-approved')return reply('SOLVER_DISABLED',503)
-   const draft=allowDraft&&context?.site?.id==='00000000-0000-4000-8000-000000000018'&&context?.deploy?.published===false&&/^[a-f0-9]{24}$/.test(context?.deploy?.id??'')
+   const draft=allowDraft&&context?.site?.id==='00000000-0000-4000-8000-000000000017'&&context?.deploy?.published===false&&/^[a-f0-9]{24}$/.test(context?.deploy?.id??'')
    const allowed=req.url==='https://beyuno.example.invalid/.netlify/functions/beyuno-solver'||draft&&req.url===`https://${context?.deploy?.id}--beyuno.netlify.invalid/.netlify/functions/beyuno-solver`
    if(!allowed||req.method!=='POST'||req.headers.has('origin')||req.headers.get('content-type')!=='application/json')return reply('SOLVER_DENIED',403)
    const rawKey=JSON.parse(get('BEYUNO_SOLVER_PUBLIC_KEY')??'null')

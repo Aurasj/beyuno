@@ -1,7 +1,7 @@
 // Credential-free smoke wrappers. Never forward environment readers or enable
 // business ports, even if a project already has privileged injected variables.
 const cloud='https://exampleprojectrefabc.supabase.co'
-const site='00000000-0000-4000-8000-000000000018'
+const site='00000000-0000-4000-8000-000000000017'
 const kinds=['matching','gallery','cleanup','push','privacy']
 const reply=(code,status,extra={})=>Response.json({code,...extra},{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}})
 const inert={business_dispatch:'not_reached',sql:'not_reached',credential_reader:'not_called',activation:'hard_disabled'}

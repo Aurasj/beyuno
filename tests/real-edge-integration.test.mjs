@@ -79,6 +79,17 @@ test('readiness never retries rollback/disconnect or reports success after uncer
   const {Client,calls}=mock({failure});const r=await edgeReadiness(request(),'matching',{get:k=>env[k],ca,ClientClass:Client,now:()=>at});assert.equal(r.status,503);assert.equal((await r.json()).code,'EDGE_READINESS_UNCONFIRMED');assert.ok(calls.filter(x=>x==='ROLLBACK').length<=1);assert.equal(calls.filter(x=>x==='end').length,1)
  }
 })
+test('ledger69 is accepted only with the exact migration/source fingerprint',{timeout:30000},async()=>{
+ const {Client,calls}=mock({ledger:69});
+ const r=await edgeReadiness(request(),'matching',{get:k=>env[k],ca,ClientClass:Client,now:()=>at,expectedLedger:69});
+ assert.equal(r.status,200);assert.equal((await r.json()).code,'EDGE_CONNECTION_READONLY_VERIFIED');
+ assert.ok(calls.includes('SET LOCAL ROLE matching_contract_worker'));
+ assert.equal(calls.filter(x=>x==='ROLLBACK').length,1);
+ const {Client:BadClient}=mock({ledger:68});
+ const rejected=await edgeReadiness(request(),'matching',{get:k=>env[k],ca,ClientClass:BadClient,now:()=>at,expectedLedger:69});
+ assert.equal(rejected.status,503);
+})
+
 test('real deployment preparation pins exact source/payloads and distinguishes credential-free from read-only secret stages',{timeout:30000},async()=>{
  const {mkdtemp,rm}=await import('node:fs/promises'),{join}=await import('node:path'),{tmpdir}=await import('node:os'),{createHash}=await import('node:crypto')
  const {prepareRealBackend}=await import('../scripts/supabase-edge/prepare-real.mjs'),temp=await mkdtemp(join(tmpdir(),'beyuno-real-test-'))

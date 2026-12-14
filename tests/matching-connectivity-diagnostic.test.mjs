@@ -32,12 +32,12 @@ test('all fixed checks require exact safe response contracts and record before o
  assert.equal(timeoutMs,20000);assert.equal(maxResponseBytes,16384)
 })
 test('the old generic catch loses both an HTTP status and parse error; corrected diagnostic retains both',async()=>{
- const make=()=>new Response('PRIVATE_PROVIDER_BODY',{status:403,headers:{'sb-request-id':'00000000-0000-4000-8000-000000000019'}})
+ const make=()=>new Response('PRIVATE_PROVIDER_BODY',{status:403,headers:{'sb-request-id':'01a1c5d4-cfaa-73a5-8865-1372faca3b9a'}})
  let old
  try{await make().json()}catch{old='HTTP_CHECK_UNCERTAIN'}
  assert.equal(old,'HTTP_CHECK_UNCERTAIN')
  const r=await checkHttpOnce('unauthenticated_readiness',{env,record,request:async()=>make()})
- assert.equal(r.code,'HTTP_JSON_INVALID');assert.equal(r.phase,'response_json');assert.equal(r.http,403);assert.equal(r.request_id,'00000000-0000-4000-8000-000000000019');assert.equal(r.verified,false);assert.doesNotMatch(JSON.stringify(r),/PRIVATE_PROVIDER_BODY/)
+ assert.equal(r.code,'HTTP_JSON_INVALID');assert.equal(r.phase,'response_json');assert.equal(r.http,403);assert.equal(r.request_id,'01a1c5d4-cfaa-73a5-8865-1372faca3b9a');assert.equal(r.verified,false);assert.doesNotMatch(JSON.stringify(r),/PRIVATE_PROVIDER_BODY/)
 })
 test('timeout before headers is distinct and never retried or falsely called an auth failure',async()=>{
  let count=0

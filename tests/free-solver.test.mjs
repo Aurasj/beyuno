@@ -39,7 +39,7 @@ test('signed credential-free Netlify solver preserves the real algorithm through
   })
   await t.test('signed drafts require trusted deploy context; replay and malformed graphs cannot compute',async()=>{
    const id='0123456789abcdef01234567',endpoint='https://'+id+'--beyuno.netlify.invalid/.netlify/functions/beyuno-solver'
-   const context={site:{id:'00000000-0000-4000-8000-000000000018'},deploy:{id,published:false}}
+   const context={site:{id:'00000000-0000-4000-8000-000000000017'},deploy:{id,published:false}}
    const compute=createSolverCompute(k=>env[k],{version:manifest.computeVersion,allowDraft:true})
    let captured
    const delegated=createDelegatedSolver(k=>source[k],manifest.computeVersion,{endpoint,request:async(url,options)=>{captured={url,options};return compute(new Request(url,options),context)}})

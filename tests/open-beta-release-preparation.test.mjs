@@ -25,15 +25,15 @@ test('pinned migration64 and all installation/source artifacts remain unchanged'
 })
 test('pinned legal documents and review artifacts remain unchanged and unapproved',async()=>{
  const root='docs/legal-drafts/open-beta-20261112',bytes=await readFile(root+'/review-manifest.json'),m=JSON.parse(bytes)
- assert.equal(sha(bytes),'fa4964531b225db4f0aba0d2f3c804020eda1a67aac7bff9d799bcab94625da4')
+ assert.equal(sha(bytes),'7c24b4824f8fbdba12a64340ac2091c9a46f534a6167948e5b51e75293b1beb9')
  for(const doc of Object.values(m.documents))assert.equal(sha(await readFile(root+'/'+doc.path)),doc.sha256)
  for(const [p,h]of Object.entries(m.review_artifacts))assert.equal(sha(await readFile(root+'/'+p)),h,p)
  assert.equal(m.approved,false);assert.equal(m.installable,false)
 })
-test('new aggregate package targets66 and includes reviewed Open Beta legal versions',async()=>{
+test('new aggregate package targets70 and includes reviewed Open Beta legal versions',async()=>{
  const source=await readFile('scripts/prepare-beta-deployment.mjs','utf8')
- assert.match(source,/ledger.length!==66/)
- assert.match(source,/requiresInstalledLedger:66/)
+ assert.match(source,/ledger.length!==70/)
+ assert.match(source,/requiresInstalledLedger:70/)
  assert.match(source,/checkReleaseFrontend\(resolve\(frontendDirectory\),publicEnvironment\)/)
  assert.match(source,/docs\/legal-drafts\/open-beta-20261112\//)
 })
@@ -67,7 +67,7 @@ test('legal transition review contains no installer or approval and pins an exac
 test('backend ledger compatibility accepts exact64→66 prefixes and rejects unknown future history',async()=>{
  const prefix=approvedBackendLedgers().find(p=>p.length===64),rows=prefix.map(([version,name,hash])=>({version,name,hash}))
  assert.equal(await checkLedger(async()=>({rows})),64)
- for(const length of [65,66]){
+ for(const length of [65,66,67,68,69]){
   const expected=approvedBackendLedgers().find(p=>p.length===length)
   assert.ok(expected)
   assert.equal(await checkLedger(async()=>({rows:expected.map(([version,name,hash])=>({version,name,hash}))})),length)

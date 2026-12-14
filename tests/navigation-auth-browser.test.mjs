@@ -144,7 +144,7 @@ test('Phase 2 responsive navigation, Landing and guarded Auth previews', { skip:
       assert.equal(await nav().count(), 0)
     })
     await t.test('Safety conversation and independent Account Privacy Login returns stay intact', async () => {
-      const conversation = '00000000-0000-4000-8000-000000000007'
+      const conversation = 'abcdef12-3456-4789-abcd-1234567890ab'
       await go('/app/safety?conversation=' + conversation); await login()
       await page.getByRole('heading', { name: 'Safety sentinel' }).waitFor()
       assert.equal(new URL(page.url()).search, '?conversation=' + conversation)

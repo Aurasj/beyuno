@@ -2,7 +2,7 @@
 
 Candidate: `supabase/pending-migrations/20261022040000_web_push_notifications.sql`
 
-SHA-256: `1e26fe74e6cfb0ad9e05beeb35a03b41ac60100165abfd4fa9749536c177624a`
+SHA-256: `441f46324ff2fe6b3c083c404dbd9f70d0768a293e13cb035808d447c83cb774`
 
 **GO for the controlled 54 → 55 procedure below, conditional on a successful current read-only preflight and separate owner installation authorization.** No source incompatibility was found. Current live identity/ledger are owner-reported, not independently reverified in this sandbox. Do not install if the preflight differs or fails. Push activation, keys, subscriptions and worker execution are separate operations and are not approved by this procedure.
 

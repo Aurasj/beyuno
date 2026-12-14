@@ -13,7 +13,7 @@ export async function prepareManagedPhotoInstallation(output){
  if(!root.startsWith(resolve('.local/beta-readiness')+'/'))throw Error('PMD_PRIVATE_OUTPUT_REQUIRED')
  try{await lstat(root);throw Error('PMD_OUTPUT_EXISTS')}catch(e){if(e.code!=='ENOENT')throw e}
  const pin=JSON.parse(await readFile('scripts/managed-photo/candidate.json')),source=await readFile(pin.path,'utf8'),implementation=await readFile('scripts/photo-erasure-implementation/implementation-manifest.json')
- if(pin.approved!==false||pin.installable!==false||sha(source)!==pin.sha256||sha(implementation)!=='3221fd57897e9496bb5de8022abfd6ff34ee7a1139049cc0868e9553d5fc2e8f')throw Error('PMD_SOURCE_PIN_REQUIRED')
+ if(pin.approved!==false||pin.installable!==false||sha(source)!==pin.sha256||sha(implementation)!=='7a62c96c9a8c2db0cdb3309ed5aab875bb1f48c1fc76b7db7216f80048a7a50b')throw Error('PMD_SOURCE_PIN_REQUIRED')
  const ledger=approvedBackendLedgers().find(prefix=>prefix.length===63);if(ledger.length!==63)throw Error('PMD_EXACT63_REQUIRED')
  await mkdir(root,{recursive:true,mode:0o700});await prepareHistoryInstallation(join(root,'59-62'));await mkdir(join(root,'63'),{mode:0o700})
  const put=(p,b)=>writeFile(join(root,p),b,{mode:0o600,flag:'wx'})

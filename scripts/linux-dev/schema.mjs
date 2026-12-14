@@ -4,7 +4,7 @@ import {sqlLiteral as q} from '../matching-worker-local-db.mjs'
 export const privacyMigration=Object.freeze({version:'20261022010000',name:'account_privacy',sha256:'0f649c0411dbffe457b973e7c3dfa2d1172e8588fe924b3402b89eae4bb81c56'})
 export const noticeMigration=Object.freeze({version:'20261022020000',name:'disclosure_photo_notice',filename:'20261022020000_disclosure_photo_notice.sql',sha256:'3b1c79d2d780affe911e3d901b56ee282323e4508c264bd30a520e58cc13c31c'})
 export const chatRealtimeMigration=Object.freeze({version:'20261022030000',name:'chat_realtime_notifications',filename:'20261022030000_chat_realtime_notifications.sql',sha256:'4a3de5c08dfe0ddcb5ff7130d7f7ba0b0609965518a24d1ab2b9f80063eaa3ce'})
-export const pushMigration=Object.freeze({version:'20261022040000',name:'web_push_notifications',filename:'20261022040000_web_push_notifications.sql',sha256:'1e26fe74e6cfb0ad9e05beeb35a03b41ac60100165abfd4fa9749536c177624a'})
+export const pushMigration=Object.freeze({version:'20261022040000',name:'web_push_notifications',filename:'20261022040000_web_push_notifications.sql',sha256:'441f46324ff2fe6b3c083c404dbd9f70d0768a293e13cb035808d447c83cb774'})
 export function approvedLedgers(migrations) {
  // Callers obtain these files through the existing byte-pinned verifiedMigrations().
  assert.equal(migrations.length,51,'original_migration_inventory_required')

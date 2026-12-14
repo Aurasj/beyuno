@@ -357,7 +357,7 @@ missing provenance floor and NULL fixture email fail closed. No browser helper o
 direct table access was granted.
 
 Five isolated analogue fault tests passed, zero failed, in the versioned artifact
-`research/atomic-publication-lab/results-245-2026-10-13T21-10-42.354Z-00000000-0000-4000-8000-000000000003.json`:
+`research/atomic-publication-lab/results-245-2026-10-13T21-10-42.354Z-00000000-0000-4000-8000-000000000016.json`:
 actual synchronous-replication COMMIT waits crossing A and crossing a shortened
 stale boundary; isolated database restart before A, across A, and after admitted
 activation/stale. A/E and receipt identity remain fixed. The lab was stopped,

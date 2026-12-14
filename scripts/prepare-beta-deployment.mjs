@@ -25,7 +25,7 @@ export async function prepareBetaDeployment(output,{frontendDirectory=resolve('d
  if(ledger.length!==70)throw Error('BETA_EXACT70_REQUIRED')
  const implementationPath='scripts/photo-erasure-implementation/implementation-manifest.json'
  const implementationBytes=await readFile(implementationPath)
- if(sha(implementationBytes)!=='3221fd57897e9496bb5de8022abfd6ff34ee7a1139049cc0868e9553d5fc2e8f')throw Error('PMD_COMPONENT_MANIFEST_DRIFT')
+ if(sha(implementationBytes)!=='7a62c96c9a8c2db0cdb3309ed5aab875bb1f48c1fc76b7db7216f80048a7a50b')throw Error('PMD_COMPONENT_MANIFEST_DRIFT')
  const implementation=JSON.parse(implementationBytes)
  for(const [p,digest]of Object.entries(implementation.hashes))if(sha(await readFile(p))!==digest)throw Error('PMD_COMPONENT_SOURCE_DRIFT')
  const sourceHashes={...implementation.hashes,[implementationPath]:sha(implementationBytes)}
@@ -58,16 +58,18 @@ export async function prepareBetaDeployment(output,{frontendDirectory=resolve('d
  for(const kind of ['photo-ingress','photo-processing'])await put('requests/disabled/beyuno-'+kind+'.json',await readFile(join(photos.root,'requests/beyuno-'+kind+'.json')))
  await cp(frontendDirectory,join(root,'production/dist'),{recursive:true})
  await put('production/netlify/compute/beyuno-solver.mjs',await readFile(join(disabled.root,'netlify/functions/beyuno-solver.mjs')))
- await put('production/netlify/compute/beyuno-photo-process.mjs',await readFile(join(photos.root,'netlify/functions/beyuno-photo-process.mjs')))
  const photoManifest=JSON.parse(await readFile(join(photos.root,'manifest.json')))
+ if(photoManifest.runtime!=='supabase-edge-wasm'||photoManifest.region!=='eu-central-1'||photoManifest.processor!=='@imagemagick/magick-wasm@0.0.46')throw Error('BETA_PHOTO_RUNTIME_REJECTED')
+ await put('photo-runtime.json',JSON.stringify({runtime:photoManifest.runtime,region:photoManifest.region,processor:photoManifest.processor,dispatch:'compiled_disabled',limits:{inputBytes:photoManifest.inputBytes,pixels:photoManifest.pixels,cpuSeconds:photoManifest.cpuLimitSeconds,memoryBytes:photoManifest.memoryLimitBytes}},null,2)+'\n')
  for(const p of Object.keys(photoManifest.hashes).filter(p=>p.startsWith('scripts/')||p==='package.json'))await put('production/'+p,await readFile(join(photos.root,p)))
  const config=await readFile('netlify.toml','utf8')
  await put('production/netlify.toml',config.replace(/^  command = .*$/m,'  command = ""'))
  const prefix=relative(repo,join(root,'production'))
- const packaged=await zipFunctions(join(root,'production/netlify/compute'),join(root,'packaged-functions'),{basePath:repo,archiveFormat:'zip',config:{'*':{nodeBundler:'nft',nodeVersion:'24.x'},'beyuno-solver':{includedFiles:[prefix+'/netlify/compute/beyuno-solver.mjs']},'beyuno-photo-process':{includedFiles:[prefix+'/netlify/compute/beyuno-photo-process.mjs',prefix+'/scripts/**/*.mjs',prefix+'/package.json','node_modules/sharp/**','node_modules/@img/**','node_modules/detect-libc/**','node_modules/semver/**']}}})
- if(packaged.map(f=>f.name).sort().join(',')!=='beyuno-photo-process,beyuno-solver'||packaged.some(f=>f.schedule))throw Error('BETA_FUNCTION_SCOPE_REJECTED')
+ const packaged=await zipFunctions(join(root,'production/netlify/compute'),join(root,'packaged-functions'),{basePath:repo,archiveFormat:'zip',config:{'*':{nodeBundler:'nft',nodeVersion:'24.x'},'beyuno-solver':{includedFiles:[prefix+'/netlify/compute/beyuno-solver.mjs']}}})
+ if(packaged.map(f=>f.name).sort().join(',')!=='beyuno-solver'||packaged.some(f=>f.schedule))throw Error('BETA_FUNCTION_SCOPE_REJECTED')
  for(const f of packaged)for(const p of [...f.inputs,...f.includedFiles])if(/(?:\/pg\/|web-push|\.env(?:\.|$)|credentials|supabase-prod-ca|runtime-approval)/.test(p))throw Error('BETA_PRIVILEGED_NETLIFY_INPUT')
  await put('netlify-packaging.json',JSON.stringify(await Promise.all(packaged.map(async f=>({name:f.name,api:f.runtimeAPIVersion,runtime:f.runtimeVersion,zip:relative(root,f.path),sha256:sha(await readFile(f.path)),scheduled:false}))),null,2)+'\n')
+
  const plan=edgeSchedulePlan({matching:true,cleanup:true,push:true,email:true})
  await put('schedule/plan.json',JSON.stringify(plan,null,2)+'\n')
  await put('schedule/install-inactive.sql',prepareEdgeScheduleSql(plan).replace('begin;','begin;\n'+exactLedgerGuardSql(ledger)))
@@ -95,7 +97,7 @@ export async function prepareBetaDeployment(output,{frontendDirectory=resolve('d
  const hashes={}
  async function walk(dir,prefix=''){for(const e of await readdir(dir,{withFileTypes:true})){const p=prefix+e.name;if(e.isDirectory())await walk(join(dir,e.name),p+'/');else if(e.isFile())hashes[p]=sha(await readFile(join(root,p)));else throw Error('BETA_ARTIFACT_TYPE')}}
  await walk(root)
- const bytes=JSON.stringify({project:'exampleprojectrefabc',site:'00000000-0000-4000-8000-000000000018',requiresInstalledLedger:70,authorization:'not_granted',businessDispatch:'compiled_disabled',photos:'blocked_until_processing_and_managed_deletion_acceptance',physical_erasure_verified:false,schedules:'inactive_installation_only_not_executed',nestedManifests:{disabled:disabled.manifestSha256,readiness:readiness.manifestSha256,photos:photos.manifestSha256},sourceHashes,hashes},null,2)+'\n'
+ const bytes=JSON.stringify({project:'exampleprojectrefabc',site:'00000000-0000-4000-8000-000000000017',requiresInstalledLedger:70,authorization:'not_granted',businessDispatch:'compiled_disabled',photos:'blocked_until_processing_and_managed_deletion_acceptance',physical_erasure_verified:false,schedules:'inactive_installation_only_not_executed',nestedManifests:{disabled:disabled.manifestSha256,readiness:readiness.manifestSha256,photos:photos.manifestSha256},sourceHashes,hashes},null,2)+'\n'
  await put('manifest.json',bytes)
  return {root,manifestSha256:sha(bytes),functions:packaged.map(f=>f.name),hostedOperations:'none'}
 }

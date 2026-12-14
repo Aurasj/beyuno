@@ -38,7 +38,7 @@ test('only the three canonical primary pages (and trailing slashes) show the sam
   }
 })
 test('secondary, chat, onboarding and unknown paths never select primary navigation', () => {
-  for (pathname of ['/app/chat', '/app/chat/00000000-0000-4000-8000-000000000007', '/app/match/example', '/app/settings', '/app/disclosure', '/app/preferences', '/app/safety', '/app/moderation', '/account-privacy', '/onboarding', '/app/profile/extra', '/app/today-extra']) {
+  for (pathname of ['/app/chat', '/app/chat/abcdef12-3456-4789-abcd-1234567890ab', '/app/match/example', '/app/settings', '/app/disclosure', '/app/preferences', '/app/safety', '/app/moderation', '/account-privacy', '/onboarding', '/app/profile/extra', '/app/today-extra']) {
     assert.equal(findAll(AppShell({ children: 'Content' }), 'nav').length, 0, pathname)
   }
 })

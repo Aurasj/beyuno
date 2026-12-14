@@ -38,7 +38,7 @@ test('new return destinations are exact internal paths, never arbitrary URLs or 
  for(const value of ['https://outside.invalid','//outside.invalid','/app/safety?target=another','/app/safety/../profile'])assert.equal(safeReturnPath(value),null)
  assert.equal(destinationWithReturnPath('/onboarding','/app/moderation'),'/onboarding')
 })
-const conversation='00000000-0000-4000-8000-000000000007'
+const conversation='abcdef12-3456-4789-abcd-1234567890ab'
 test('Safety preserves only the exact conversation query through the Login redirect',()=>{
  const location={pathname:'/app/safety',search:'?conversation='+conversation}
  const anon=render({isLoading:false,recovery:'none',user:null},location)

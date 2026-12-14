@@ -29,11 +29,11 @@
     "hosted_processing_and_unchanged_photo_erasure_evidence_requirement"
   ],
   "hashes": {
-    "termeni-utilizare-ro.txt": "35dec126c943139afc98fa5d5e570f79c1333bfe336aaeaff351594d52d40548",
+    "termeni-utilizare-ro.txt": "c501673644d334f6cdb2bc480e11d849e3f8f0b445da2a8bc59409748ac0436b",
     "politica-confidentialitate-ro.txt": "3fd2d8b971a171425940110c449dfe7a3bb0e0ceeda476f6694f23567c48b850",
     "texte-consimtamant-ro.json": "42f39b94df973bb3a7dbf5cd5bef4f0812c2368eb594c31ba9fae56c9d576e0c",
     "README.md": "3c2cfaecc598ca3336611ce17b2e5c4ae73da7a2a8484f86b30c92f3149a08ce",
-    "legal-review.config.json": "6c66461e8bd1f6bcfc8cf8c2c65c0b941bde4786664a1412c80af1d31f063d7f",
+    "legal-review.config.json": "97e3be77c0361ff5b0899308c31512c7493c551d6536d6c7928739c1d25eec32",
     "pastrare-date-propunere-ro.md": "73401abf11007a774896934df328cd44ad0cf65576e39e958b47c616d0e371b8"
   },
   "source_inputs": {
@@ -66,7 +66,7 @@
     "src/profile/PhotoManager.tsx": "36116d1dd62577ba49b29ce610ff88842a59f1b1ab31738530b14a4bb3b9e512",
     "scripts/account-privacy/cloud.mjs": "69ccd6205f6facf208b2103d026ad01a7e3484c42a2e47bac71aad6b252b823d",
     "supabase/pending-migrations/20261022010000_account_privacy.sql": "0f649c0411dbffe457b973e7c3dfa2d1172e8588fe924b3402b89eae4bb81c56",
-    "supabase/pending-migrations/20261022040000_web_push_notifications.sql": "1e26fe74e6cfb0ad9e05beeb35a03b41ac60100165abfd4fa9749536c177624a",
+    "supabase/pending-migrations/20261022040000_web_push_notifications.sql": "441f46324ff2fe6b3c083c404dbd9f70d0768a293e13cb035808d447c83cb774",
     "supabase/pending-migrations/20261110145543_safety_email_attempt_fence.sql": "48235350e47c6b4013fc9f251706e54e1955f6ab2ebcd10a0686e98e7f0bd1dd"
   },
   "retention_review": {

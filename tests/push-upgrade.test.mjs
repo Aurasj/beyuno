@@ -14,7 +14,7 @@ const realtime=read('supabase/pending-migrations/20261022030000_chat_realtime_no
 const migrations=Object.keys(JSON.parse(read('scripts/linux-fresh/migrations.json'))).map(name=>({name,data:Buffer.from(read('supabase/migrations/'+name))}))
 const sql=upgradeSql(source,privacy,realtime,migrations)
 test('candidate and dependencies are byte pinned; 54 and 55 ledgers are explicit',()=>{
- assert.equal(candidate.sha256,'1e26fe74e6cfb0ad9e05beeb35a03b41ac60100165abfd4fa9749536c177624a')
+ assert.equal(candidate.sha256,'441f46324ff2fe6b3c083c404dbd9f70d0768a293e13cb035808d447c83cb774')
  assert.equal(createHash('sha256').update(source).digest('hex'),candidate.sha256)
  for(const change of [[source+' ',privacy,realtime],[source,privacy+' ',realtime],[source,privacy,realtime+' ']])assert.throws(()=>upgradeSql(...change,migrations),/P55_SOURCE_CHANGED/)
  for(const i of [3,4])assert.ok(sql.includes(q(JSON.stringify(approvedLedgers(migrations)[i]))))

@@ -186,7 +186,7 @@ test('return paths are internal, allowlisted, and cannot bypass onboarding', () 
   assert.equal(returnPaths.safeReturnPath('/app/match/a-123'), '/app/match/a-123')
 })
 
-const safetyReturn='/app/safety?conversation=00000000-0000-4000-8000-000000000007'
+const safetyReturn='/app/safety?conversation=abcdef12-3456-4789-abcd-1234567890ab'
 test('a completed account returns to its exact Safety conversation after Login resolution',async()=>{
   const page=harness(async()=>({destination:'/app/today'}),{returnTo:safetyReturn})
   page.auth.isLoading=false
@@ -240,7 +240,7 @@ test('a lost session cannot restore a stale Account Privacy return after resolut
 })
 test('all existing destinations retain onboarding gating; only exact Account Privacy is exempt',()=>{
   for(const path of ['/app/today','/app/chat','/app/connections','/app/profile','/app/settings','/app/preferences','/app/disclosure',
-    '/app/safety','/app/moderation','/app/chat/00000000-0000-4000-8000-000000000007','/app/match/a-123']){
+    '/app/safety','/app/moderation','/app/chat/abcdef12-3456-4789-abcd-1234567890ab','/app/match/a-123']){
     assert.equal(returnPaths.safeReturnPath(path),path)
     assert.equal(returnPaths.destinationWithReturnPath('/app/today',path),path)
     assert.equal(returnPaths.destinationWithReturnPath('/onboarding',path),'/onboarding')
@@ -257,7 +257,7 @@ test('malformed Safety context, unsupported queries and redirect tricks never be
     '/%61pp/disclosure','/app/%64isclosure','/app/disclosure%3Fnext%3Dhttps%3A%2F%2Foutside.invalid',
     '//outside.invalid/app/disclosure','https://outside.invalid/app/disclosure',
     '/app/safety?conversation=', '/app/safety?conversation=not-a-uuid',
-    safetyReturn+'&next=https://outside.invalid',safetyReturn+'&conversation=00000000-0000-4000-8000-000000000007',
+    safetyReturn+'&next=https://outside.invalid',safetyReturn+'&conversation=abcdef12-3456-4789-abcd-1234567890ab',
     safetyReturn+'&',safetyReturn+'#section',safetyReturn+'\n',safetyReturn+'\r',safetyReturn+'\u0000',
     safetyReturn.replace('conversation=','CONVERSATION='),safetyReturn.replace('abcdef12','%61bcdef12'),
     '/app/safety?next=%2F%2Foutside.invalid','/app/safety/../account-privacy','/app/today\n']

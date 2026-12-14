@@ -10,7 +10,7 @@ import {zipFunctions} from '@netlify/zip-it-and-ship-it'
 import {createEdgeSmoke,createSolverSmoke} from '../scripts/supabase-edge/smoke.mjs'
 import {createEdgeHandler} from '../scripts/supabase-edge/handlers.mjs'
 import {prepareSmoke} from '../scripts/supabase-edge/prepare-smoke.mjs'
-const cloud='https://exampleprojectrefabc.supabase.co',site='00000000-0000-4000-8000-000000000018',id='0123456789abcdef01234567'
+const cloud='https://exampleprojectrefabc.supabase.co',site='00000000-0000-4000-8000-000000000017',id='0123456789abcdef01234567'
 const draft='https://'+id+'--beyuno.netlify.invalid',path='/.netlify/functions/beyuno-solver'
 const ctx={site:{id:site},deploy:{id,published:false}}
 for(const kind of ['matching','gallery','cleanup','push','privacy'])test('hard-disabled '+kind+' smoke cannot acquire a credential reader or dispatch a port',async()=>{

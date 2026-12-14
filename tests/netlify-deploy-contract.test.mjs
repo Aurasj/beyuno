@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {assertUnpublishedDeploy,assertCancellationConfirmed,assessCanaryIsolation} from '../scripts/login-diagnostic/deploy-contract.mjs'
-const expected={siteId:'00000000-0000-4000-8000-000000000018',siteName:'beyuno',deployId:'000000000000000000000002',productionId:'000000000000000000000001'}
+const expected={siteId:'00000000-0000-4000-8000-000000000017',siteName:'beyuno',deployId:'000000000000000000000002',productionId:'000000000000000000000001'}
 const site={id:expected.siteId,name:'beyuno',published_deploy:{id:expected.productionId}}
 const deploy={id:expected.deployId,site_id:expected.siteId,context:'deploy-preview',published_at:null,state:'ready'}
 test('the observed API response need not include draft, but all independent publication guards remain',()=>{
